@@ -1,0 +1,85 @@
+/* pixelify-sans-latin-500-normal */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./pixelify-sans-latin-500-normal.woff2) format('woff2');
+}/* pixelify-sans-latin-700-normal */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./pixelify-sans-latin-700-normal.woff2) format('woff2');
+}/* rubik-latin-400-normal */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./rubik-latin-400-normal.woff2) format('woff2');
+}/* rubik-latin-500-normal */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./rubik-latin-500-normal.woff2) format('woff2');
+}/* rubik-latin-600-normal */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./rubik-latin-600-normal.woff2) format('woff2');
+}/* lilita-one-latin-400-normal */
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./lilita-one-latin-400-normal.woff2) format('woff2');
+}/* nunito-latin-600-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./nunito-latin-600-normal.woff2) format('woff2');
+}/* nunito-latin-800-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(./nunito-latin-800-normal.woff2) format('woff2');
+}/* fredoka-latin-500-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fredoka-latin-500-normal.woff2) format('woff2');
+}/* fredoka-latin-600-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fredoka-latin-600-normal.woff2) format('woff2');
+}/* fredoka-latin-700-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fredoka-latin-700-normal.woff2) format('woff2');
+}/* russo-one-latin-400-normal */
+@font-face {
+  font-family: 'Russo One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./russo-one-latin-400-normal.woff2) format('woff2');
+}

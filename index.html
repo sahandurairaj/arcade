@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sahan's arcade</title>
+<meta name="claude:search" content="A game hub page that gathers five browser games in one place: Craftbuild, Bounty City Royale, Light and Darkness, Ultra Sonic and Spacebot. Each game has an illustrated card; pressing Play opens the game full screen inside the page, with a button to open it in a new tab. Dark night-sky arcade look with bold colourful cards, like a game launcher or portfolio of games.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arcade">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0c0a1f;--ink:#f3f1ff;--dim:#b7b2d9;--card:#17143a;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:12px;min-height:44px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;overflow:hidden;padding:calc(56px + env(safe-area-inset-top)) 20px 40px;text-align:center;background:radial-gradient(ellipse at 50% 120%,#3a1f7a 0,#0c0a1f 65%)}
+header h1{font-size:clamp(36px,7vw,64px);letter-spacing:.5px}
+header h1 span{color:var(--acc)}
+header p{color:var(--dim);margin:12px auto 0;max-width:46ch}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 18%,#ffd23f,transparent),radial-gradient(1px 1px at 72% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 28%,#fff,transparent),radial-gradient(1px 1px at 92% 78%,#fff,transparent),radial-gradient(1px 1px at 6% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 40%,#fff,transparent);animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.45}}
+header>*{position:relative}
+</style>
+<header>
+  <div class="stars"></div>
+  <h1>Sahan's <span>arcade</span></h1>
+  <p>Five games, one page. The free ones play with no internet. On a phone, connect a Bluetooth controller.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px #0006;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.art{aspect-ratio:16/9;display:block;width:100%}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h2{font-size:26px}
+.body p{margin:0;color:var(--dim)}
+.keys{font-size:14px;color:var(--dim)}
+.keys b{color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}
+.play{background:var(--c);color:#0c0a1f}
+.tab{background:#ffffff14;color:var(--ink)}
+.paid{white-space:nowrap;display:inline-block;font:600 13px Rubik,sans-serif;background:var(--acc);color:#0c0a1f;border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.card.is-paid{outline:2px solid var(--acc);outline-offset:-2px}
+</style>
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+#stage{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
+#stage.on{display:flex}
+#bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));background:#0c0a1f;flex-wrap:wrap}
+#bar h2{font-size:20px;flex:1}
+#bar .btn,#bar button{min-height:40px;padding:8px 14px;font-size:15px}
+#frame{flex:1;width:100%;border:0;background:#000}
+footer{text-align:center;color:var(--dim);font-size:14px;padding:0 16px 32px}
+</style>
+<div id="stage" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div id="bar">
+    <button id="back" class="tab">← All games</button>
+    <h2 id="stTitle"></h2>
+    <button id="full" class="tab">Full screen</button>
+    <a id="newtab" class="btn tab" target="_blank" rel="noopener">Open in new tab ↗</a>
+  </div>
+  <iframe id="frame" title="Game" allow="fullscreen; gamepad; autoplay; pointer-lock" allowfullscreen></iframe>
+</div>
+<footer>Press Esc or "All games" to come back here. Free games work with no internet. Paid games need you to be online to sign in.</footer>
+
+<script>
+{
+const games=[
+ {id:'craftbuild',name:'Craftbuild',c:'#7bd65a',url:'craftbuild.html',
+  text:'Blocky survival sandbox. Mine, craft, build, fight mobs and explore the overworld, Hell and the End.',
+  keys:'<b>Keyboard + mouse</b> or <b>controller</b>. A solo, Y two players.',
+  art:`<rect width="320" height="180" fill="#6ec6ff"/><circle cx="262" cy="40" r="18" fill="#fff6a8"/>
+   <rect y="110" width="320" height="70" fill="#7a5230"/><rect y="104" width="320" height="14" fill="#5cb83c"/>
+   ${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${i*32}" y="${118+(i%3)*18}" width="32" height="18" fill="${i%2?'#8a6038':'#6b4527'}"/>`).join('')}
+   <rect x="60" y="56" width="16" height="48" fill="#6b4527"/><rect x="40" y="30" width="56" height="34" fill="#2f8a2b"/>
+   <rect x="150" y="70" width="34" height="34" fill="#9aa0a6"/><rect x="184" y="70" width="34" height="34" fill="#7d838a"/><rect x="167" y="36" width="34" height="34" fill="#b0b6bc"/>`},
+ {id:'bounty',name:'Bounty City Royale',c:'#ff6b4a',url:'bounty.html',
+  text:'Battle royale for 8 hunters in a big city. Everyone starts with a $50 bounty; take theirs to grow yours.',
+  keys:'<b>WASD</b> move, <b>click</b> shoot, <b>right-click</b> aim, <b>1–5</b> weapons. PS5 pad supported.',
+  art:`<rect width="320" height="180" fill="#ff8a5c"/><rect width="320" height="70" fill="#ffb36b"/>
+   ${[[10,60,40,120],[56,30,48,150],[110,80,36,100],[152,20,54,160],[212,66,42,114],[260,40,52,140]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3b1f3f"/>${[0,1,2,3,4].map(r=>`<rect x="${x+8}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".8"/><rect x="${x+w-16}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".5"/>`).join('')}`).join('')}
+   <circle cx="160" cy="92" r="40" fill="none" stroke="#fff" stroke-width="4"/><path d="M160 44v30M160 110v30M112 92h30M178 92h30" stroke="#fff" stroke-width="4"/>
+   <text x="160" y="172" text-anchor="middle" font-family="Russo One,sans-serif" font-size="20" fill="#ffd23f">$50</text>`},
+ {id:'light',name:'Light and Darkness',paid:1,c:'#c9b6ff',url:'https://sahandurairaj.github.io/Light-Darkness/',
+  text:'Five ninja. One darkness.',
+  keys:'Needs internet: sign in with your Google account to play.',
+  art:`<rect width="320" height="180" fill="#14102e"/><circle cx="160" cy="70" r="46" fill="#f4efff"/><circle cx="182" cy="60" r="40" fill="#14102e"/>
+   <rect y="140" width="320" height="40" fill="#0a0818"/>
+   ${[40,95,150,205,260].map((x,i)=>`<g transform="translate(${x} ${118-(i%2)*6})"><circle cx="10" cy="6" r="8" fill="#0a0818"/><rect x="2" y="12" width="16" height="22" rx="4" fill="#0a0818"/><rect x="0" y="4" width="20" height="4" fill="${['#ff5470','#ffd23f','#5ce1e6','#7bd65a','#c9b6ff'][i]}"/></g>`).join('')}`},
+ {id:'ultra',name:'Ultra Sonic',paid:1,c:'#4fd1ff',url:'https://sahandurairaj.github.io/Ultrasonic/',
+  text:'Ultra Sonic. Jump in and find out.',
+  keys:'Needs internet: sign in with your Google account to play.',
+  art:`<rect width="320" height="180" fill="#0b2a5b"/>
+   ${[0,1,2,3,4,5].map(i=>`<circle cx="160" cy="90" r="${18+i*22}" fill="none" stroke="#4fd1ff" stroke-width="${6-i*.8}" opacity="${1-i*.14}"/>`).join('')}
+   ${[0,1,2,3,4].map(i=>`<rect x="${10+i*14}" y="${60+i*14}" width="${80-i*10}" height="5" rx="2" fill="#fff" opacity=".6"/>`).join('')}
+   <circle cx="160" cy="90" r="12" fill="#ffd23f"/>`},
+ {id:'spacebot',name:'Spacebot',c:'#ffd23f',url:'spacebot.html#hd',
+  text:'The stars went out. One tiny robot can light them again. A platformer with double jumps, hover beams and big punches.',
+  keys:'<b>WASD</b> move, <b>Space</b> jump, <b>J</b> punch, <b>L</b> hover beams. Controller supported.',
+  art:`<rect width="320" height="180" fill="#120c34"/>
+   ${[[30,30],[80,60],[250,30],[290,80],[200,20],[120,24],[40,120],[270,140]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.5:3}" fill="${i%3?'#fff':'#ffd23f'}"/>`).join('')}
+   <ellipse cx="160" cy="168" rx="120" ry="20" fill="#3a2c7a"/>
+   <g transform="translate(136 70)"><rect x="12" y="0" width="24" height="20" rx="6" fill="#e8e6ff"/><rect x="17" y="7" width="5" height="5" rx="1" fill="#4fd1ff"/><rect x="26" y="7" width="5" height="5" rx="1" fill="#4fd1ff"/><path d="M24 0v-10" stroke="#e8e6ff" stroke-width="3"/><circle cx="24" cy="-12" r="4" fill="#ffd23f"/>
+   <rect x="6" y="22" width="36" height="30" rx="8" fill="#cfcaf5"/><rect x="18" y="30" width="12" height="10" rx="2" fill="#ffd23f"/>
+   <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
+   <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
+];
+
+const grid=document.getElementById('grid'),stage=document.getElementById('stage'),frame=document.getElementById('frame'),
+ title=document.getElementById('stTitle'),newtab=document.getElementById('newtab');
+
+grid.innerHTML=games.map(g=>`<article class="card${g.paid?' is-paid':''}" style="--c:${g.c}">
+ <svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${g.name} artwork">${g.art}</svg>
+ <div class="body"><h2>${g.name}${g.paid?' <span class="paid">Paid · online</span>':''}</h2><p>${g.text}</p><div class="keys">${g.keys}</div>
+ <div class="row">${g.paid?'':`<button class="btn play" data-id="${g.id}">`}${g.paid?'':'▶ Play</button>'}${g.paid?`<a class="btn play" href="${g.url}" target="_blank" rel="noopener">Sign in and play ↗</a>`:`<a class="btn tab" href="${g.url}" target="_blank" rel="noopener">New tab ↗</a>`}</div></div>
+</article>`).join('');
+
+let last=null;
+function open(id){
+  const g=games.find(x=>x.id===id); if(!g) return;
+  last=document.activeElement;
+  title.textContent=g.name; newtab.href=g.url;
+  frame.src=g.url; stage.classList.add('on'); document.body.style.overflow='hidden';
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  frame.focus();
+}
+function close(){
+  stage.classList.remove('on'); frame.src='about:blank'; document.body.style.overflow='';
+  history.replaceState(null,'',location.pathname+location.search);
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  last?.focus?.();
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('.play'); if(b) open(b.dataset.id)});
+document.getElementById('back').addEventListener('click',close);
+document.getElementById('full').addEventListener('click',()=>{stage.requestFullscreen?.().catch(()=>{})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('on')&&!document.fullscreenElement) close()});
+const fromHash=()=>{const id=location.hash.slice(1); if(games.some(g=>g.id===id)) open(id)};
+addEventListener('hashchange',fromHash); fromHash();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
