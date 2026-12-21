@@ -50,8 +50,12 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .tabs button.cur{color:#fff;box-shadow:inset 0 -3px 0 #fff;border-radius:10px 10px 4px 4px}
 .tabs button:hover{color:#fff;background:#ffffff14}
 .right{display:flex;align-items:center;gap:14px}
-#who-btn{background:none;padding:4px 10px 4px 4px;gap:10px}
-#who-btn:hover{background:#ffffff1a}
+#who-btn,#p2-btn{background:none;padding:4px 10px 4px 4px;gap:10px;position:relative}
+#who-btn:hover,#p2-btn:hover{background:#ffffff1a}
+#p2-btn .ava::after,#who-btn.duo .ava::after{content:attr(data-n);position:absolute;left:28px;top:26px;width:18px;height:18px;border-radius:50%;background:#fff;color:#05040c;font:600 11px/18px Rubik,sans-serif;text-align:center}
+#p2-btn.add{border:2px dashed #ffffff55;padding:4px 14px}
+#p2-btn.add .ava{display:none}
+@media(max-width:560px){#p2-btn b{display:none}#p2-btn.add b{display:inline}}
 #padLine{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap;background:#ffffff14;border-radius:999px;padding:6px 12px 6px 10px;min-height:36px;cursor:pointer}
 #padLine:hover{background:#ffffff26}
 #padLine::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff6b4a;flex:none}
@@ -88,6 +92,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
   </nav>
   <div class="right">
    <button id="who-btn" aria-label="Switch profile"><span class="ava" id="meAva"></span><b id="meName"></b></button>
+   <button id="p2-btn" hidden aria-label="Player 2"><span class="ava" id="p2Ava"></span><b id="p2Name"></b></button>
    <span id="padLine" role="button" tabindex="0" aria-label="Controller status, open controller settings"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.7a2.6 2.6 0 0 1-4.5 1.2L14.7 16H9.3l-1.9 1.9a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9.5.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span id="padText">No controller</span></span>
    <time id="clock"></time>
   </div>
@@ -172,6 +177,20 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
  <div class="plist" id="plist"></div>
  <div class="wacts"><button class="btn" id="editBtn">Edit profile</button></div>
  <p class="note">Each profile has its own game saves, recently played games and controller settings. Profiles are kept on this device only.</p>
+</div>
+
+<style>
+#who2{position:fixed;inset:0;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 28px;z-index:31;background:radial-gradient(ellipse at 50% 110%,#1a4a66 0,#05040c 62%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,40px);text-align:center}
+#who2.on{display:flex}
+#who2 h2{font-size:clamp(28px,4.6vw,48px)}
+#who2 .note{color:var(--dim);font-size:14px;margin:0;max-width:52ch}
+.c2{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#05040c;font:600 15px Rubik,sans-serif;vertical-align:middle;margin-right:8px}
+</style>
+<div id="who2" role="dialog" aria-modal="true" aria-labelledby="who2T">
+ <h2 id="who2T"><span class="c2">2</span>Who's using controller 2?</h2>
+ <div class="plist" id="plist2"></div>
+ <div class="wacts"><button class="btn" id="p2Out" hidden>Sign out Player 2</button><button class="btn" id="p2Cancel">Cancel</button></div>
+ <p class="note">Player 2 uses their own controller button layout and gets the game in their Continue playing list. Game saves and progress stay with Player 1 (<span id="p1n"></span>). Two players works in Craftbuild and Bounty City Royale; Spacebot is 1 player.</p>
 </div>
 
 <div id="pedit" class="ov" style="z-index:35" role="dialog" aria-modal="true" aria-labelledby="peT">
@@ -459,6 +478,7 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
+const MAXP={craftbuild:8,bounty:2,spacebot:1,light:2,ultra:2};
 const BG={craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -491,6 +511,7 @@ function drawInfo(){
   const g=order[sel], seen=getRecent().find(x=>x.id===g.id);
   $('gMeta').innerHTML=(g.paid?`<span class="pill paid">Paid · ${g.price}</span><span class="pill">Needs internet</span>`:`<span class="pill free">Free</span><span class="pill">Plays offline</span>`)+(seen?`<span class="pill">Played ${ago(seen.t)}</span>`:'');
   $('gTitle').textContent=g.name;
+  { const pp=typeof p2Profile==='function'?p2Profile():null; if(pp&&MAXP[g.id]>1) $('gMeta').innerHTML+=`<span class="pill">2 players: ${esc(me.name)} + ${esc(pp.name)}</span>`; else if(pp) $('gMeta').innerHTML+=`<span class="pill">1 player only</span>`; }
   $('gDesc').textContent=g.text+(g.paid?' Payment required before you can play; includes future updates.':'');
   $('gKeys').innerHTML=g.keys;
   $('gActs').innerHTML=g.paid
@@ -513,7 +534,7 @@ const stage=$('stage'),frame=$('frame'),loader=$('loader');
 let lTimer=0,loading=false,lastFocus=null;
 function play(id){
   const g=games.find(x=>x.id===id); if(!g||g.paid) return;
-  lastFocus=document.activeElement; remember(g.id);
+  lastFocus=document.activeElement; remember(g.id); rememberP2(g.id);
   loading=true; $('lText').textContent='Loading '+g.name+'…'; $('lHint').textContent='Getting the game ready.';
   $('lImg').src=g.shot||''; $('lImg').hidden=!g.shot; loader.classList.add('on'); clearTimeout(lTimer);
   lTimer=setTimeout(()=>{if(loading)$('lHint').textContent='This is taking a while. If it stays stuck, go back and use "Open in new tab".'},15000);
@@ -681,6 +702,40 @@ $('home').addEventListener('pointercancel',()=>{sx=null},{passive:true});
 /* preload backgrounds so switching is instant */
 setTimeout(()=>Object.values(BG).forEach(src=>{const i=new Image();i.decoding='async';i.src=src;i.decode?.().catch(()=>{})}),400);
 
+/* ---------- Player 2 (second controller, second account) ---------- */
+let p2=null; try{p2=JSON.parse(sessionStorage.getItem('arcade-p2')||'null')}catch(e){}
+const plistAll=()=>PR?PR.list():[me];
+function p2Profile(){if(!p2)return null;if(!p2.id)return{id:null,name:'Guest',color:'#9a96b8'};const p=plistAll().find(x=>x.id===p2.id);return p||null}
+if(p2&&p2.id&&(p2.id===me.id||!p2Profile())){p2=null;try{sessionStorage.removeItem('arcade-p2')}catch(e){}}
+function setP2(v){p2=v;try{v?sessionStorage.setItem('arcade-p2',JSON.stringify(v)):sessionStorage.removeItem('arcade-p2')}catch(e){};window.ArcadePad?.resetP2?.();drawP2();drawInfo()}
+let padN=0;
+function drawP2(){
+  const b=$('p2-btn'),pp=p2Profile();
+  $('who-btn').classList.toggle('duo',!!pp); $('meAva').dataset.n='1';
+  if(pp){b.hidden=false;b.classList.remove('add');ava(pp,$('p2Ava'));$('p2Ava').dataset.n='2';$('p2Name').textContent=pp.name}
+  else{b.hidden=padN<2;b.classList.add('add');$('p2Name').textContent='+ Player 2'}
+}
+let w2sel=0,w2list=[],pinForP2=false;
+function drawWho2(){
+  w2list=[...plistAll().filter(p=>p.id!==me.id),{id:null,name:'Guest',color:'#9a96b8',guest:1}];
+  w2sel=Math.max(0,Math.min(w2list.length-1,w2sel));
+  $('plist2').innerHTML=w2list.map((p,i)=>`<button class="pcard${i===w2sel?' sel':''}" data-w2="${i}"><span class="ava" style="--c:${p.color}">${p.guest?'G':esc((p.name.trim()[0]||'?').toUpperCase())}</span>${esc(p.name)}${p.pin?'<span class="lock">PIN</span>':''}</button>`).join('');
+  $('p2Out').hidden=!p2; $('p1n').textContent=me.name;
+}
+function openWho2(){w2sel=0;if(p2){const i=plistAll().filter(p=>p.id!==me.id).findIndex(p=>p.id===p2.id);w2sel=i>=0?i:0}drawWho2();$('who2').classList.add('on');$('plist2').querySelector('.sel')?.focus({preventScroll:true})}
+function closeWho2(){$('who2').classList.remove('on');pinForP2=false}
+function pick2(i){
+  const p=w2list[i]; if(!p)return;
+  const finish=()=>{pinForP2=false;setP2(p.guest?{id:null}:{id:p.id});closeWho2();toast((p.guest?'Guest':p.name)+' is Player 2','Controller 2 · uses '+(p.guest?'the normal':'their own')+' button layout')};
+  if(p.pin){pinForP2=true;askPin({p,title:'Player 2: enter PIN for '+p.name,check:pin=>PR.checkPin(p.id,pin),done:finish,cancel:()=>{pinForP2=false}});return}
+  finish();
+}
+$('plist2').addEventListener('click',e=>{const b=e.target.closest('[data-w2]');if(!b)return;const i=+b.dataset.w2;if(i===w2sel)pick2(i);else{w2sel=i;drawWho2()}});
+$('p2Cancel').addEventListener('click',closeWho2);
+$('p2Out').addEventListener('click',()=>{const pp=p2Profile();setP2(null);closeWho2();toast('Player 2 signed out',pp?pp.name:'',true)});
+$('p2-btn').addEventListener('click',openWho2);
+function rememberP2(id){if(MAXP[id]<2)return;const pp=p2Profile();if(!pp||!pp.id||!PR?.getFor)return;try{let r=JSON.parse(PR.getFor(pp.id,RK)||'[]');if(!Array.isArray(r))r=[];r=r.filter(x=>x&&x.id!==id);r.unshift({id,t:Date.now()});PR.setFor(pp.id,RK,JSON.stringify(r.slice(0,8)))}catch(e){}}
+
 /* ---------- PIN pad ---------- */
 const KEYS=['1','2','3','4','5','6','7','8','9','del','0','cancel'];
 let pinOpt=null,pinBuf='',pinFirst=null,kf=0,pinBusy=false;
@@ -724,10 +779,14 @@ function padStatus(){
   const p=all[0]||null,k=p?kind(p.id):''; $('padLine').classList.toggle('ok',!!p);
   $('padText').textContent=p?(all.length>1?all.length+' controllers':KN[k]+' connected'):'Press a button on your controller';
   if(padCount>=0&&all.length!==padCount){
-    if(all.length>padCount){const np=all[all.length-1];toast(KN[kind(np.id)]+' controller connected','Player '+(np.index+1)+' · press ✕ / A to play')}
+    const pp=p2Profile();
+    if(all.length>padCount){const np=all[all.length-1];
+      if(all.length===2&&!pp)toast(KN[kind(np.id)]+' controller 2 connected','Press any button on it to choose who\'s playing');
+      else toast(KN[kind(np.id)]+' controller connected',(all.length===2&&pp?pp.name+' · Player 2':'Player '+all.length)+' · press ✕ / A to play')}
+    else if(all.length===1&&pp)toast(pp.name+'\'s controller disconnected','Player 2 stays signed in. Reconnect to carry on.',true);
     else toast('Controller disconnected',all.length?all.length+' still connected':'Reconnect it, or use touch and keyboard',true);
   }
-  padCount=all.length;
+  padCount=all.length; padN=all.length; drawP2();
   if(k!==padKind){padKind=k;hints()}
   if(p&&!raf&&!document.hidden) raf=requestAnimationFrame(loop);
 }
@@ -743,9 +802,10 @@ hints(); setInterval(padStatus,1000); addEventListener('gamepadconnected',padSta
 
 /* ---------- controller + keyboard navigation ---------- */
 const on=id=>$(id).classList.contains('on');
-function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('pads'))return'pads';if(on('prices'))return'prices';if(on('det'))return'det';if(on('lib'))return'lib';if(on('pedit'))return'edit';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
+function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('pads'))return'pads';if(on('prices'))return'prices';if(on('det'))return'det';if(on('lib'))return'lib';if(on('pedit'))return'edit';if(on('who2'))return'who2';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
 function back(){const c=context();
   if(c==='pin')closePin(true);
+  else if(c==='who2')closeWho2();
   else if(c==='pads'){if(!window.Pads?.capturing())window.Pads?.close()}
   else if(c==='edit')closeEdit(); else if(c==='prices')closePrices(); else if(c==='det')closeDet(); else if(c==='lib')closeLib();
   else if(c==='who'&&sessionStorage.getItem('arcade-who')){$('who').classList.remove('on');select(sel,true)}}
@@ -755,6 +815,7 @@ function move(d,dy){const c=context();
   if(c==='det'){if(dy)$('det').scrollBy({top:dy*160,behavior:'smooth'});else $('dGal').scrollBy({left:d*$('dGal').clientWidth*.8,behavior:'smooth'});return}
   if(dy){if(c==='home'&&dy>0)openDet(order[sel].id);return}
   if(c==='home')select(sel+d,true);
+  else if(c==='who2'){w2sel=Math.max(0,Math.min(w2list.length-1,w2sel+d));drawWho2();$('plist2').querySelector('.sel')?.focus({preventScroll:true})}
   else if(c==='who'){const n=$('plist').children.length;psel=Math.max(0,Math.min(n-1,psel+d));drawWho();$('plist').querySelector('.sel')?.focus()}}
 function press(b){const c=context();
   if(b===1)return back();
@@ -763,12 +824,19 @@ function press(b){const c=context();
   else if(c==='det'){if(b===0){const g=games.find(x=>x.id===detId);g.paid?openPrices():play(detId)}}
   else if(c==='who'){if(b===0)pick(psel);else if(b===3&&psel<plist.length)editGuard(plist[psel])}
   else if(c==='pin'){if(b===0)keyPress(KEYS[kf])}
+  else if(c==='who2'){if(b===0)pick2(w2sel)}
 }
-let prevB=[],held={},raf=0;
+let prevB=[],held={},raf=0,prev2=false,lastNav=-1;
 function loop(t){
   raf=requestAnimationFrame(loop);
   const c=context(); if(c==='game'){prevB=[];return}
-  const p=firstPad(); if(!p){prevB=[];cancelAnimationFrame(raf);raf=0;return}
+  let pads=[];try{pads=[...navigator.getGamepads()].filter(x=>x&&x.connected)}catch(e){}
+  if(!pads.length){prevB=[];cancelAnimationFrame(raf);raf=0;return}
+  const second=pads[1]||null;
+  // an unassigned second controller pressing a button asks who's using it
+  if(second&&!p2&&['home','lib','det'].includes(c)){const pr=[0,1,2,3,9].some(i=>second.buttons[i]&&second.buttons[i].pressed);if(pr&&!prev2){prev2=true;openWho2();return}prev2=pr}
+  const p=((c==='who2'||(c==='pin'&&pinForP2))&&second)?second:pads[0];
+  if(p.index!==lastNav){lastNav=p.index;prevB=[0,1,2,3,4,5,8,9].map(i=>!!(p.buttons[i]&&p.buttons[i].pressed));held={}}
   const B=i=>!!(p.buttons[i]&&p.buttons[i].pressed), ax=p.axes||[];
   const dirs={l:B(14)||ax[0]<-.55,r:B(15)||ax[0]>.55,u:B(12)||ax[1]<-.55,d:B(13)||ax[1]>.55};
   const mv={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
@@ -795,6 +863,7 @@ const isPhone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.
 function tryLock(){if(!isPhone())return;try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}}
 tryLock(); addEventListener('pointerdown',tryLock,{once:true,passive:true});
 
+drawP2();
 /* ---------- start ---------- */
 makeOrder(); select(0);
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='buy')openPrices();else if(h==='library')openLib();else if(games.some(g=>g.id===h&&!g.paid))play(h)};

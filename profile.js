@@ -60,6 +60,9 @@
     clearPin: function (id) { update(id, function (p) { delete p.pin; delete p.salt; return p; }); },
     COLORS: COLORS, LIST: LIST, CUR: CUR,
     list: list, current: current, prefix: prefix,
+    // Read or write another profile's own copy of a save (used for Player 2).
+    getFor: function (id, k) { return rawGet((id === 'main' ? '' : 'arcade-p-' + id + ':') + k); },
+    setFor: function (id, k, v) { rawSet((id === 'main' ? '' : 'arcade-p-' + id + ':') + k, v); },
     use: function (id) { if (list().some(function (p) { return p.id === id; })) rawSet(CUR, id); },
     save: function (l) { rawSet(LIST, JSON.stringify(l)); },
     add: function (name, color) {
