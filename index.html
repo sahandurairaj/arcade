@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sahan's arcade</title>
-<meta name="claude:search" content="A game hub page that gathers five browser games in one place: Craftbuild, Bounty City Royale, Light and Darkness, Ultra Sonic and Spacebot. Each game has an illustrated card; pressing Play opens the game full screen inside the page, with a button to open it in a new tab. Dark night-sky arcade look with bold colourful cards, like a game launcher or portfolio of games.">
+<meta name="claude:search" content="A game hub page that gathers five browser games in one place: Craftbuild, Bounty City Royale, Light and Darkness, Ultra Sonic and Spacebot. Each game has an illustrated card; pressing Play opens the game full screen inside the page, with a button to open it in a new tab. Dark night-sky arcade look with bold colourful cards, like a game launcher or portfolio of games. Shows which games are free and which are paid with their prices in rupees and how to buy, and has a Controllers panel to see connected gamepads and remap buttons.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c0a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts.css">
+<script src="controller-remap.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0c0a1f;--ink:#f3f1ff;--dim:#b7b2d9;--card:#17143a;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -35,11 +36,19 @@ header p{color:var(--dim);margin:12px auto 0;max-width:46ch}
 .stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 18%,#ffd23f,transparent),radial-gradient(1px 1px at 72% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 28%,#fff,transparent),radial-gradient(1px 1px at 92% 78%,#fff,transparent),radial-gradient(1px 1px at 6% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 40%,#fff,transparent);animation:tw 4s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.45}}
 header>*{position:relative}
+.hrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;margin-top:22px}
+.padline{font-size:14px;color:var(--dim)}
+.padline.ok{color:#9ff0a0}
 </style>
 <header>
   <div class="stars"></div>
   <h1>Sahan's <span>arcade</span></h1>
-  <p>Five games, one page. The free ones play with no internet. On a phone, connect a Bluetooth controller.</p>
+  <p>Five games, one page. Three are free and play with no internet. Two are paid.</p>
+  <div class="hrow">
+    <button id="padsBtn" class="btn tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.7a2.6 2.6 0 0 1-4.5 1.2L14.7 16H9.3l-1.9 1.9a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9.5 0.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>Controllers</button>
+    <span id="padLine" class="padline" aria-live="polite">No controller connected</span>
+    <a class="btn tab" href="#buy">How buying works</a>
+  </div>
 </header>
 
 <style>
@@ -56,12 +65,67 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 56px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}
 .play{background:var(--c);color:#0c0a1f}
 .tab{background:#ffffff14;color:var(--ink)}
-.paid{white-space:nowrap;display:inline-block;font:600 13px Rubik,sans-serif;background:var(--acc);color:#0c0a1f;border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.paid,.free{white-space:nowrap;display:inline-block;font:600 13px Rubik,sans-serif;border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.paid{background:var(--acc);color:#0c0a1f}.free{background:#9ff0a022;color:#9ff0a0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:#ffd23f14;border-radius:12px;padding:10px 14px}
+.price b{font:400 26px "Russo One",sans-serif;color:var(--acc)}
+.price span{font-size:14px;color:var(--ink)}
 .card.is-paid{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
 <main>
   <div class="grid" id="grid"></div>
 </main>
+
+<style>
+#buy{background:#ffd23f;color:#1a1300;padding:48px 16px;scroll-margin-top:0}
+#buy .in{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+#buy h2{font-size:clamp(30px,5vw,44px)}
+#buy p{margin:8px 0 0;max-width:62ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.box{background:#fff7d1;border-radius:18px;padding:20px 22px}
+.box h3{margin:0 0 10px;font:400 20px "Russo One",sans-serif}
+.box ul,.box ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.ptable{display:grid;gap:8px}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #1a130022;padding-bottom:8px}
+.prow b{font:400 24px "Russo One",sans-serif}
+.prow.f b{font:600 16px Rubik,sans-serif}
+</style>
+<section id="buy" aria-labelledby="buyT">
+ <div class="in">
+  <div>
+   <h2 id="buyT">What's free, what's paid</h2>
+   <p>Three games are completely free. Ultra Sonic and Light and Darkness cost money, and you can't play them until you've paid.</p>
+  </div>
+  <div class="cols">
+   <div class="box">
+    <h3>Prices</h3>
+    <div class="ptable">
+     <div class="prow"><span>Ultra Sonic</span><b>₹399</b></div>
+     <div class="prow"><span>Light and Darkness</span><b>₹499</b></div>
+     <div class="prow f"><span>Craftbuild, Bounty City Royale, Spacebot</span><b>Free</b></div>
+    </div>
+    <p style="font-size:14px">Each paid game is bought on its own.</p>
+   </div>
+   <div class="box">
+    <h3>How to buy</h3>
+    <ol>
+     <li>Pay Sahan in cash or in person.</li>
+     <li>Tell him the Google account (Gmail address) you'll play with.</li>
+     <li>He adds that account to the game's player list.</li>
+     <li>Open the game here, press "Already paid? Sign in", and sign in with that Google account.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>What you get</h3>
+    <ul>
+     <li>The full game, on the Google account you gave Sahan.</li>
+     <li>Future updates to the game at no extra cost.</li>
+     <li>Paid games need internet and a Google sign-in each time you play. They don't work offline.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
 
 <style>
 #stage{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
@@ -81,7 +145,72 @@ footer{text-align:center;color:var(--dim);font-size:14px;padding:0 16px 32px}
   </div>
   <iframe id="frame" title="Game" allow="fullscreen; gamepad; autoplay; pointer-lock" allowfullscreen></iframe>
 </div>
-<footer>Press Esc or "All games" to come back here. Free games work with no internet. Paid games need you to be online to sign in.</footer>
+
+<style>
+#pads{position:fixed;inset:0;z-index:20;background:#0c0a1fee;display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 12px 24px}
+#pads.on{display:block}
+.pw{max-width:860px;margin:0 auto;background:var(--card);border-radius:22px;padding:22px clamp(14px,3vw,28px) 26px;display:grid;gap:22px}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ph h2{font-size:30px;flex:1}
+.pw h3{margin:0 0 10px;font:400 19px "Russo One",sans-serif}
+.note{color:var(--dim);font-size:14px;margin:6px 0 0}
+#padList{display:grid;gap:10px}
+.pad{display:flex;gap:12px;align-items:center;background:#ffffff0d;border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.pad b{flex:1 1 200px}
+.pad small{color:var(--dim)}
+.tag{font-size:13px;border-radius:999px;padding:2px 10px;background:#4fd1ff22;color:#9fe6ff;white-space:nowrap}
+.tag.warn{background:#ff6b4a22;color:#ffb3a3}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:12px;height:12px;border-radius:3px;background:#ffffff1f}
+.dots i.on{background:var(--acc)}
+#map{display:grid;gap:6px}
+.mr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;transition:background .1s}
+.mr.hit{background:#ffd23f33}
+.mr.changed .src{color:var(--acc)}
+.mr .act{font-weight:600}
+.mr .src{color:var(--dim);font-size:15px}
+.mr button{min-height:40px;padding:6px 14px;font-size:15px}
+.mr.wait{outline:2px solid var(--acc)}
+.mhead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:10px;padding:0 10px;font-size:13px;color:var(--dim)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--acc)}
+.sticks{display:flex;gap:18px;flex-wrap:wrap}
+.stick{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--dim)}
+.stick div{width:72px;height:72px;border-radius:50%;background:#ffffff12;position:relative}
+.stick div i{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--acc);left:25px;top:25px}
+#capture{min-height:24px;color:var(--acc);font-weight:600;margin:0}
+.pfoot{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.mr,.mhead{grid-template-columns:minmax(0,1fr) auto}.mr .src{grid-column:1;grid-row:2}.mr button{grid-row:1/3;grid-column:2}.mhead span:nth-child(2){display:none}}
+</style>
+<div id="pads" role="dialog" aria-modal="true" aria-labelledby="padsT">
+ <div class="pw">
+  <div class="ph"><h2 id="padsT">Controllers</h2><button id="padsClose" class="btn tab">Done</button></div>
+  <section>
+   <h3>Connected</h3>
+   <div id="padList"></div>
+   <p class="note">Don't see yours? Connect it over Bluetooth or USB, then press any button on it. Phones and some browsers only show a controller after a button press.</p>
+  </section>
+  <section>
+   <h3>Buttons</h3>
+   <p class="note" style="margin:0 0 12px">To change a button, press Change and then press the button on your controller that you want to use instead. Rows light up when the game would see that button pressed, so you can test your layout here.</p>
+   <p id="capture" aria-live="assertive"></p>
+   <div class="mhead"><span>Game action</span><span>Your button</span><span></span></div>
+   <div id="map"></div>
+  </section>
+  <section>
+   <h3>Sticks</h3>
+   <div class="opts">
+    <label class="opt"><input type="checkbox" id="optSwap"> Swap left and right sticks</label>
+    <label class="opt"><input type="checkbox" id="optInv"> Invert looking up and down (right stick)</label>
+   </div>
+   <div class="sticks" style="margin-top:12px"><div class="stick"><div><i id="stL"></i></div>Left stick</div><div class="stick"><div><i id="stR"></i></div>Right stick</div></div>
+  </section>
+  <div class="pfoot"><button id="padsReset" class="btn tab">Reset to default</button></div>
+  <p class="note" style="margin:0">Settings are saved on this device and work in Craftbuild, Bounty City Royale and Spacebot, also offline. They don't apply to the paid games.</p>
+ </div>
+</div>
+<footer>Press Esc or "All games" to come back here. Free games work with no internet. Controller settings apply to the three free games.</footer>
 
 <script>
 {
@@ -101,15 +230,15 @@ const games=[
    ${[[10,60,40,120],[56,30,48,150],[110,80,36,100],[152,20,54,160],[212,66,42,114],[260,40,52,140]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3b1f3f"/>${[0,1,2,3,4].map(r=>`<rect x="${x+8}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".8"/><rect x="${x+w-16}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".5"/>`).join('')}`).join('')}
    <circle cx="160" cy="92" r="40" fill="none" stroke="#fff" stroke-width="4"/><path d="M160 44v30M160 110v30M112 92h30M178 92h30" stroke="#fff" stroke-width="4"/>
    <text x="160" y="172" text-anchor="middle" font-family="Russo One,sans-serif" font-size="20" fill="#ffd23f">$50</text>`},
- {id:'light',name:'Light and Darkness',paid:1,c:'#c9b6ff',url:'https://sahandurairaj.github.io/Light-Darkness/',
+ {id:'light',name:'Light and Darkness',paid:1,price:'₹499',c:'#c9b6ff',url:'https://sahandurairaj.github.io/Light-Darkness/',
   text:'Five ninja. One darkness.',
-  keys:'Needs internet: sign in with your Google account to play.',
+  keys:'Needs internet and a Google sign-in every time you play.',
   art:`<rect width="320" height="180" fill="#14102e"/><circle cx="160" cy="70" r="46" fill="#f4efff"/><circle cx="182" cy="60" r="40" fill="#14102e"/>
    <rect y="140" width="320" height="40" fill="#0a0818"/>
    ${[40,95,150,205,260].map((x,i)=>`<g transform="translate(${x} ${118-(i%2)*6})"><circle cx="10" cy="6" r="8" fill="#0a0818"/><rect x="2" y="12" width="16" height="22" rx="4" fill="#0a0818"/><rect x="0" y="4" width="20" height="4" fill="${['#ff5470','#ffd23f','#5ce1e6','#7bd65a','#c9b6ff'][i]}"/></g>`).join('')}`},
- {id:'ultra',name:'Ultra Sonic',paid:1,c:'#4fd1ff',url:'https://sahandurairaj.github.io/Ultrasonic/',
+ {id:'ultra',name:'Ultra Sonic',paid:1,price:'₹399',c:'#4fd1ff',url:'https://sahandurairaj.github.io/Ultrasonic/',
   text:'Ultra Sonic. Jump in and find out.',
-  keys:'Needs internet: sign in with your Google account to play.',
+  keys:'Needs internet and a Google sign-in every time you play.',
   art:`<rect width="320" height="180" fill="#0b2a5b"/>
    ${[0,1,2,3,4,5].map(i=>`<circle cx="160" cy="90" r="${18+i*22}" fill="none" stroke="#4fd1ff" stroke-width="${6-i*.8}" opacity="${1-i*.14}"/>`).join('')}
    ${[0,1,2,3,4].map(i=>`<rect x="${10+i*14}" y="${60+i*14}" width="${80-i*10}" height="5" rx="2" fill="#fff" opacity=".6"/>`).join('')}
@@ -131,8 +260,9 @@ const grid=document.getElementById('grid'),stage=document.getElementById('stage'
 
 grid.innerHTML=games.map(g=>`<article class="card${g.paid?' is-paid':''}" style="--c:${g.c}">
  <svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${g.name} artwork">${g.art}</svg>
- <div class="body"><h2>${g.name}${g.paid?' <span class="paid">Paid · online</span>':''}</h2><p>${g.text}</p><div class="keys">${g.keys}</div>
- <div class="row">${g.paid?'':`<button class="btn play" data-id="${g.id}">`}${g.paid?'':'▶ Play</button>'}${g.paid?`<a class="btn play" href="${g.url}" target="_blank" rel="noopener">Sign in and play ↗</a>`:`<a class="btn tab" href="${g.url}" target="_blank" rel="noopener">New tab ↗</a>`}</div></div>
+ <div class="body"><h2>${g.name} ${g.paid?'<span class="paid">Paid</span>':'<span class="free">Free · offline</span>'}</h2><p>${g.text}</p>
+ ${g.paid?`<div class="price"><b>${g.price}</b><span>Payment required before you can play. Includes future updates.</span></div>`:''}<div class="keys">${g.keys}</div>
+ <div class="row">${g.paid?'':`<button class="btn play" data-id="${g.id}">`}${g.paid?'':'▶ Play</button>'}${g.paid?`<a class="btn play" href="#buy">How to buy</a><a class="btn tab" href="${g.url}" target="_blank" rel="noopener">Already paid? Sign in ↗</a>`:`<a class="btn tab" href="${g.url}" target="_blank" rel="noopener">New tab ↗</a>`}</div></div>
 </article>`).join('');
 
 let last=null;
@@ -156,6 +286,82 @@ document.getElementById('full').addEventListener('click',()=>{stage.requestFulls
 addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('on')&&!document.fullscreenElement) close()});
 const fromHash=()=>{const id=location.hash.slice(1); if(games.some(g=>g.id===id)) open(id)};
 addEventListener('hashchange',fromHash); fromHash();
+}
+</script>
+<script>
+{
+const AP=window.ArcadePad, $=i=>document.getElementById(i);
+const panel=$('pads'), list=$('padList'), mapEl=$('map'), cap=$('capture'), line=$('padLine');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kind=id=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'PlayStation':/045e|xbox|xinput/i.test(id)?'Xbox':/057e|pro controller|joy-?con|nintendo/i.test(id)?'Nintendo':'Controller';
+const clean=id=>id.replace(/\(.*?(vendor|standard).*?\)/ig,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').replace(/\s+/g,' ').trim()||'Controller';
+const pads=()=>{if(!AP)return[];try{return[...AP.raw()].filter(p=>p&&p.connected)}catch(e){return[]}};
+let set=AP?AP.load():null, waiting=-1, waitStart=0, prevRaw=[], raf=0;
+const names=()=>{const p=pads()[0];return p&&kind(p.id)==='Xbox'?'xbox':'ps'};
+const label=i=>{const b=AP.BUTTONS[i];if(!b)return 'Button '+(i+1);const n=names();return n==='xbox'?b.xbox:b.ps};
+
+function status(){
+  const ps=pads();
+  line.textContent=ps.length?ps.map(p=>kind(p.id)).join(' + ')+(ps.length>1?' controllers':' controller')+' connected':'No controller connected';
+  line.classList.toggle('ok',ps.length>0);
+}
+function drawList(){
+  const ps=pads();
+  list.innerHTML=ps.length?ps.map(p=>`<div class="pad"><b>${esc(kind(p.id))} <small>${esc(clean(p.id))}</small></b>
+   <span class="tag${p.mapping==='standard'?'':' warn'}">${p.mapping==='standard'?'Standard layout':'Unusual layout: buttons may be mixed up'}</span>
+   <span class="tag">Player ${p.index+1}</span>${p.vibrationActuator?'<span class="tag">Rumble</span>':''}
+   <div class="dots" data-pad="${p.index}">${p.buttons.map(()=>'<i></i>').join('')}</div></div>`).join('')
+   :'<div class="pad"><b>No controller found yet</b></div>';
+}
+function drawMap(){
+  mapEl.innerHTML=AP.BUTTONS.map((b,i)=>`<div class="mr${set.map[i]!==i?' changed':''}${waiting===i?' wait':''}" data-i="${i}">
+   <span class="act">${esc(label(i))}</span><span class="src">${set.map[i]===i?'Same button':esc(label(set.map[i]))}</span>
+   <button class="btn tab" data-ch="${i}">${waiting===i?'Cancel':'Change'}</button></div>`).join('');
+  $('optSwap').checked=set.swapSticks; $('optInv').checked=set.invertY;
+}
+function save(){AP.save(set); set=AP.load(); drawMap();}
+function tick(){
+  raf=requestAnimationFrame(tick);
+  const ps=pads();
+  if(ps.length!==list.querySelectorAll('.dots').length) drawList();
+  for(const p of ps){const d=list.querySelector(`.dots[data-pad="${p.index}"]`); if(d) [...d.children].forEach((el,i)=>el.classList.toggle('on',!!(p.buttons[i]&&p.buttons[i].pressed)));}
+  if(waiting>=0){
+    for(const p of ps){const was=prevRaw[p.index]||[];
+      for(let i=0;i<p.buttons.length;i++) if(p.buttons[i].pressed&&!was[i]){finish(i);break;}
+      if(waiting<0)break;}
+    if(waiting>=0&&performance.now()-waitStart>10000){waiting=-1;cap.textContent='Nothing pressed. Try again.';drawMap();}
+  }
+  prevRaw=[];for(const p of ps)prevRaw[p.index]=p.buttons.map(b=>b.pressed);
+  const v=AP.preview(set).filter(p=>p&&p.connected)[0];
+  mapEl.querySelectorAll('.mr').forEach((r,i)=>r.classList.toggle('hit',!!(v&&v.buttons[i]&&v.buttons[i].pressed)));
+  const ax=v?v.axes:[0,0,0,0], mv=(el,x,y)=>el.style.transform=`translate(${(x||0)*24}px,${(y||0)*24}px)`;
+  mv($('stL'),ax[0],ax[1]); mv($('stR'),ax[2],ax[3]);
+}
+function finish(phys){
+  const i=waiting; waiting=-1;
+  if(phys>=AP.BUTTONS.length){cap.textContent='That button can\'t be used. Try another one.';drawMap();return;}
+  const other=set.map.indexOf(phys);
+  if(other>=0&&other!==i) set.map[other]=set.map[i]; // swap, so no button is lost
+  set.map[i]=phys;
+  cap.textContent=`${label(i)} is now on your ${label(phys)} button.`+(other>=0&&other!==i?` ${label(other)} moved to ${label(set.map[other])}.`:'');
+  save();
+}
+mapEl.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const i=+b.dataset.ch;
+  if(waiting===i){waiting=-1;cap.textContent='';}else{waiting=i;waitStart=performance.now();prevRaw=[];for(const p of pads())prevRaw[p.index]=p.buttons.map(x=>x.pressed);
+    cap.textContent=pads().length?`Press the button you want to use for ${label(i)}…`:'Connect a controller first, then press Change again.';if(!pads().length)waiting=-1;}
+  drawMap();});
+$('optSwap').addEventListener('change',e=>{set.swapSticks=e.target.checked;save();});
+$('optInv').addEventListener('change',e=>{set.invertY=e.target.checked;save();});
+$('padsReset').addEventListener('click',()=>{set=AP.defaults();waiting=-1;save();cap.textContent='Back to the normal layout.';});
+let lastFocus=null;
+function openP(){if(!AP)return;lastFocus=document.activeElement;set=AP.load();waiting=-1;cap.textContent='';drawList();drawMap();panel.classList.add('on');document.body.style.overflow='hidden';$('padsClose').focus();cancelAnimationFrame(raf);tick();}
+function closeP(){panel.classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(raf);waiting=-1;lastFocus?.focus?.();}
+$('padsBtn').addEventListener('click',openP); $('padsClose').addEventListener('click',closeP);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){e.stopImmediatePropagation();if(waiting>=0){waiting=-1;cap.textContent='';drawMap();}else closeP();}},true);
+addEventListener('gamepadconnected',()=>{status();if(panel.classList.contains('on'))drawList();});
+addEventListener('gamepaddisconnected',()=>{status();if(panel.classList.contains('on'))drawList();});
+setInterval(status,1500); status();
+if(!AP){$('padsBtn').hidden=true;line.textContent='This browser doesn\'t support controllers';}
 }
 </script>
 <script>
