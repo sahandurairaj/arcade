@@ -36,7 +36,7 @@
   function isDefault(s) { return !s.invertY && !s.swapSticks && s.map.every(function (v, i) { return v === i; }); }
 
   var settings = load(), active = !isDefault(settings);
-  addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { settings = load(); active = !isDefault(settings); } });
+  addEventListener('storage', function (e) { if (e.key === null || (e.key && e.key.slice(-KEY.length) === KEY)) { settings = load(); active = !isDefault(settings); } });
 
   var EMPTY = { pressed: false, touched: false, value: 0 };
   function remap(p, s) {
