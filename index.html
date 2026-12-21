@@ -20,6 +20,8 @@
 :root{color-scheme:dark;--bg:#05040c;--ink:#f5f4ff;--dim:#c4c0e0;--card:#17143a;--acc:#ffd23f;--pad:clamp(16px,3.2vw,44px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,.btn:active{transform:scale(.97)}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
 a{color:inherit}
@@ -40,7 +42,8 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .layer.on{opacity:1}
 .layer img,.layer svg{width:100%;height:100%;object-fit:cover;display:block}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05040ccc 0,#05040c00 26%),linear-gradient(90deg,#05040cf2 0,#05040cb3 38%,#05040c22 70%,#05040c00 100%),linear-gradient(0deg,#05040cee 0,#05040c00 55%)}
-#home{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+#home{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;touch-action:pan-y}
+.shelf{touch-action:pan-x}
 .top{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top)) var(--pad) 0}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 .tabs button{background:none;border-radius:10px;padding:8px 12px;color:var(--dim);font-size:17px}
@@ -49,24 +52,43 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .right{display:flex;align-items:center;gap:14px}
 #who-btn{background:none;padding:4px 10px 4px 4px;gap:10px}
 #who-btn:hover{background:#ffffff1a}
-#padLine{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--dim);white-space:nowrap}
-#padLine.ok{color:#fff}
-#padLine svg{opacity:.5}#padLine.ok svg{opacity:1}
+#padLine{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap;background:#ffffff14;border-radius:999px;padding:6px 12px 6px 10px;min-height:36px;cursor:pointer}
+#padLine:hover{background:#ffffff26}
+#padLine::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff6b4a;flex:none}
+#padLine.ok{color:#fff;background:#1f9d4a33;box-shadow:0 0 0 1px #5ee08a88,0 0 18px #5ee08a44}
+#padLine.ok::before{background:#5ee08a;box-shadow:0 0 8px #5ee08a;animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.45}}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);background:#fff;color:#05040c;border-radius:18px;padding:12px 18px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 40px #000a;max-width:calc(100vw - 24px)}
+#toast.on{transform:translate(-50%,0)}
+#toast svg{flex:none}
+#toast b{display:block;font-size:16px}#toast small{font-size:13px;color:#4a4766}
+#toast.off{background:#2a2540;color:#fff}#toast.off small{color:var(--dim)}
 #clock{font:600 20px Rubik,sans-serif;font-variant-numeric:tabular-nums}
-@media(max-width:560px){#padLine span{display:none}#who-btn b{display:none}.top{justify-content:flex-end}.tabs{order:2;flex:1 1 100%}.tabs button{padding:8px 10px}}
+@media(max-width:560px){#padLine:not(.ok) span{display:none}#padLine.ok span{max-width:96px;overflow:hidden;text-overflow:ellipsis}#who-btn b{display:none}.top{justify-content:flex-end}.tabs{order:2;flex:1 1 100%}.tabs button{padding:8px 10px}}
 .tabs button{white-space:nowrap}
 </style>
-<div id="bg"></div>
+<style>
+#rotate{display:none;position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 110%,#2a1a66 0,#05040c 65%);color:#fff;place-items:center;text-align:center;padding:24px}
+#rotate div{display:grid;gap:16px;justify-items:center;max-width:280px}
+#rotate svg{animation:turn 2.2s ease-in-out infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rotate b{font:400 24px/1.1 "Russo One",sans-serif}
+#rotate small{font-size:15px;color:var(--dim)}
+@media (orientation:portrait) and (max-width:600px) and (hover:none){#rotate{display:grid}}
+</style>
+<div id="rotate" role="alert"><div><svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18.5" r="1" fill="currentColor"/></svg><b>Turn your phone sideways</b><small>Sahan's arcade plays in landscape on phones.</small></div></div>
+<div id="bg"></div><div id="glow"></div>
 <div id="home">
  <header class="top">
   <nav class="tabs" aria-label="Sections">
-   <button class="cur" aria-current="page">Games</button>
+   <button class="cur" aria-current="page" id="homeTab">Games</button>
+   <button id="libBtn">Library</button>
    <button id="pricesBtn">Prices</button>
    <button id="padsBtn">Controllers</button>
   </nav>
   <div class="right">
    <button id="who-btn" aria-label="Switch profile"><span class="ava" id="meAva"></span><b id="meName"></b></button>
-   <span id="padLine" aria-live="polite"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.7a2.6 2.6 0 0 1-4.5 1.2L14.7 16H9.3l-1.9 1.9a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9.5.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span id="padText">No controller</span></span>
+   <span id="padLine" role="button" tabindex="0" aria-label="Controller status, open controller settings"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.7a2.6 2.6 0 0 1-4.5 1.2L14.7 16H9.3l-1.9 1.9a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9.5.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span id="padText">No controller</span></span>
    <time id="clock"></time>
   </div>
  </header>
@@ -78,7 +100,10 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .tile{width:clamp(70px,8.4vw,104px);aspect-ratio:1;border-radius:18px;padding:0;overflow:hidden;position:relative;background:#1b1838;transition:width .22s ease,box-shadow .22s;display:block;min-height:0}
 .tile img,.tile svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tile b{position:absolute;inset:auto 0 0 0;padding:16px 8px 7px;font:400 12px/1.05 "Russo One",sans-serif;text-align:start;background:linear-gradient(0deg,#000c,#0000);text-shadow:0 1px 3px #000}
-.it.sel .tile{width:clamp(108px,12.5vw,156px);box-shadow:0 0 0 3px #fff,0 0 30px #ffffff66}
+.it.sel .tile{width:clamp(108px,12.5vw,156px);box-shadow:0 0 0 3px #fff,0 0 34px var(--gc,#ffffff66)}
+.tile:active{transform:scale(.95)}
+#glow{position:fixed;z-index:0;left:-10vw;bottom:-30vh;width:70vw;height:70vh;border-radius:50%;background:var(--gc,#4fd1ff);opacity:.18;filter:blur(80px);transition:background .6s;pointer-events:none}
+@media(max-width:700px){#glow{display:none}}
 .it.sel .tile b{display:none}
 .tn{display:none;font:400 clamp(17px,1.7vw,22px) "Russo One",sans-serif;white-space:nowrap;padding-right:14px;text-shadow:0 2px 8px #000}
 .it.sel .tn{display:block}
@@ -110,6 +135,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
  </section>
 </div>
 <div class="hints" id="hints" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.7a2.6 2.6 0 0 1-4.5 1.2L14.7 16H9.3l-1.9 1.9a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9.5.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span><b id="toastT"></b><small id="toastS"></small></span></div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:#05040cf0;padding:calc(18px + env(safe-area-inset-top)) 14px 28px}
@@ -158,6 +184,71 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
   <div class="drow"><button type="submit" class="btn main">Save</button><button type="button" class="btn" id="peCancel">Cancel</button><button type="button" class="btn danger" id="peDel">Delete profile</button></div>
   <div id="delAsk"><p id="delMsg"></p><div class="drow"><button type="button" class="btn danger" id="delYes">Yes, delete</button><button type="button" class="btn" id="delNo">Keep it</button></div></div>
  </form>
+</div>
+
+<style>
+#lib{z-index:15;background:#05040c}
+#lib .in,#det .in{max-width:1240px;margin:0 auto}
+.lhead{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:20px}
+.lhead h2{font-size:clamp(28px,4.5vw,44px);flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chips button{min-height:40px;padding:8px 18px;background:#ffffff14;font-size:15px}
+.chips button[aria-pressed=true]{background:#fff;color:#05040c}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.cov{position:relative;padding:0;border-radius:20px;overflow:hidden;display:block;text-align:start;background:#17143a;min-height:0;aspect-ratio:16/10;transition:transform .2s,box-shadow .2s}
+.cov img,.cov svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d 0,#0000 55%)}
+.cov span{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;display:grid;gap:6px}
+.cov b{font:400 22px/1.05 "Russo One",sans-serif}
+.cov em{font-style:normal;font-size:13px;font-weight:600;justify-self:start;border-radius:999px;padding:3px 10px;background:#7bd65a40;color:#c8f7b4}
+.cov em.p{background:var(--acc);color:#1a1300}
+.cov.kf,.cov:hover{transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 12px 34px var(--gc,#0008)}
+.lempty{color:var(--dim);padding:30px 0}
+#det{z-index:16;background:#05040c;padding:0}
+.dhero{position:relative;min-height:min(58vh,520px);display:flex;align-items:flex-end;padding:calc(70px + env(safe-area-inset-top)) var(--pad) 28px;overflow:hidden}
+.dhero>img,.dhero>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#05040c 0,#05040ccc 30%,#05040c33 70%,#05040c88 100%),linear-gradient(90deg,#05040cb0 0,#05040c00 60%)}
+.dhero .dh{position:relative;z-index:1;display:grid;gap:12px;max-width:760px}
+.dhero h2{font-size:clamp(36px,6vw,68px)}
+#dBack{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));left:var(--pad)}
+.dbody{padding:10px var(--pad) calc(40px + env(safe-area-inset-bottom));display:grid;gap:34px;max-width:1240px}
+.dbody h3{font-size:22px;margin-bottom:12px}
+.dbody p{margin:0;max-width:70ch}
+.feats{display:flex;flex-wrap:wrap;gap:10px}
+.feats span{background:#ffffff14;border-radius:14px;padding:10px 14px;font-weight:600}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{margin:0;flex:0 0 min(78vw,560px);scroll-snap-align:start;border-radius:16px;overflow:hidden;background:#17143a}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.gal figcaption{font-size:13px;color:var(--dim);padding:8px 12px}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.ctl{background:#ffffff0d;border-radius:18px;padding:16px 18px}
+.ctl h4{margin:0 0 10px;font:600 16px Rubik,sans-serif;color:var(--dim)}
+.ctl div{display:grid;grid-template-columns:minmax(92px,auto) 1fr;gap:12px;padding:7px 0;border-top:1px solid #ffffff14;font-size:15px}
+.ctl div:first-of-type{border-top:0}
+.ctl kbd{font:600 13px Rubik,sans-serif;background:#ffffff26;border-radius:8px;padding:3px 8px;justify-self:start;align-self:start;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.facts div{background:#ffffff0d;border-radius:16px;padding:14px 16px}
+.facts small{display:block;color:var(--dim);font-size:13px}
+.facts b{font-size:17px}
+.dnote{font-size:13px;color:var(--dim)}
+</style>
+<div id="lib" class="ov" role="dialog" aria-modal="true" aria-labelledby="libT">
+ <div class="in">
+  <div class="lhead"><h2 id="libT">Library</h2><button class="btn" id="libClose">Done</button></div>
+  <div class="chips" id="libChips"></div>
+  <div class="lgrid" id="libGrid"></div>
+ </div>
+</div>
+<div id="det" class="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+ <button class="btn" id="dBack">← Back</button>
+ <div class="dhero" id="dHero"><div class="dh"><div class="meta" id="dMeta"></div><h2 id="dTitle"></h2><div class="acts" id="dActs"></div></div></div>
+ <div class="dbody">
+  <section><h3>About</h3><p id="dAbout"></p></section>
+  <section><h3>Features</h3><div class="feats" id="dFeats"></div></section>
+  <section><h3 id="dGalT">Screenshots</h3><div class="gal" id="dGal"></div></section>
+  <section><h3>Controls</h3><div class="ctls" id="dCtl"></div></section>
+  <section><h3>Info</h3><div class="facts" id="dFacts"></div></section>
+ </div>
 </div>
 
 <style>
@@ -305,7 +396,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 #frame{flex:1;width:100%;border:0;background:#000}
 #loader{position:absolute;inset:0;display:none;place-items:center;background:#05040c;z-index:2}
 #loader.on{display:grid}
-#loader img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;filter:blur(6px)}
+#loader img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;transform:scale(1.08)}
 .lbox{position:relative;display:grid;gap:14px;justify-items:center;text-align:center;padding:20px}
 .lbox h2{font-size:clamp(24px,4vw,36px)}
 .lbar{width:min(320px,70vw);height:10px;border-radius:99px;background:#ffffff22;overflow:hidden}
@@ -404,7 +495,9 @@ function drawInfo(){
   $('gKeys').innerHTML=g.keys;
   $('gActs').innerHTML=g.paid
     ?`<button class="btn main" data-act="buy">How to buy</button><a class="btn" href="${g.url}" target="_blank" rel="noopener">Already paid? Sign in ↗</a>`
-    :`<button class="btn main" data-act="play">▶ Play</button><a class="btn" href="${g.url}" target="_blank" rel="noopener">Open in new tab ↗</a>`;
+    :`<button class="btn main" data-act="play">▶ Play</button>`;
+  $('gActs').innerHTML+=`<button class="btn" data-act="det">Details</button>`;
+  document.documentElement.style.setProperty('--gc',g.c);
 }
 function select(i,focus){
   i=Math.max(0,Math.min(order.length-1,i)); const changed=i!==sel||!$('bg').children.length; sel=i;
@@ -413,7 +506,7 @@ function select(i,focus){
 }
 function primary(){const g=order[sel]; g.paid?openPrices():play(g.id)}
 $('shelf').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel)primary();else select(i)});
-$('gActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;b.dataset.act==='buy'?openPrices():play(order[sel].id)});
+$('gActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;a==='buy'?openPrices():a==='det'?openDet(order[sel].id):play(order[sel].id)});
 
 /* ---------- game stage + loading screen ---------- */
 const stage=$('stage'),frame=$('frame'),loader=$('loader');
@@ -505,6 +598,89 @@ $('peDel').addEventListener('click',()=>{$('delMsg').textContent=`Delete ${editi
 $('delNo').addEventListener('click',()=>{$('delAsk').classList.remove('on');$('peDel').focus()});
 $('delYes').addEventListener('click',()=>{const wasMe=editing.id===me.id;PR.remove(editing.id);if(wasMe){try{sessionStorage.removeItem('arcade-who')}catch(e){}location.reload();return}psel=0;closeEdit()});
 
+/* ---------- game details ---------- */
+const DET={
+ craftbuild:{feats:['Survival, Creative and hardcore Bots SMP worlds','Overworld, Hell and the End','Several saved worlds','Achievements','Up to 8 players on one screen','Crafting and backpack','Trading, sleeping, rockets'],
+  gal:[['shot-craftbuild.webp','Exploring a village'],['shot2-craftbuild.webp','Title screen']],
+  pad:[['Left stick','Move, click to sprint'],['Right stick','Look around'],['A','Jump, again in midair to glide'],['B','Crouch (toggle)'],['RT','Hold to mine, tap to attack'],['LT','Place, eat, throw, use, trade, sleep'],['LB / RB','Switch item'],['Y','Backpack and crafting'],['X / □','Swap main hand and off-hand'],['D-pad ↑','Switch camera'],['D-pad ↓','Drop item'],['Start','Pause']],
+  kb:[['W A S D','Move'],['Mouse','Look'],['Space','Jump, again to glide'],['Shift','Crouch'],['Ctrl','Sprint'],['Left click','Mine, attack'],['Right click','Place, eat, use'],['1–9 / wheel','Switch item'],['E','Backpack and crafting'],['F','Swap hands'],['F5','Switch camera'],['Q','Drop item'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 to 8 on one screen'],['Saves','Per profile, on this device']]},
+ bounty:{feats:['8 hunters, one huge city','$50 bounty on every head','3 lives each','30-minute matches','Split screen for 2 players','Practice mode','Guns, chests and cars to drive'],
+  gal:[['shot-bounty.webp','Blimp drop'],['shot-featured.webp','Title screen']],
+  pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
+  kb:[['W A S D','Move'],['Shift','Sprint'],['Space','Jump, mantle; hold to climb'],['Left click','Shoot'],['Right click','Aim'],['1–5','Weapons'],['F','Pickaxe'],['E','Open, pick up, drive'],['R','Reload'],['H','Heal'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Match length','30 minutes']]},
+ spacebot:{feats:['25 worlds, 100 planets','A guardian boss on each planet','Rebuild your starship','Upgrade shop: hearts, strength, speed','Galaxy map to replay planets','3 save files','DualSense haptics and adaptive triggers'],
+  gal:[['shot-spacebot.webp','Title screen'],['shot2-spacebot.webp','Save menu']],
+  pad:[['Left stick','Move'],['Right stick','Camera'],['✕','Jump, double jump; hold to hover'],['□','Punch'],['L2','Hover beams: float and zap down'],['R2','Punch; Star Blaster after the ending'],['Options','Pause']],
+  kb:[['W A S D','Move'],['Arrows','Camera'],['Space','Jump, double jump, hover'],['J','Punch'],['L','Hover beams'],['K','Punch'],['U','Upgrade shop'],['M','Galaxy map'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1'],['Saves','3 save files per profile']]},
+ light:{feats:['3D ninja adventure','Lantern City rooftops','Story told season by season','Element powers for each ninja','Dojo fights: 2 players or vs AI','Save files','Rising Dragon and Cyclone parries'],
+  gal:[['art-light.webp','Artwork']],
+  pad:[['Left stick','Move'],['A / ✕','Jump (double jump)'],['X / □','Strike'],['RT / R2','Element power'],['B / ○','Dodge'],['Hold △ or L2','Cyclone (parries)'],['D-pad ▲','Rising Dragon'],['Start / Options','Pause']],
+  kb:[['W A S D','Move (P2: arrows)'],['Space','Jump ×2'],['X / left click','Strike'],['E','Element power'],['Shift','Dodge'],['Hold Z / right click','Cyclone'],['Q','Rising Dragon'],['Esc','Pause']],
+  facts:[['Price','₹499'],['Internet','Needed, with Google sign-in'],['Players','1 or 2 in the dojo'],['Updates','Included']]},
+ ultra:{feats:['3D countryside grand prix','20 cars','40 tracks','Sonic GP, Nitro Rush, Stunt 360','Split screen for 2 players','Garage: paint, rims, tyres, underglow','Manual or automatic gears'],
+  gal:[['art-ultra.webp','Artwork']],
+  pad:[['RT','Gas'],['LT','Brake'],['Left stick','Steer'],['✕ / A','Gear up (nitro in Nitro Rush and Stunt 360)'],['□ / X','Gear down'],['△ / Y','Back to checkpoint'],['Hold L1 / LB','Look back'],['Right stick','Flips and rolls in the air'],['Start','Pause']],
+  kb:[['W','Gas'],['S','Brake'],['A / D','Steer'],['E / Q','Gear up / down'],['Shift','Nitro'],['Arrows','Flip and roll in the air'],['R','Checkpoint'],['Esc / P','Pause'],['Enter','Race']],
+  facts:[['Price','₹399'],['Internet','Needed, with Google sign-in'],['Players','1 or 2 (split screen)'],['Phones','Landscape only']]}
+};
+let detId=null;
+function openDet(id){
+  const g=games.find(x=>x.id===id),d=DET[id]; if(!g||!d) return; detId=id; lastFocus=document.activeElement;
+  const hero=$('dHero'); hero.querySelector('img,svg')?.remove();
+  hero.insertAdjacentHTML('afterbegin',BG[id]?`<img src="${BG[id]}" alt="">`:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg>`);
+  $('dTitle').textContent=g.name;
+  $('dMeta').innerHTML=g.paid?`<span class="pill paid">Paid · ${g.price}</span><span class="pill">Needs internet</span>`:`<span class="pill free">Free</span><span class="pill">Plays offline</span>`;
+  $('dActs').innerHTML=g.paid?`<button class="btn main" data-act="buy">How to buy</button><a class="btn" href="${g.url}" target="_blank" rel="noopener">Already paid? Sign in ↗</a>`
+    :`<button class="btn main" data-act="play">▶ Play</button><a class="btn" href="${g.url}" target="_blank" rel="noopener">Open in new tab ↗</a>`;
+  $('dAbout').textContent=g.text+(g.paid?' Payment required before you can play; future updates are included.':'');
+  $('dFeats').innerHTML=d.feats.map(f=>`<span>${esc(f)}</span>`).join('');
+  $('dGalT').textContent=g.paid?'Artwork':'Screenshots';
+  $('dGal').innerHTML=d.gal.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(g.name+': '+cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('')+(g.paid?'':'');
+  const tbl=(t,rows)=>`<div class="ctl"><h4>${t}</h4>${rows.map(([k,a])=>`<div><kbd>${esc(k)}</kbd><span>${esc(a)}</span></div>`).join('')}</div>`;
+  $('dCtl').innerHTML=tbl('Controller',d.pad)+tbl('Keyboard and mouse',d.kb);
+  const seen=getRecent().find(x=>x.id===id);
+  $('dFacts').innerHTML=[...d.facts,...(seen?[['Last played',ago(seen.t)]]:[])].map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')
+   +(g.paid?'':'');
+  $('det').classList.add('on'); $('det').scrollTop=0; $('dActs').querySelector('.main')?.focus({preventScroll:true});
+}
+function closeDet(){$('det').classList.remove('on');detId=null;if(on('lib'))drawLib();else lastFocus?.focus?.({preventScroll:true})}
+$('dBack').addEventListener('click',closeDet);
+$('dActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;b.dataset.act==='buy'?openPrices():play(detId)});
+
+/* ---------- library ---------- */
+const FIL=[['all','All games'],['free','Free'],['paid','Paid'],['recent','Recently played']];
+let lf='all',lk=0;
+function libList(){const r=getRecent();if(lf==='recent')return r.map(x=>games.find(g=>g.id===x.id));return games.filter(g=>lf==='all'||(lf==='free'?!g.paid:g.paid))}
+function drawLib(){
+  $('libChips').innerHTML=FIL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===lf}">${t}</button>`).join('');
+  const l=libList(); lk=Math.max(0,Math.min(l.length-1,lk));
+  $('libGrid').innerHTML=l.length?l.map((g,i)=>`<button class="cov${i===lk&&padKind?' kf':''}" data-g="${g.id}" style="--gc:${g.c}">${BG[g.id]?`<img src="${BG[g.id]}" alt="" loading="lazy">`:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg>`}<span><b>${esc(g.name)}</b><em class="${g.paid?'p':''}">${g.paid?'Paid · '+g.price:'Free · offline'}</em></span></button>`).join('')
+   :'<p class="lempty">Nothing played yet on this profile.</p>';
+}
+function openLib(){lastFocus=document.activeElement;lk=0;drawLib();$('lib').classList.add('on');$('libBtn').classList.add('cur');$('homeTab').classList.remove('cur');$('libGrid').querySelector('.cov')?.focus({preventScroll:true})}
+function closeLib(){$('lib').classList.remove('on');$('libBtn').classList.remove('cur');$('homeTab').classList.add('cur');select(sel,true)}
+$('libBtn').addEventListener('click',openLib); $('libClose').addEventListener('click',closeLib);
+$('libChips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){lf=b.dataset.f;lk=0;drawLib()}});
+$('libGrid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openDet(b.dataset.g)});
+function libMove(dx,dy){const n=libList().length;if(!n)return;const cols=Math.max(1,Math.round($('libGrid').clientWidth/($('libGrid').firstElementChild.clientWidth+18)));
+  lk=Math.max(0,Math.min(n-1,lk+dx+dy*cols));drawLib();const el=$('libGrid').children[lk];el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
+function libFilter(d){const i=FIL.findIndex(f=>f[0]===lf);lf=FIL[(i+d+FIL.length)%FIL.length][0];lk=0;drawLib()}
+
+/* ---------- toast ---------- */
+let toastT=0;
+function toast(title,sub,off){$('toastT').textContent=title;$('toastS').textContent=sub||'';$('toast').classList.toggle('off',!!off);$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),3200)}
+
+/* ---------- touch: swipe between games, tiny haptic ---------- */
+let sx=null,sy=0,st=0;
+$('home').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('.shelf,button,a'))return;sx=e.clientX;sy=e.clientY;st=Date.now()},{passive:true});
+$('home').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<600){select(sel+(dx<0?1:-1));try{navigator.vibrate?.(8)}catch(_){}}},{passive:true});
+$('home').addEventListener('pointercancel',()=>{sx=null},{passive:true});
+/* preload backgrounds so switching is instant */
+setTimeout(()=>Object.values(BG).forEach(src=>{const i=new Image();i.decoding='async';i.src=src;i.decode?.().catch(()=>{})}),400);
+
 /* ---------- PIN pad ---------- */
 const KEYS=['1','2','3','4','5','6','7','8','9','del','0','cancel'];
 let pinOpt=null,pinBuf='',pinFirst=null,kf=0,pinBusy=false;
@@ -541,34 +717,50 @@ clock(); setInterval(clock,15000);
 const kind=id=>/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'ps':/045e|xbox|xinput/i.test(id)?'xbox':/057e|pro controller|joy-?con|nintendo/i.test(id)?'nin':'pad';
 const firstPad=()=>{try{return[...navigator.getGamepads()].find(p=>p&&p.connected)||null}catch(e){return null}};
 let padKind='';
+const KN={ps:'PlayStation',xbox:'Xbox',nin:'Nintendo',pad:'Controller'};
+let padCount=-1;
 function padStatus(){
-  const p=firstPad(),k=p?kind(p.id):''; $('padLine').classList.toggle('ok',!!p);
-  $('padText').textContent=p?({ps:'PlayStation',xbox:'Xbox',nin:'Nintendo',pad:'Controller'}[k])+' connected':'No controller';
+  let all=[];try{all=[...navigator.getGamepads()].filter(p=>p&&p.connected)}catch(e){}
+  const p=all[0]||null,k=p?kind(p.id):''; $('padLine').classList.toggle('ok',!!p);
+  $('padText').textContent=p?(all.length>1?all.length+' controllers':KN[k]+' connected'):'Press a button on your controller';
+  if(padCount>=0&&all.length!==padCount){
+    if(all.length>padCount){const np=all[all.length-1];toast(KN[kind(np.id)]+' controller connected','Player '+(np.index+1)+' · press ✕ / A to play')}
+    else toast('Controller disconnected',all.length?all.length+' still connected':'Reconnect it, or use touch and keyboard',true);
+  }
+  padCount=all.length;
   if(k!==padKind){padKind=k;hints()}
+  if(p&&!raf&&!document.hidden) raf=requestAnimationFrame(loop);
 }
+$('padLine').addEventListener('click',()=>window.Pads?.open());
+$('padLine').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.Pads?.open()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else padStatus()});
 function hints(){
   const L=padKind==='xbox'?{a:'A',b:'B',x:'X',y:'Y'}:padKind?{a:'✕',b:'○',x:'□',y:'△'}:null;
-  $('hints').innerHTML=L?`<span><kbd>${L.a}</kbd>Play</span><span><kbd>${L.y}</kbd>Controllers</span><span><kbd>${L.x}</kbd>Prices</span><span><kbd>${padKind==='xbox'?'View':'Share'}</kbd>Profiles</span><span><kbd>${L.b}</kbd>Back</span>`
+  $('hints').innerHTML=L?`<span><kbd>${L.a}</kbd>Play</span><span><kbd>▼</kbd>Details</span><span><kbd>${padKind==='xbox'?'LB':'L1'}</kbd>Library</span><span><kbd>${L.y}</kbd>Controllers</span><span><kbd>${L.x}</kbd>Prices</span><span><kbd>${padKind==='xbox'?'View':'Share'}</kbd>Profiles</span><span><kbd>${L.b}</kbd>Back</span>`
    :`<span><kbd>← →</kbd>Choose</span><span><kbd>Enter</kbd>Play</span><span><kbd>Esc</kbd>Back</span>`;
 }
-hints(); setInterval(padStatus,1000); addEventListener('gamepadconnected',padStatus); addEventListener('gamepaddisconnected',padStatus);
+hints(); setInterval(padStatus,1000); addEventListener('gamepadconnected',padStatus); addEventListener('gamepaddisconnected',padStatus); setTimeout(padStatus,50);
 
 /* ---------- controller + keyboard navigation ---------- */
 const on=id=>$(id).classList.contains('on');
-function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('pads'))return'pads';if(on('pedit'))return'edit';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
+function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('pads'))return'pads';if(on('prices'))return'prices';if(on('det'))return'det';if(on('lib'))return'lib';if(on('pedit'))return'edit';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
 function back(){const c=context();
   if(c==='pin')closePin(true);
   else if(c==='pads'){if(!window.Pads?.capturing())window.Pads?.close()}
-  else if(c==='edit')closeEdit(); else if(c==='prices')closePrices();
+  else if(c==='edit')closeEdit(); else if(c==='prices')closePrices(); else if(c==='det')closeDet(); else if(c==='lib')closeLib();
   else if(c==='who'&&sessionStorage.getItem('arcade-who')){$('who').classList.remove('on');select(sel,true)}}
 function move(d,dy){const c=context();
   if(c==='pin')return pinMove(d,dy||0);
-  if(dy)return;
+  if(c==='lib')return libMove(d,dy||0);
+  if(c==='det'){if(dy)$('det').scrollBy({top:dy*160,behavior:'smooth'});else $('dGal').scrollBy({left:d*$('dGal').clientWidth*.8,behavior:'smooth'});return}
+  if(dy){if(c==='home'&&dy>0)openDet(order[sel].id);return}
   if(c==='home')select(sel+d,true);
   else if(c==='who'){const n=$('plist').children.length;psel=Math.max(0,Math.min(n-1,psel+d));drawWho();$('plist').querySelector('.sel')?.focus()}}
 function press(b){const c=context();
   if(b===1)return back();
-  if(c==='home'){if(b===0)primary();else if(b===3)window.Pads?.open();else if(b===2)openPrices();else if(b===8)openWho()}
+  if(c==='home'){if(b===0)primary();else if(b===3)window.Pads?.open();else if(b===2)openPrices();else if(b===8)openWho();else if(b===9)openDet(order[sel].id);else if(b===4||b===5)openLib()}
+  else if(c==='lib'){if(b===0){const g=libList()[lk];if(g)openDet(g.id)}else if(b===4)libFilter(-1);else if(b===5)libFilter(1)}
+  else if(c==='det'){if(b===0){const g=games.find(x=>x.id===detId);g.paid?openPrices():play(detId)}}
   else if(c==='who'){if(b===0)pick(psel);else if(b===3&&psel<plist.length)editGuard(plist[psel])}
   else if(c==='pin'){if(b===0)keyPress(KEYS[kf])}
 }
@@ -576,29 +768,36 @@ let prevB=[],held={},raf=0;
 function loop(t){
   raf=requestAnimationFrame(loop);
   const c=context(); if(c==='game'){prevB=[];return}
-  const p=firstPad(); if(!p){prevB=[];return}
+  const p=firstPad(); if(!p){prevB=[];cancelAnimationFrame(raf);raf=0;return}
   const B=i=>!!(p.buttons[i]&&p.buttons[i].pressed), ax=p.axes||[];
   const dirs={l:B(14)||ax[0]<-.55,r:B(15)||ax[0]>.55,u:B(12)||ax[1]<-.55,d:B(13)||ax[1]>.55};
   const mv={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
   for(const k of['l','r','u','d']){if(dirs[k]){if(!held[k]){held[k]={t0:t,next:t+380};move(...mv[k])}else if(t>=held[k].next){held[k].next=t+130;move(...mv[k])}}else held[k]=null}
-  const now=[0,1,2,3,8].map(B);
-  if(c!=='pads'||!window.Pads?.capturing()) [0,1,2,3,8].forEach((b,i)=>{if(now[i]&&!prevB[i])press(b)});
+  const BB=[0,1,2,3,4,5,8,9],now=BB.map(B);
+  if(c!=='pads'||!window.Pads?.capturing()) BB.forEach((b,i)=>{if(now[i]&&!prevB[i])press(b)});
   prevB=now;
 }
-raf=requestAnimationFrame(loop);
 addEventListener('keydown',e=>{
   const c=context(); if(c==='game'){if(e.key==='Escape'&&!document.fullscreenElement)closeGame();return}
   if(c==='pin'){if(/^\d$/.test(e.key)){e.preventDefault();keyPress(e.key)}else if(e.key==='Backspace'){e.preventDefault();keyPress('del')}else if(e.key==='Escape')closePin(true);else if(e.key.startsWith('Arrow')){e.preventDefault();pinMove(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}return}
   const typing=/input|textarea/i.test(e.target.tagName);
   if(e.key==='Escape'){back();return}
   if(typing)return;
+  if(c==='lib'&&e.key.startsWith('Arrow')){e.preventDefault();libMove(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);return}
+  if(c==='det')return;
   if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}
   else if(e.key==='ArrowRight'){e.preventDefault();move(1)}
+  else if(e.key==='ArrowDown'&&c==='home'&&!e.target.closest('a,.acts')){e.preventDefault();openDet(order[sel].id)}
 });
+
+/* ---------- phones: ask for landscape lock where the browser allows it ---------- */
+const isPhone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+function tryLock(){if(!isPhone())return;try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}}
+tryLock(); addEventListener('pointerdown',tryLock,{once:true,passive:true});
 
 /* ---------- start ---------- */
 makeOrder(); select(0);
-const fromHash=()=>{const h=location.hash.slice(1);if(h==='buy')openPrices();else if(games.some(g=>g.id===h&&!g.paid))play(h)};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='buy')openPrices();else if(h==='library')openLib();else if(games.some(g=>g.id===h&&!g.paid))play(h)};
 addEventListener('hashchange',fromHash); fromHash();
 let seenWho=false; try{seenWho=!!sessionStorage.getItem('arcade-who')}catch(e){seenWho=true}
 if(PR&&!seenWho&&!on('stage')) openWho();

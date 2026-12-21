@@ -1,6 +1,6 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v6';
+const VERSION = 'arcade-v8';
 const FILES = [
   "./",
   "apple-touch-icon.png",
@@ -32,6 +32,8 @@ const FILES = [
   "shot-craftbuild.webp",
   "shot-featured.webp",
   "shot-spacebot.webp",
+  "shot2-craftbuild.webp",
+  "shot2-spacebot.webp",
   "spacebot.html",
   "three.min.js",
 ];
