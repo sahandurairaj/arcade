@@ -41,7 +41,8 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 #bg{position:fixed;inset:0;z-index:0;background:#05040c}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
 .layer.on{opacity:1}
-.layer img,.layer svg{width:100%;height:100%;object-fit:cover;display:block}
+.layer img,.layer svg,.layer video{width:100%;height:100%;object-fit:cover;display:block}
+.layer.tr{transition:opacity 1s ease}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05040ccc 0,#05040c00 26%),linear-gradient(90deg,#05040cf2 0,#05040cb3 38%,#05040c22 70%,#05040c00 100%),linear-gradient(0deg,#05040cee 0,#05040c00 55%)}
 #home{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;touch-action:pan-y}
 .shelf{touch-action:pan-x}
@@ -302,6 +303,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .facts small{display:block;color:var(--dim);font-size:13px}
 .facts b{font-size:17px}
 .dnote{font-size:13px;color:var(--dim)}
+#dTr{width:100%;max-width:960px;aspect-ratio:16/9;border-radius:16px;background:#000;display:block}
 </style>
 <div id="lib" class="ov" role="dialog" aria-modal="true" aria-labelledby="libT">
  <div class="in">
@@ -321,6 +323,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
  <div class="dbody">
   <section><h3>About</h3><p id="dAbout"></p></section>
   <section><h3>Features</h3><div class="feats" id="dFeats"></div></section>
+  <section id="dTrSec" hidden><h3>Trailer</h3><video id="dTr" controls playsinline preload="metadata"></video></section>
   <section><h3 id="dGalT">Screenshots</h3><div class="gal" id="dGal"></div></section>
   <section><h3>Controls</h3><div class="ctls" id="dCtl"></div></section>
   <section><h3>Info</h3><div class="facts" id="dFacts"></div></section>
@@ -642,6 +645,7 @@ function drawShelf(){
 }
 let layerTimer=0;
 function setBg(g){
+  if(trLayer)stopTrailer();
   const bg=$('bg'),old=[...bg.querySelectorAll('.layer')],l=document.createElement('div');
   l.className='layer'; l.innerHTML=BG[g.id]?`<img src="${BG[g.id]}" alt="">`:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg>`;
   bg.appendChild(l); requestAnimationFrame(()=>requestAnimationFrame(()=>l.classList.add('on')));
@@ -665,9 +669,22 @@ const MUS=window.ArcadeMusic;
 function theme(id){if(MUS&&!on('stage'))MUS.play(id)}
 function select(i,focus){
   i=Math.max(0,Math.min(order.length-1,i)); const changed=i!==sel||!$('bg').children.length; sel=i;
-  drawShelf(); drawInfo(); if(changed) setBg(order[sel]); theme(order[sel].id);
+  drawShelf(); drawInfo(); if(changed){setBg(order[sel]);queueTrailer(order[sel])}else if(!trLayer&&!trTimer)queueTrailer(order[sel]); theme(order[sel].id);
   const t=$('shelf').querySelector(`[data-i="${sel}"]`); t?.scrollIntoView({inline:'nearest',block:'nearest'}); if(focus) t?.focus({preventScroll:true});
 }
+/* ---------- trailers: upload trailer-<game id>.mp4 next to index.html and it appears ---------- */
+const TR=id=>'trailer-'+id+'.mp4';
+let trTimer=0,trLayer=null;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
+function stopTrailer(){clearTimeout(trTimer);if(trLayer){const l=trLayer;trLayer=null;l.classList.remove('on');const v=l.querySelector('video');setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}l.remove()},1000)}}
+function queueTrailer(g){stopTrailer();if(calm()||!navigator.onLine)return;
+  trTimer=setTimeout(()=>{if(context()!=='home'||order[sel].id!==g.id)return;
+    const l=document.createElement('div');l.className='layer tr';const v=document.createElement('video');
+    v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.addEventListener('playing',()=>{if(trLayer===l)l.classList.add('on')},{once:true});
+    v.addEventListener('error',()=>{if(trLayer===l){trLayer=null;l.remove()}},{once:true});
+    l.appendChild(v);$('bg').appendChild(l);trLayer=l;v.src=TR(g.id);v.play().catch(()=>{if(trLayer===l){trLayer=null;l.remove()}});
+  },2000)}
 function primary(){const g=order[sel]; g.paid?openPrices():play(g.id)}
 $('shelf').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel)primary();else select(i)});
 $('gActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;a==='buy'?openPrices():a==='det'?openDet(order[sel].id):a==='fav'?toggleFav(order[sel].id):play(order[sel].id)});
@@ -677,7 +694,7 @@ const stage=$('stage'),frame=$('frame'),loader=$('loader');
 let lTimer=0,loading=false,lastFocus=null;
 function play(id){
   const g=games.find(x=>x.id===id); if(!g||g.paid) return;
-  lastFocus=document.activeElement; remember(g.id); rememberP2(g.id); statStart(g.id); MUS&&MUS.stop();
+  lastFocus=document.activeElement; remember(g.id); rememberP2(g.id); statStart(g.id); MUS&&MUS.stop(); stopTrailer();
   loading=true; $('lText').textContent='Loading '+g.name+'…'; $('lHint').textContent='Getting the game ready.';
   $('lImg').src=g.shot||''; $('lImg').hidden=!g.shot; loader.classList.add('on'); clearTimeout(lTimer);
   lTimer=setTimeout(()=>{if(loading)$('lHint').textContent='This is taking a while. If it stays stuck, go back and use "Open in new tab".'},15000);
@@ -792,6 +809,7 @@ const DET={
 };
 let detId=null;
 function openDet(id){
+  stopTrailer();
   const g=games.find(x=>x.id===id),d=DET[id]; if(!g||!d) return; detId=id; theme(id); lastFocus=document.activeElement;
   const hero=$('dHero'); hero.querySelector('img,svg')?.remove();
   hero.insertAdjacentHTML('afterbegin',BG[id]?`<img src="${BG[id]}" alt="">`:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.art}</svg>`);
@@ -802,6 +820,8 @@ function openDet(id){
   $('dActs').innerHTML+=`<button class="btn" data-act="fav" aria-pressed="${isFav(id)}">${isFav(id)?'♥ Favourite':'♡ Favourite'}</button>`;
   $('dAbout').textContent=g.text+(g.paid?' Payment required before you can play; future updates are included.':'');
   $('dFeats').innerHTML=d.feats.map(f=>`<span>${esc(f)}</span>`).join('');
+  { const v=$('dTr'); $('dTrSec').hidden=true; v.pause(); v.onloadedmetadata=()=>{if(detId===id)$('dTrSec').hidden=false}; v.onerror=()=>{$('dTrSec').hidden=true};
+    v.setAttribute('aria-label',g.name+' trailer'); if(navigator.onLine){v.src=TR(id);v.load()}else{v.removeAttribute('src')} }
   $('dGalT').textContent=g.paid?'Artwork':'Screenshots';
   $('dGal').innerHTML=d.gal.map(([src,cap])=>`<figure><img src="${src}" alt="${esc(g.name+': '+cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('')+(g.paid?'':'');
   const tbl=(t,rows)=>`<div class="ctl"><h4>${t}</h4>${rows.map(([k,a])=>`<div><kbd>${esc(k)}</kbd><span>${esc(a)}</span></div>`).join('')}</div>`;
@@ -811,8 +831,10 @@ function openDet(id){
    +(g.paid?'':'');
   $('det').classList.add('on'); $('det').scrollTop=0; $('dActs').querySelector('.main')?.focus({preventScroll:true});
 }
-function closeDet(){$('det').classList.remove('on');detId=null;if(on('lib'))drawLib();else lastFocus?.focus?.({preventScroll:true})}
+function closeDet(){try{const v=$('dTr');v.pause();v.removeAttribute('src');v.load()}catch(e){}$('dTrSec').hidden=true;$('det').classList.remove('on');detId=null;if(on('lib'))drawLib();else lastFocus?.focus?.({preventScroll:true})}
 $('dBack').addEventListener('click',closeDet);
+$('dTr').addEventListener('play',()=>{MUS&&MUS.stop()});
+$('dTr').addEventListener('pause',()=>{if(detId&&on('det'))theme(detId)});
 $('dActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='fav'){toggleFav(detId);openDet(detId);return}a==='buy'?openPrices():play(detId)});
 
 /* ---------- library ---------- */
@@ -830,7 +852,7 @@ function drawLib(){
    :`<p class="lempty">${lq?'No games match “'+esc(lq)+'”. Try another word.':lf==='fav'?'No favourites yet. Press ♡ Favourite on any game.':lf==='recent'?'Nothing played yet on this profile.':'No games here.'}</p>`;
   $('libCount').textContent=l.length+(l.length===1?' game':' games');
 }
-function openLib(q){lastFocus=document.activeElement;lk=0;if(typeof q==='string'){lq=q;$('libQ').value=q}drawLib();$('lib').classList.add('on');$('libBtn').classList.add('cur');$('homeTab').classList.remove('cur');$('libGrid').querySelector('.cov')?.focus({preventScroll:true})}
+function openLib(q){stopTrailer();lastFocus=document.activeElement;lk=0;if(typeof q==='string'){lq=q;$('libQ').value=q}drawLib();$('lib').classList.add('on');$('libBtn').classList.add('cur');$('homeTab').classList.remove('cur');$('libGrid').querySelector('.cov')?.focus({preventScroll:true})}
 function closeLib(){$('lib').classList.remove('on');makeOrder();$('libBtn').classList.remove('cur');$('homeTab').classList.add('cur');select(sel,true)}
 $('libBtn').addEventListener('click',()=>openLib());
 $('libQ').addEventListener('input',e=>{lq=e.target.value;lk=0;drawLib()});

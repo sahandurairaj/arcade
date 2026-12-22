@@ -1,6 +1,6 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v14';
+const VERSION = 'arcade-v15';
 const FILES = [
   "./",
   "apple-touch-icon.png",
@@ -47,5 +47,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // paid games' sign-in goes to the internet as normal
+  if (/\.mp4$/i.test(url.pathname)) return; // trailers stream from the internet and aren't saved for offline
   e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request)));
 });
