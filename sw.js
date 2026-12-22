@@ -1,6 +1,6 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v9';
+const VERSION = 'arcade-v13';
 const FILES = [
   "./",
   "apple-touch-icon.png",
@@ -19,6 +19,7 @@ const FILES = [
   "index.html",
   "lilita-one-latin-400-normal.woff2",
   "manifest.webmanifest",
+  "music.js",
   "nunito-latin-600-normal.woff2",
   "nunito-latin-800-normal.woff2",
   "pixelify-sans-latin-500-normal.woff2",

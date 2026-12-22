@@ -249,6 +249,74 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
 .wrow .wdel.arm{background:#c0392b;border-color:#c0392b;color:#fff}
 .wrow .wdel:disabled{opacity:.35}
 .setfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:clamp(10px,2vh,18px)}
+/* ---- Bedrock-style menu ---- */
+#menu{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.45) 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.bbtn{font:500 clamp(16px,2.6vh,21px) 'Pixelify Sans','Rubik',monospace;color:#1e1e1f;background:#d0d1d4;border:2px solid #1e1e1f;border-radius:0;padding:clamp(6px,1.25vh,11px) 16px clamp(9px,1.6vh,14px);box-shadow:inset 0 -4px 0 #58585a,inset 0 2px 0 #ececed;cursor:pointer;text-shadow:none;white-space:nowrap;transition:none}
+.bbtn:hover,.bbtn:focus-visible,.bbtn.vsel{background:#3c8527;color:#fff;box-shadow:inset 0 -4px 0 #1d4d13,inset 0 2px 0 #52a535;outline:none;text-shadow:0 2px 0 #1d4d13}
+.bbtn:active{box-shadow:inset 0 -2px 0 #1d4d13,inset 0 2px 0 #52a535;padding-top:clamp(8px,1.45vh,13px);padding-bottom:clamp(7px,1.4vh,12px)}
+.cover-home{width:min(620px,100%);gap:clamp(10px,2vh,22px)}
+.cover-home .logo{position:relative;line-height:1}
+.cover-home h1{margin:0;font:700 clamp(50px,min(12vw,16vh),124px) 'Pixelify Sans','Rubik',monospace;letter-spacing:3px;color:#c6c6c6;background:linear-gradient(180deg,#f4f4f4 0%,#cfcfcf 45%,#8e8e8e 52%,#b3b3b3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(3px 0 0 #1e1e1f) drop-shadow(-3px 0 0 #1e1e1f) drop-shadow(0 3px 0 #1e1e1f) drop-shadow(0 -3px 0 #1e1e1f) drop-shadow(0 7px 0 rgba(0,0,0,.45))}
+.cover-home h1 small{display:block;width:max-content;margin:.28em auto 0;padding:.18em .7em .24em;font-size:.2em;letter-spacing:.45em;text-indent:.45em;color:#fff;-webkit-text-fill-color:#fff;background:#3c8527;box-shadow:inset 0 -3px 0 #1d4d13,inset 0 2px 0 #52a535}
+.splash{position:absolute;right:-7%;top:58%;transform:rotate(-17deg);font:700 clamp(13px,2.4vh,20px) 'Pixelify Sans','Rubik',monospace;color:#ffff3a;text-shadow:2px 2px 0 #3f3f00;white-space:nowrap;animation:splash .55s ease-in-out infinite alternate;pointer-events:none}
+@keyframes splash{from{transform:rotate(-17deg) scale(1)}to{transform:rotate(-17deg) scale(1.09)}}
+.cover-btns{width:min(400px,100%);gap:clamp(6px,1.1vh,10px)}
+.cover-btns .trio{gap:clamp(6px,1.1vh,10px)}
+.cover-btns .trio .bbtn{font-size:clamp(14px,2.2vh,18px);padding-left:6px;padding-right:6px}
+.cover-status{position:absolute;left:14px;bottom:44px;align-items:flex-start;text-align:left;font-size:12.5px;color:#fff;text-shadow:1px 1px 0 #000;max-width:46vw}
+.cover-status .padstate,.cover-status .padstate.ok{color:#fff}
+.cover-ver{position:absolute;right:14px;bottom:44px;font:500 13px 'Pixelify Sans','Rubik',monospace;color:#fff;text-shadow:1px 1px 0 #000}
+.cover-hint{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.6);font-size:13px;color:#fff;text-shadow:none}
+.cover-hint b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin-right:5px;border-radius:10px;background:#e6e6e6;color:#1e1e1f;font:700 11px 'Rubik',system-ui,sans-serif}
+/* panels: dark Bedrock screens */
+.card.cover-panel{--ink:#ffffff;--muted:#c4c5c7;--line:#5a5b5c;--key:#48494a;--key-edge:#1e1e1f;--accent:#3c8527;--accent-ink:#fff;--accent-deep:#1d4d13;--panel:#313233;background:#313233;color:#fff;border:2px solid #1e1e1f;border-radius:0;box-shadow:0 0 0 2px #5a5b5c inset,0 10px 30px rgba(0,0,0,.5);padding:0 0 clamp(10px,1.8vh,16px)}
+.cover-panel .ph{background:#48494a;border-bottom:2px solid #1e1e1f;box-shadow:inset 0 2px 0 #5a5b5c;padding:clamp(6px,1.2vh,10px) 12px;justify-content:center;position:relative;min-height:clamp(40px,6.5vh,54px)}
+.cover-panel .ph h2{font:500 clamp(19px,3vh,25px) 'Pixelify Sans','Rubik',monospace;color:#fff;text-shadow:0 2px 0 #1e1e1f}
+.cover-panel .ph .ghost{position:absolute;left:10px;top:50%;transform:translateY(-50%);margin:0;font:500 15px 'Pixelify Sans','Rubik',monospace;color:#1e1e1f;background:#d0d1d4;border:2px solid #1e1e1f;border-radius:0;box-shadow:inset 0 -3px 0 #58585a,inset 0 2px 0 #ececed;padding:4px 12px 6px}
+.cover-panel .ph .ghost::before{content:'‹ '}
+.cover-panel .ph .ghost:hover,.cover-panel .ph .ghost:focus-visible{background:#3c8527;color:#fff;box-shadow:inset 0 -3px 0 #1d4d13,inset 0 2px 0 #52a535}
+.cover-panel > :not(.ph){margin-left:clamp(12px,2.4vw,24px);margin-right:clamp(12px,2.4vw,24px)}
+.cover-panel .tabs{gap:0;margin-top:clamp(8px,1.4vh,12px)}
+.cover-panel .tab{border-radius:0;border:2px solid #1e1e1f;margin-left:-2px;background:#d0d1d4;color:#1e1e1f;box-shadow:inset 0 -3px 0 #58585a;font:500 14px 'Pixelify Sans','Rubik',monospace;padding:5px 14px 7px}
+.cover-panel .tab.on{background:#3c8527;color:#fff;box-shadow:inset 0 -3px 0 #1d4d13,inset 0 2px 0 #52a535}
+.cover-panel .pbody{border-top:2px solid #1e1e1f;box-shadow:inset 0 2px 0 #4a4b4c}
+.cover-panel .pfoot .ghost{border-radius:0;border:2px solid #1e1e1f;background:#d0d1d4;color:#1e1e1f;box-shadow:inset 0 -3px 0 #58585a;font:500 14px 'Pixelify Sans','Rubik',monospace;padding:4px 12px 6px}
+.cover-panel .pfoot .ghost:not(:disabled):hover{background:#3c8527;color:#fff;box-shadow:inset 0 -3px 0 #1d4d13}
+.cover-panel .pfoot{color:#c4c5c7}
+.cover-panel .wnew{background:#48494a;border:2px solid #1e1e1f;padding:8px;gap:6px;align-items:center}
+.cover-panel .wnew::before{content:'Create New';font:500 16px 'Pixelify Sans','Rubik',monospace;color:#fff;margin-right:4px;flex:0 0 auto}
+.cover-panel .wnew input,.cover-panel .wnew select{border-radius:0;border:2px solid #1e1e1f;background:#1e1e1f;color:#fff}
+.cover-panel .wnew button{border-radius:0;border:2px solid #1e1e1f;box-shadow:inset 0 -3px 0 #1d4d13,inset 0 2px 0 #52a535;font:500 15px 'Pixelify Sans','Rubik',monospace}
+.cover-panel .wrow{border-radius:0;background:#48494a;border:2px solid #1e1e1f;box-shadow:inset 0 2px 0 #5a5b5c,inset 0 -3px 0 #333435;gap:12px}
+.cover-panel .wrow.cur{border-color:#1e1e1f;background:#4f5a4c}
+.cover-panel .wrow.vsel,.cover-panel .wrow:hover{outline:2px solid #fff;outline-offset:-4px}
+.cover-panel .wrow .wn{font:500 17px 'Pixelify Sans','Rubik',monospace}
+.cover-panel .wrow .wd{color:#c4c5c7}
+.cover-panel .wrow .wm{font-size:12px;font-weight:600;color:#f6e36a}
+.cover-panel .wrow .wm.bots{color:#ff8a7a}.cover-panel .wrow .wm.creative{color:#8fd7ff}
+.cover-panel .wrow button{border-radius:0;border:2px solid #1e1e1f;font:500 15px 'Pixelify Sans','Rubik',monospace;padding:5px 14px 7px}
+.cover-panel .wrow .wplay{background:#3c8527;color:#fff;box-shadow:inset 0 -3px 0 #1d4d13,inset 0 2px 0 #52a535}
+.cover-panel .wrow .wdel{background:#d0d1d4;color:#1e1e1f;box-shadow:inset 0 -3px 0 #58585a}
+.cover-panel .wrow .wdel.arm{background:#c0392b;color:#fff;box-shadow:inset 0 -3px 0 #7a1d14}
+.wthumb{flex:0 0 auto;width:clamp(34px,6vh,46px);aspect-ratio:1;border:2px solid #1e1e1f;background:linear-gradient(180deg,#6bb34a 0 32%,#4f8a35 32% 40%,#8a5a35 40% 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.wthumb.creative{background:linear-gradient(180deg,#7ad0ff 0 32%,#4f9fd0 32% 40%,#8a5a35 40% 100%)}
+.wthumb.bots{background:linear-gradient(180deg,#3a2b4a 0 32%,#2a1f36 32% 40%,#d8d2a8 40% 100%)}
+.cover-panel .settings input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:24px;flex:0 0 auto;margin:0 8px 0 0;vertical-align:middle;background:#1e1e1f;border:2px solid #8b8b8c;position:relative;cursor:pointer}
+.cover-panel .settings input[type=checkbox]::before{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#d0d1d4;box-shadow:inset 0 -2px 0 #58585a}
+.cover-panel .settings input[type=checkbox]:checked{background:#3c8527;border-color:#1d4d13}
+.cover-panel .settings input[type=checkbox]:checked::before{left:24px;background:#fff;box-shadow:inset 0 -2px 0 #c6c6c6}
+.cover-panel .settings label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#48494a;border:2px solid #1e1e1f;padding:8px 10px;font:500 15px 'Pixelify Sans','Rubik',monospace}
+.cover-panel .settings input[type=range]{flex:1 1 120px;accent-color:#3c8527}
+.cover-panel .setfoot .ghost{border-radius:0;border:2px solid #1e1e1f;background:#d0d1d4;color:#1e1e1f;box-shadow:inset 0 -3px 0 #58585a;font:500 15px 'Pixelify Sans','Rubik',monospace;padding:5px 14px 7px}
+.cover-panel .setfoot .ghost:hover{background:#3c8527;color:#fff;box-shadow:inset 0 -3px 0 #1d4d13}
+@media (max-width:600px){
+  .splash{top:auto;bottom:100%;right:2%;font-size:13px}
+  .cover-status{left:10px;right:10px;bottom:64px;max-width:none;align-items:center;text-align:center;font-size:11.5px}
+  .cover-ver{display:none}
+  .cover-panel .settings label{padding:6px 10px}
+  .cover-panel[data-view=settings] .note{display:none}
+}
+@media (max-height:600px){ .cover-panel[data-view=settings] .note{display:none} }
 #sleep{position:fixed;inset:0;background:#05070d;opacity:0;pointer-events:none;transition:opacity 1s;display:grid;place-items:center;font:700 26px 'Pixelify Sans','Rubik',monospace;color:#cfd6e6}
 #sleep.on{opacity:1}
 </style>
@@ -303,15 +371,17 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
 
 <div id="menu" class="overlay">
   <div class="cover-home" data-view="home">
-    <h1 id="ttl">Craftbuild<small>SURVIVAL</small></h1>
-    <p class="tagline">Dig deep, build tall, and survive the overworld, Hell and the End.</p>
+    <div class="logo"><h1 id="ttl">Craftbuild<small>SURVIVAL</small></h1><span class="splash" id="splash" aria-hidden="true"></span></div>
     <div class="cover-btns">
-      <button id="play" class="primary">Play solo</button>
-      <button id="play2" class="primary">2 players</button>
-      <div class="trio"><button id="openworlds" class="secondary">Worlds</button><button id="openach" class="secondary">Achievements</button><button id="openhelp" class="secondary">How to play</button><button id="opensettings" class="secondary">Settings</button></div>
+      <button id="play" class="bbtn">Play</button>
+      <button id="play2" class="bbtn">2 Players</button>
+      <button id="opensettings" class="bbtn">Settings</button>
+      <div class="trio"><button id="openach" class="bbtn">Achievements</button><button id="openhelp" class="bbtn">How to play</button></div>
+      <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <p class="cover-hint">Controller: A play solo, Y 2 players, RB worlds, LB achievements, X how to play, Back for settings</p>
+    <div class="cover-ver">Craftbuild 3.0</div>
+    <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span></p>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
     <div class="ph"><h2>How to play</h2><button class="ghost" data-back>Back</button></div>
@@ -325,8 +395,9 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
     <div class="pbody"><div class="achgrid" id="achlist"></div></div>
     <div class="pfoot"><button class="ghost" id="achprev">Previous</button><span id="achpos"></span><button class="ghost" id="achnext">Next</button></div>
   </div>
-  <div class="card cover-panel" data-view="worlds" role="dialog" aria-label="Worlds" hidden>
-    <div class="ph"><h2>Worlds</h2><button class="ghost" data-back>Back</button></div>
+  <div class="card cover-panel" data-view="worlds" role="dialog" aria-label="Play" hidden>
+    <div class="ph"><h2>Play</h2><button class="ghost" data-back>Back</button></div>
+    <div class="tabs"><span class="tab on">Worlds</span></div>
     <div class="wnew"><input id="wname" maxlength="24" placeholder="New world name"><input id="wseed" maxlength="20" placeholder="Seed (optional)"><select id="wmode" aria-label="Game mode"><option value="survival">Survival</option><option value="creative">Creative</option><option value="bots">Bots SMP (hardcore)</option></select><button id="wcreate">Create world</button></div>
     <div class="pbody" id="wlist"></div>
     <div class="pfoot"><button class="ghost" id="wprev">Previous</button><span id="wpos"></span><button class="ghost" id="wnext">Next</button></div>
@@ -528,7 +599,9 @@ BD[30] = { n:'Water', t:[24,24,24], o:0, nc:1, fluid:'water', hard:1e9 };
 for (let l = 1; l <= 7; l++) BD[30 + l] = BD[30];
 BD[40] = { n:'Lava', t:[25,25,25], o:0, nc:1, fluid:'lava', light:15, hard:1e9 };
 for (let l = 1; l <= 3; l++) BD[40 + l] = BD[40];
-const I = { PICK:100, SWORD:101, MEAT:102, APPLE:103, ROAST:104, PEARL:105, AXE:106, IPICK:107, IAXE:108, ISWORD:109, DPICK:110, DAXE:111, DSWORD:112, COAL:113, IRON:114, GOLD:115, DIAMOND:116, GAPPLE:117, GLIDER:130, ROCKET:131, SPEAR:132, ISPEAR:133, DSPEAR:134, MACE:135, GUST:136, BUCKET:140, WBUCKET:141, LBUCKET:142, FIRE:143, SHIELD:144, FROD:145, FPOWDER:146, HEART:147, BOW:148, ARROW:149, BOAT:150, OBOAT:151, TOTEM:152 };
+const I = { PICK:100, SWORD:101, MEAT:102, APPLE:103, ROAST:104, PEARL:105, AXE:106, IPICK:107, IAXE:108, ISWORD:109, DPICK:110, DAXE:111, DSWORD:112, COAL:113, IRON:114, GOLD:115, DIAMOND:116, GAPPLE:117, GLIDER:130, ROCKET:131, SPEAR:132, ISPEAR:133, DSPEAR:134, MACE:135, GUST:136, BUCKET:140, WBUCKET:141, LBUCKET:142, FIRE:143, SHIELD:144, FROD:145, FPOWDER:146, HEART:147, BOW:148, ARROW:149, BOAT:150, OBOAT:151, TOTEM:152, IDISC:153, GDISC:154, DDISC:155 };
+// throwing discs: fly out through everything in their path, bounce off walls, then come back to your hand
+const DISC = { 153:{ dmg:5, spd:22, range:16, col:0xc9cdd1, edge:0x6c7176 }, 154:{ dmg:4, spd:28, range:21, col:0xe8bf2e, edge:0x8a6410 }, 155:{ dmg:7, spd:24, range:18, col:0x3fd0c9, edge:0x16827e, tether:true } };   // Tethering: hold LT and it latches onto a wall and reels you in
 const TOOLS = {
   100:{ kind:'pick', tier:1, speed:.25, dmg:3 }, 101:{ kind:'sword', dmg:6 }, 106:{ kind:'axe', tier:1, speed:.35, dmg:12 },
   107:{ kind:'pick', tier:2, speed:.15, dmg:4 }, 108:{ kind:'axe', tier:2, speed:.2, dmg:16 }, 109:{ kind:'sword', dmg:8 },
@@ -538,7 +611,7 @@ const TOOLS = {
 };
 const ITEM_NAMES = { 100:'Stone pickaxe', 101:'Stone sword', 102:'Raw meat', 103:'Apple', 104:'Roasted meat', 105:'Gloom pearl',
   106:'Stone axe', 107:'Iron pickaxe', 108:'Iron axe', 109:'Iron sword', 110:'Diamond pickaxe', 111:'Diamond axe', 112:'Diamond sword',
-  113:'Coal', 114:'Iron ingot', 115:'Gold ingot', 116:'Diamond', 117:'Golden apple', 130:'Glider wings', 131:'Rocket', 132:'Stone spear', 133:'Iron spear', 134:'Diamond spear', 135:'Mace', 136:'Gust charge', 140:'Bucket', 141:'Water bucket', 142:'Lava bucket', 143:'Fire starter', 144:'Shield', 145:'Flare rod', 146:'Flare powder', 147:'Heart of End', 148:'Bow', 149:'Arrow', 150:'Boat', 151:'Obsidian boat', 152:'Totem of Revival' };
+  113:'Coal', 114:'Iron ingot', 115:'Gold ingot', 116:'Diamond', 117:'Golden apple', 130:'Glider wings', 131:'Rocket', 132:'Stone spear', 133:'Iron spear', 134:'Diamond spear', 135:'Mace (Wind Burst)', 136:'Gust charge', 140:'Bucket', 141:'Water bucket', 142:'Lava bucket', 143:'Fire starter', 144:'Shield', 145:'Flare rod', 146:'Flare powder', 147:'Heart of End', 148:'Bow', 149:'Arrow', 150:'Boat', 151:'Obsidian boat', 152:'Totem of Revival', 153:'Iron throwing disc', 154:'Gold throwing disc', 155:'Diamond throwing disc (Tethering)' };
 const FOOD = { 102:3, 103:4, 104:8, 117:4 };
 const SAT = { 102:1.8, 103:2.4, 104:12.8, 117:9.6 };
 const ARMOR = {}, ARMOR_SLOTS = ['Helmet', 'Chestplate', 'Leggings', 'Boots'], ARMOR_SHORT = ['Head', 'Body', 'Legs', 'Feet', 'Off-hand'];
@@ -546,7 +619,7 @@ const ARMOR_MATS = [['Stone', [1,3,2,1], B.COBBLE], ['Iron', [2,6,5,2], I.IRON],
 ARMOR_MATS.forEach(([m, pts], mi) => ARMOR_SLOTS.forEach((sn, k) => { const id = 118 + mi * 4 + k; ARMOR[id] = { slot:k, pts:pts[k] }; ITEM_NAMES[id] = `${m} ${sn.toLowerCase()}`; }));
 ARMOR[130] = { slot:1, pts:0, glider:true };
 ARMOR[144] = { slot:4, pts:0, shield:true };
-const DUR = { 148:384, 100:132, 101:132, 106:132, 132:132, 107:251, 108:251, 109:251, 133:251, 110:1562, 111:1562, 112:1562, 134:1562, 135:500, 144:337, 143:65 };
+const DUR = { 153:250, 154:120, 155:1500, 148:384, 100:132, 101:132, 106:132, 132:132, 107:251, 108:251, 109:251, 133:251, 110:1562, 111:1562, 112:1562, 134:1562, 135:500, 144:337, 143:65 };
 [[120, 176, 165, 143], [165, 240, 225, 195], [363, 528, 495, 429]].forEach((row, mi) => row.forEach((v, k) => DUR[118 + mi * 4 + k] = v));
 const itemName = id => id < 100 ? BD[id].n : ITEM_NAMES[id];
 const maxStack = id => (TOOLS[id] || ARMOR[id] || DUR[id] || (id >= 140 && id <= 143) || id === 152) ? 1 : (id === I.PEARL ? 16 : 64);
@@ -606,10 +679,11 @@ const TRADES = [
 ];
 ARMOR_MATS.forEach(([m, pts, mat], mi) => [5, 8, 7, 4].forEach((n, k) => RECIPES.push({ out:[118 + mi * 4 + k, 1], inp:[[mat, n]] })));
 RECIPES.push({ out:[I.BUCKET,1], inp:[[I.IRON,3]] }, { out:[I.FIRE,1], inp:[[I.IRON,1],[B.COBBLE,1]] });
+RECIPES.push({ out:[I.IDISC,1], inp:[[I.IRON,4]] }, { out:[I.GDISC,1], inp:[[I.GOLD,4]] }, { out:[I.DDISC,1], inp:[[I.DIAMOND,3],[I.IRON,1]] });
 RECIPES.push({ out:[I.SPEAR,1], inp:[[B.COBBLE,2],[B.PLANKS,2]] }, { out:[I.ISPEAR,1], inp:[[I.IRON,2],[B.PLANKS,2]] }, { out:[I.DSPEAR,1], inp:[[I.DIAMOND,2],[B.PLANKS,2]] });
 RECIPES.push({ out:[B.CRAFT,1], inp:[[B.PLANKS,4]] }, { out:[I.SHIELD,1], inp:[[B.PLANKS,6],[I.IRON,1]] }, { out:[I.FPOWDER,2], inp:[[I.FROD,1]] }, { out:[I.HEART,1], inp:[[I.FPOWDER,1],[I.PEARL,1]] });
 RECIPES.push({ out:[I.BOAT,1], inp:[[B.PLANKS,5]] }, { out:[I.OBOAT,1], inp:[[B.OBSIDIAN,5]] }, { out:[I.BOW,1], inp:[[B.PLANKS,3],[B.THATCH,2]] }, { out:[I.ARROW,4], inp:[[B.COBBLE,1],[B.PLANKS,1]] });
-RECIPES.push({ out:[I.FPOWDER,1], label:'Fiery weapon', useText:'Uses 1 Flare powder on a sword, spear, axe, mace or bow', inp:[[I.FPOWDER,1]], special:'fire' });
+RECIPES.push({ out:[I.FPOWDER,1], label:'Fiery weapon', useText:'Uses 1 Flare powder on a sword, spear, axe, mace, bow or throwing disc', inp:[[I.FPOWDER,1]], special:'fire' });
 for (const r of RECIPES) if ([B.PLANKS, B.TORCH, B.THATCH, B.CRAFT, I.FPOWDER, I.HEART].includes(r.out[0])) r.basic = true;
 
 /* pixel-art item icons (original) */
@@ -645,6 +719,8 @@ ART[105] = { p:{d:'#2a1640',v:'#5b2d8c',V:'#9a5ae0',g:'#ecd6ff'}, a:['....dddd..
   ART[130] = { p:{d:'#3d3a5c',g:'#8f86c9'}, a:['............','.d........d.','dgd......dgd','dggd....dggd','dgggd..dgggd','dggggddggggd','dgggg..ggggd','dggg....gggd','dgg......ggd','dg........gd','d..........d','............'] };
   ART[131] = { p:{w:'#dddddd',r:'#c0392b',R:'#e86a5a',p:'#e8d9b0'}, a:['.....w......','.....w......','....rrr.....','....rRr.....','....rRr.....','....rRr.....','....rRr.....','....rrr.....','....ppp.....','....ppp.....','............','............'] };
   const SPEAR = ['..........gg','.........gdg','........gdg.','.......wgg..','......ww....','.....ww.....','....ww......','...ww.......','..ww........','.ww.........','ww..........','w...........'];
+  const DISCA = ['....dddd....','..ddggggdd..','.dgghhhhggd.','.dghhhhhhgd.','dghhhddhhhgd','dghhd..dhhgd','dghhd..dhhgd','dghhhddhhhgd','.dghhhhhhgd.','.dgghhhhggd.','..ddggggdd..','....dddd....'];
+  ART[153] = { p:{d:'#5d6267',g:'#b9bec3',h:'#eef0f2'}, a:DISCA }; ART[154] = { p:{d:'#7a560c',g:'#d9a923',h:'#fff09a'}, a:DISCA }; ART[155] = { p:{d:'#0f6f6b',g:'#2fb8b2',h:'#b9fbf4'}, a:DISCA };
   ART[132] = mk(SPEAR, 'stone'); ART[133] = mk(SPEAR, 'iron'); ART[134] = mk(SPEAR, 'diamond');
   ART[135] = { p:{m:'#5a5f66',M:'#9aa1a9',w:'#6b4a2b'}, a:['....m.m.m...','...mmmmmmm..','...mMMMMMm..','..mmMmmmMmm.','...mMMMMMm..','...mmmmmmm..','....m.w.m...','......w.....','......w.....','......w.....','......w.....','.....www....'] };
   const PAIL = l => ({ p:{d:'#5d6268',g:'#b9bec4',L:l}, a:['...dddddd...','..d......d..','.dddddddddd.','.dLLLLLLLLd.','.dggggggggd.','..dggggggd..','..dggggggd..','...dggggd...','...dddddd...','............','............','............'] });
@@ -2601,7 +2677,10 @@ function botMaterialize(r){
   botTag(m);
 }
 // Bots SMP race: once the gates open, every bot with iron gear or better goes for the Voidwyrm egg
-const botRacing = r => botsMode && portalsOpen && !smpWinner && r.alive && !r.friend && r.tier >= 3;
+const botRacing = r => botsMode && portalsOpen && !smpWinner && r.alive && !r.friend && r.tier >= 2;
+// seconds a bot needs to reach the End once the gates open: diamond bots are there in under half a minute
+const botJit = r => { let h = 7; for (const ch of r.name) h = (h * 31 + ch.charCodeAt(0)) % 9973; return .55 + (h % 100) / 60; };   // each bot's own pace, so they arrive one by one
+const botTripSecs = r => (r.tier >= 4 ? 25 : r.tier === 3 ? 40 : 70) * botJit(r) / r.skill;
 function botIntoEnd(r){
   r.endP = Math.max(r.endP || 0, .35);
   if (r.m){ burst(r.m.x, r.m.y + 1, r.m.z, 0xb98cff, 16, 1.2); r.x = r.m.x; r.z = r.m.z; removeMob(r.m); r.m = null; }
@@ -2632,6 +2711,8 @@ function botEndAI(m, dt){
       m.yaw = Math.atan2(-bx, -bz); return [0, 0, 0];
     }
     m.yaw = Math.atan2(-bx, -bz);
+    // arrows while it flies
+    if ((m.bowT = (m.bowT || 0) - dt) <= 0 && Math.hypot(bd, by) < 45){ m.bowT = 1.8 + Math.random(); m.swingT = .3; boss.hp -= 1; boss.hurtT = .2; burst(boss.x, boss.y, boss.z, 0xd9dde2, 4, .4); if (boss.hp <= 0){ botSlaysBoss(r); return [0, 0, 0]; } }
     const cx = EC + .5 - m.x, cz = EC + .5 - m.z, cd = Math.hypot(cx, cz) || .001;
     if (cd > 14) return [cx / cd, cz / cd, 4.6];   // wait near the middle for it to land
     if ((m.wanderT -= dt) <= 0){ m.wanderT = 1.5 + Math.random() * 2; const a = Math.random() * 6.283; m.wx = Math.cos(a); m.wz = Math.sin(a); }
@@ -2692,15 +2773,16 @@ function botsTick(dt){
       if (!botRacing(r)) continue;
       const was = r.endP || 0;
       if (was >= .35 && inEnd){ if (!r.m && shown < 8){ botMaterializeEnd(r); if (r.m){ shown++; withPlayer(players.find(pl => pl.s.dim === END), () => toast(`${r.name} is here in the End!`)); } } continue; }
-      if (r.m) continue;   // in sight: it runs for a sanctum itself
-      r.endP = was + .5 * r.skill * (r.tier >= 4 ? 1 : .6) / (DAY_LEN * 1.5);
+      if (r.m && r.m.engaged) continue;   // busy fighting you
+      // reaching the End takes under a minute or so; after that, out of sight, the fight and the egg take about 5 more
+      r.endP = was + (was < .35 ? .35 * .5 / botTripSecs(r) : .65 * .5 * r.skill / 300);
       if (was < .35 && r.endP >= .35) botIntoEnd(r);
       else if (was < .75 && r.endP >= .75) toastAll(END.bossDead ? `${r.name} is heading for the Voidwyrm egg! Beat them to it!` : `${r.name} is fighting the Voidwyrm! Beat them to the egg!`);
       if (r.endP >= 1){ smpBotWins(r); break; }
     }
   }
   if (!inEnd) for (const r of BOTS) if (r.m && r.m.dim === END){ r.x = EC; r.z = EC; removeMob(r.m); r.m = null; }   // out of sight again
-  if (!portalsOpen && day >= 4){ openAllGates(); setTimeout(() => toastAll('The race is on! Every bot with iron gear or better is heading for the End to take the Voidwyrm egg'), 2500); }
+  if (!portalsOpen && day >= 4){ openAllGates(); setTimeout(() => toastAll('The race is on! Every bot with stone gear or better is heading for the End to take the Voidwyrm egg. The fastest will be there in under a minute'), 2500); }
 }
 let smpWinner = null;   // Bots SMP: whoever won, null while the race is on
 const plName = pl => players.length > 1 ? `Player ${pl.idx + 1}` : 'You';
@@ -2756,7 +2838,7 @@ function botAI(m, dt){
   const r = m.rec, d = m.d, dx = P.x - m.x, dz = P.z - m.z, dist = Math.hypot(dx, dz) || .001, dy = P.y - m.y;
   const canFight = state !== 'dead' && !P.spectator && !creative;
   const sneak = !!input.crouch && P.onGround && !P.riding, inEnd = m.dim === END;
-  if (canFight && dist < (sneak ? 6 : inEnd ? 9 : 26) && Math.abs(dy) < 8) m.engaged = true;
+  if (canFight && dist < (sneak ? 6 : inEnd ? 16 : 26) && Math.abs(dy) < 8) m.engaged = true;
   else if (m.engaged && (!canFight || dist > (sneak ? 10 : 45))){ m.engaged = false; if (canFight && sneak) toast(`${r.name} lost track of you`); }
   m.shieldCD = (m.shieldCD || 0) - dt; m.blockT = (m.blockT || 0) - dt;
   if (m.hp < 8 && (m.gappleCD = (m.gappleCD || 0) - dt) <= 0 && r.tier >= 3){ m.gappleCD = 40; m.hp = Math.min(d.hp, m.hp + 8); burst(m.x, m.y + 1.6, m.z, 0xe2ad1e, 8, .5); }
@@ -3103,7 +3185,7 @@ function critFx(){
 }
 function attackBoss(){
   const it = selItem(), tl = it && TOOLS[it.id], ch = atkCharge(); P.swingT = .3; let dmg = chargeDmg(tl ? tl.dmg : 2, ch); if (ch > .9 && isCrit()){ dmg = Math.round(dmg * 1.5); critFx(); }
-  if (tl && tl.kind === 'mace' && fallTop !== null && fallTop - P.y > 1.5){ dmg += Math.floor((fallTop - P.y) * 3); P.vy = 9; P.onGround = false; fallTop = P.y; toast(`Smash! ${dmg} damage`); ach('smash'); }
+  if (tl && tl.kind === 'mace' && fallTop !== null && fallTop - P.y > 1.5){ dmg += Math.floor((fallTop - P.y) * 3); windBurst(); toast(`Smash! ${dmg} damage · Wind Burst`); ach('smash'); }
   startCD(tl); rumble(curPad, .3, .5, 60);
   boss.hp -= dmg; boss.hurtT = .3; if (it && it.fire) boss.fireT = 8; wearWeapon();
   const h = boss.segs[0].position; burst(h.x, h.y, h.z, 0x3fd0c0, 6, .8);
@@ -3258,6 +3340,115 @@ function throwProj(type, fromOff){
   m.position.set(p.x, p.y, p.z); scene.add(m); pearls.push(p);
   if (fromOff) consumeOff(); else consumeSel(); rumble(curPad, .1, .35, 70);
   return true;
+}
+const discs = [];
+const discGeo = new THREE.CylinderGeometry(.3, .3, .07, 18), discRimGeo = new THREE.TorusGeometry(.3, .045, 6, 18), discMats = {};
+function discMesh(id){
+  const d = DISC[id]; if (!discMats[id]) discMats[id] = [new THREE.MeshLambertMaterial({ color:d.col }), new THREE.MeshLambertMaterial({ color:d.edge })];
+  const g = new THREE.Group(), body = new THREE.Mesh(discGeo, discMats[id][0]), rim = new THREE.Mesh(discRimGeo, discMats[id][1]); rim.rotation.x = Math.PI / 2; g.add(body, rim); return g;
+}
+function throwDisc(fromOff){
+  const slot = fromOff ? 'off' : sel, item = fromOff ? armor[4] : inv[sel]; if (!item || !DISC[item.id]) return false;
+  const d = DISC[item.id], cp = Math.cos(P.pitch), dir = [-Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp];
+  if (fromOff) armor[4] = null; else inv[sel] = null; refreshInvUI();
+  const m = discMesh(item.id), q = { owner:curPl, item, slot, fromOff, m, dim:W, x:P.x + dir[0] * .5, y:P.y + EYE - .45 + dir[1] * .5, z:P.z + dir[2] * .5,
+    vx:dir[0] * d.spd + P.vx * .5, vy:dir[1] * d.spd, vz:dir[2] * d.spd + P.vz * .5, phase:'out', t:0, dist:0, bounces:0, hit:new Set(), tilt:(Math.random() - .5) * .5 };
+  m.position.set(q.x, q.y, q.z); scene.add(m); discs.push(q);
+  P.swingT = .3; rumble(curPad, .15, .3, 70);
+  return true;
+}
+function catchDisc(q){
+  const it = q.item; q.dim.scene.remove(q.m); if (q.line){ q.dim.scene.remove(q.line); q.line = null; }
+  // back into the hand it left; if that's taken, any free slot; if the backpack is full, it drops at your feet
+  let k = -1;
+  if (q.fromOff && !armor[4]) armor[4] = it;
+  else if (!q.fromOff && !inv[q.slot]) inv[q.slot] = it;
+  else if ((k = inv.findIndex(s => !s)) >= 0) inv[k] = it;
+  else if (!armor[4]) armor[4] = it;
+  else withDim(q.dim, () => spawnDrop(it, P.x, P.y + 1, P.z, 0, 1.5, 0));
+  refreshInvUI();
+}
+function returnAllDiscs(){ for (const q of discs.splice(0)) withPlayer(q.owner, () => catchDisc(q)); }   // before a save: nothing is lost mid-flight
+function discHits(q, d){
+  const dmg = d.dmg + 2 * q.bounces;   // every bounce adds 2 damage for the rest of the throw
+  const it = q.item;
+  for (const m of mobs){
+    if (m.dim !== W || m.dead || m.ally || m.d.vehicle || q.hit.has(m)) continue;
+    const w = m.d.w + .35; if (Math.abs(q.x - m.x) < w && Math.abs(q.z - m.z) < w && q.y > m.y - .3 && q.y < m.y + m.d.h + .45){
+      q.hit.add(m); const fx = -Math.sin(m.yaw), fz = -Math.cos(m.yaw);
+      if (m.d.hunter && m.blockT > 0 && fx * -q.vx + fz * -q.vz > 0){ burst(q.x, q.y, q.z, 0xd8dde3, 6, .4); continue; }
+      damageMob(m, dmg, true, true); if (it.fire && !m.dead && !m.d.fireproof) m.fireT = 6;
+      burst(q.x, q.y, q.z, d.col, 6, .5); if (!creative){ it.d = (it.d || 0) + 1; if (it.d >= DUR[it.id]){ q.broken = true; toast(`Your ${itemName(it.id)} broke`); return; } }
+    }
+  }
+  if (boss && W === END && !q.hit.has(boss)) for (let si = 0; si < 6; si++){ const sg = boss.segs[si].position; if (Math.abs(q.x - sg.x) < 1.5 && Math.abs(q.y - sg.y) < 1.5 && Math.abs(q.z - sg.z) < 1.5){ q.hit.add(boss); boss.hp -= dmg; boss.hurtT = .3; burst(q.x, q.y, q.z, d.col, 8, .6); if (boss.hp <= 0) killBoss(); break; } }
+  if (settings.pvp) for (const pl of players){
+    if (pl === q.owner || pl.s.dim !== W || pl.s.state === 'dead' || q.hit.has(pl)) continue; const o = pl.s.P;
+    if (Math.abs(q.x - o.x) < PW + .3 && Math.abs(q.z - o.z) < PW + .3 && q.y > o.y && q.y < o.y + PH + .2){ q.hit.add(pl); const me = q.owner.idx + 1, ax = q.x - q.vx * .05, az = q.z - q.vz * .05; withPlayer(pl, () => hurt(dmg, `Player ${me}'s throwing disc got you.`, ax, az)); }
+  }
+}
+function discLatch(q, d){
+  // each tether costs 1 durability
+  if (!creative){ q.item.d = (q.item.d || 0) + 1; if (q.item.d >= DUR[q.item.id]){ q.broken = true; toast(`Your ${itemName(q.item.id)} broke`); return; } }
+  q.phase = 'latch'; q.tethered = true; q.lt = 0; q.vx = q.vy = q.vz = 0; burst(q.x, q.y, q.z, d.col, 10, .6); rumble(curPad, .3, .5, 120);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+  q.line = new THREE.Line(g, new THREE.LineBasicMaterial({ color:d.col })); q.dim.scene.add(q.line);
+}
+function updateDiscs(dt){
+  for (let i = discs.length - 1; i >= 0; i--){
+    const q = discs[i]; if (q.owner !== curPl) continue;
+    const d = DISC[q.item.id];
+    if (state === 'dead' || q.dim !== W){ q.dim.scene.remove(q.m); if (q.line) q.dim.scene.remove(q.line); discs.splice(i, 1); withDim(q.dim, () => spawnDrop(q.item, q.x, q.y, q.z, 0, 2, 0)); continue; }
+    q.t += dt;
+    const steps = Math.ceil(dt / .01), h = dt / steps;
+    for (let st = 0; st < steps; st++){
+      if (q.phase === 'out'){
+        const nx = q.x + q.vx * h, ny = q.y + q.vy * h, nz = q.z + q.vz * h;
+        if (solid(Math.floor(nx), Math.floor(ny), Math.floor(nz)) && d.tether && input.use && !q.tethered){ discLatch(q, d); if (q.broken){ q.dim.scene.remove(q.m); discs.splice(i, 1); burst(q.x, q.y, q.z, d.col, 12, .8); } break; }   // Tethering: bites into the block
+        if (solid(Math.floor(nx), Math.floor(ny), Math.floor(nz))){
+          // ricochet: flip whichever direction ran into the block
+          let flipped = false;
+          if (solid(Math.floor(nx), Math.floor(q.y), Math.floor(q.z))){ q.vx = -q.vx; flipped = true; }
+          if (solid(Math.floor(q.x), Math.floor(ny), Math.floor(q.z))){ q.vy = -q.vy; flipped = true; }
+          if (solid(Math.floor(q.x), Math.floor(q.y), Math.floor(nz))){ q.vz = -q.vz; flipped = true; }
+          if (!flipped){ q.vx = -q.vx; q.vy = -q.vy; q.vz = -q.vz; }
+          q.bounces++; q.hit.clear(); q.dist = 0; q.ot = 0; q.m.scale.setScalar(1 + .15 * Math.min(3, q.bounces)); burst(q.x, q.y, q.z, 0xd9dde2, 5, .4);   // each bounce gives it its full range again
+          if (q.bounces > 3){ q.phase = 'back'; q.hit.clear(); }
+        } else { q.x = nx; q.y = ny; q.z = nz; q.dist += Math.hypot(q.vx, q.vy, q.vz) * h; }
+        q.ot = (q.ot || 0) + h;
+        if (q.dist >= d.range || q.ot > 1.8){
+          if (d.tether && input.use && !q.tethered){ discLatch(q, d); if (q.broken){ q.dim.scene.remove(q.m); discs.splice(i, 1); burst(q.x, q.y, q.z, d.col, 12, .8); } break; }   // Tethering in open air: it holds still at the end of its flight, the top of an upward throw
+          q.phase = 'back'; q.hit.clear();
+        }
+      } else if (q.phase === 'latch'){
+        // reel you in; no fall damage on the way
+        q.lt += h;
+        const tx = q.x - P.x, ty = q.y - (P.y + 1), tz = q.z - P.z, td = Math.hypot(tx, ty, tz) || .001;
+        P.vx = tx / td * 22; P.vy = ty / td * 22 + 1.5; P.vz = tz / td * 22; P.gliding = false; fallTop = null;
+        if (td < 1.8 || q.lt > 2.5 || !input.use){ q.phase = 'back'; q.hit.clear(); P.vy = Math.max(P.vy, 7); P.vx *= .4; P.vz *= .4; fallTop = null; }
+        break;
+      } else {
+        // home in on you, wherever you've moved to
+        const tx = P.x - q.x, ty = P.y + 1.1 - q.y, tz = P.z - q.z, td = Math.hypot(tx, ty, tz) || .001, sp = d.spd * 1.15 + Math.min(10, q.t * 3);
+        const k = Math.min(1, 7 * h); q.vx += (tx / td * sp - q.vx) * k; q.vy += (ty / td * sp - q.vy) * k; q.vz += (tz / td * sp - q.vz) * k;
+        q.x += q.vx * h; q.y += q.vy * h; q.z += q.vz * h;
+        if (td < 1.3){ discs.splice(i, 1); catchDisc(q); rumble(curPad, .1, .2, 50); break; }
+      }
+      discHits(q, d);
+      if (q.broken){ q.dim.scene.remove(q.m); discs.splice(i, 1); burst(q.x, q.y, q.z, d.col, 12, .8); break; }
+    }
+    if (discs[i] !== q) continue;
+    if (q.t > 20){ q.dim.scene.remove(q.m); if (q.line) q.dim.scene.remove(q.line); discs.splice(i, 1); withDim(q.dim, () => spawnDrop(q.item, q.x, q.y, q.z, 0, 2, 0)); continue; }
+    if (q.line){ if (q.phase === 'latch'){ const a = q.line.geometry.attributes.position; a.setXYZ(0, P.x, P.y + 1.1, P.z); a.setXYZ(1, q.x, q.y, q.z); a.needsUpdate = true; q.line.geometry.computeBoundingSphere(); } else { q.dim.scene.remove(q.line); q.line.geometry.dispose(); q.line = null; } }
+    q.m.position.set(q.x, q.y, q.z); q.m.rotation.set(q.tilt, q.m.rotation.y + (q.phase === 'latch' ? 0 : dt * 28), 0);
+    if (Math.random() < .35) burst(q.x, q.y, q.z, d.col, 1, .08);
+  }
+}
+// Wind Burst (on every mace): a smash blasts you back up about 8 blocks, so you can chain smashes
+function windBurst(){
+  P.vy = 21.5; P.onGround = false; P.kbT = .4; fallTop = null; P.gustSafe = true;
+  burst(P.x, P.y + .2, P.z, 0xd8f4ff, 26, 2.2); rumble(curPad, .8, 1, 220);
+  for (const o of mobs) if (o.dim === W && !o.dead && !o.ally && !o.d.vehicle){ const dx = o.x - P.x, dz = o.z - P.z, dd = Math.hypot(dx, dz); if (dd < 3.5 && dd > .01){ o.vx += dx / dd * 6; o.vz += dz / dd * 6; o.vy = Math.max(o.vy || 0, 4); } }
 }
 function landPearl(x, y, z, p){
   const hv = Math.hypot(p.vx, p.vz) || 1, bx = -p.vx / hv * .35, bz = -p.vz / hv * .35;
@@ -3518,7 +3709,7 @@ function useFire(){
 
 /* ================= Inventory ================= */
 const armorPts = () => armor.reduce((a, s) => a + (s && ARMOR[s.id] ? ARMOR[s.id].pts : 0), 0);
-const USE_ITEMS = new Set([I.BOAT, I.OBOAT, I.BOW, I.PEARL, I.GUST, I.ROCKET, I.BUCKET, I.WBUCKET, I.LBUCKET, I.FIRE, I.HEART]);
+const USE_ITEMS = new Set([I.IDISC, I.GDISC, I.DDISC, I.BOAT, I.OBOAT, I.BOW, I.PEARL, I.GUST, I.ROCKET, I.BUCKET, I.WBUCKET, I.LBUCKET, I.FIRE, I.HEART]);
 const mainHasUse = it => !!it && (it.id < 100 || !!FOOD[it.id] || !!ARMOR[it.id] || USE_ITEMS.has(it.id) || !!(TOOLS[it.id] && TOOLS[it.id].kind === 'spear'));
 function consumeOff(){ if (creative) return; const s = armor[4]; if (!s) return; s.c = (s.c || 1) - 1; if (s.c <= 0) armor[4] = null; refreshInvUI(); }
 /* ---- dropped items lying in the world ---- */
@@ -3631,7 +3822,7 @@ function takeItem(id, n){
 function consumeSel(){ if (creative) return; const s = inv[sel]; if (!s) return; s.c--; if (s.c <= 0) inv[sel] = null; refreshInvUI(); }
 const missingFor = r => r.inp.filter(([id, n]) => countOf(id) < n).map(([id, n]) => `${n - countOf(id)} more ${itemName(id)}`);
 const outsOf = r => [r.out, ...(r.extra || [])];
-const isWeapon = it => !!it && (it.id === I.BOW || (TOOLS[it.id] && ['sword', 'spear', 'axe', 'mace'].includes(TOOLS[it.id].kind)));
+const isWeapon = it => !!it && (it.id === I.BOW || !!DISC[it.id] || (TOOLS[it.id] && ['sword', 'spear', 'axe', 'mace'].includes(TOOLS[it.id].kind)));
 const nameOf = it => (it && it.fire ? 'Fiery ' : '') + itemName(it.id);
 const outLabel = r => r.label || outsOf(r).map(([id, n]) => `${n > 1 ? n + ' ' : ''}${itemName(id)}`).join(' + ');
 function exchange(r, verb){
@@ -3712,8 +3903,11 @@ function renderAch(per){
   document.getElementById('achprev').disabled = achPage === 0; document.getElementById('achnext').disabled = achPage >= pages - 1;
   if (!per && box.firstChild){
     const body = box.parentElement, cols = getComputedStyle(box).gridTemplateColumns.split(' ').length, rowH = box.firstChild.offsetHeight + 8;
-    if (body.clientHeight > 0 && rowH > 8){ const want = Math.max(cols, Math.floor((body.clientHeight + 8) / rowH) * cols); if (want !== achPer){ const first = achPage * achPer; achPage = Math.floor(first / want); renderAch(want); } }
+    if (body.clientHeight > 0 && rowH > 8){ const want = Math.max(cols, Math.floor((body.clientHeight + 8) / rowH) * cols); if (want !== achPer){ const first = achPage * achPer; achPage = Math.floor(first / want); renderAch(want); return; } }
   }
+  // rows with two-line descriptions are taller: drop a row until the page really fits
+  { const body = box.parentElement, cols = getComputedStyle(box).gridTemplateColumns.split(' ').length;
+    if (body.clientHeight > 0 && body.scrollHeight > body.clientHeight + 1 && achPer > cols){ const first = achPage * achPer, want = achPer - cols; achPage = Math.floor(first / want); renderAch(want); } }
 }
 document.getElementById('achprev').addEventListener('click', () => { achPage--; renderAch(); });
 document.getElementById('achnext').addEventListener('click', () => { achPage++; renderAch(); });
@@ -4045,7 +4239,7 @@ function respawn(){
   deadEl.classList.add('hidden'); state = 'playing';
   relock();
 }
-const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with iron gear or better races you for it: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
+const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with stone gear or better races you for it, and the best are in the End within half a minute: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
 {"sec": "guide", "html": "<h3>Achievements</h3><p class=\"note\">There are 36 achievements, from getting your first log to defeating the Voidwyrm, reaching an End city and pulling off tricks like clutches, pearl climbs, attribute swaps and spear-mace combos. A banner pops up in the corner when you unlock one. See them all under <strong>Achievements</strong> on the cover (LB on a controller). Each player earns their own, and they're saved with each world.</p>"},
 {"sec": "guide", "html": "<h3>Creative mode</h3><p class=\"note\">Pick <strong>Creative</strong> when you create a world, or tick <em>Creative mode</em> in Settings to switch the current world any time. In creative you take no damage (except falling out of the world), never get hungry, and mobs leave you alone. Blocks break instantly with no drops, and placing blocks or using items never uses them up or wears them down. Open the backpack (Y or E) for every block and item for free, one at a time (they never get used up, so one is all you need). <strong>Double-tap jump to fly</strong>: jump to rise, crouch to sink, sprint to fly twice as fast, and double-tap again or touch the ground to stop.</p>"},
 {"sec": "guide", "html": "<h3>Worlds</h3><p class=\"note\">Open <strong>Worlds</strong> on the cover (RB on a controller) to keep several separate worlds. Each one has its own land, backpack, armor and day count, and saves on its own. Type a name and an optional seed and pick Create world, or press Y for a quick new one. Pick Play to switch (D-pad to choose, A to play). To delete a world, press Delete (X) twice. You can't delete the world you're in, so switch away from it first.</p>"},
@@ -4054,8 +4248,9 @@ const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\
 {"sec": "guide", "html": "<h3>PvP techniques</h3><p class=\"note\"><strong>Attribute swap</strong>: charge your weapon, then switch items and hit within 0.2 seconds. The hit keeps your old weapon\'s charge but deals the new one\'s damage, so you can charge a sword and land a full axe hit. <strong>W-tap</strong>: a fully charged sprinting hit knocks the target back much further, then stops your sprint. Let go of forward and press it again to sprint for the next one. Swap your off-hand with X (\u25a1) or F.</p>"},
 {"sec": "guide", "html": "<h3>Hunger and healing</h3><p class=\"note\">Healing works like Java. With a full food bar and some <strong>saturation</strong> left you heal a heart every second. With 9 or more drumsticks you heal a heart every 4 seconds. Below that you don\'t heal. Saturation is a hidden backup food meter, shown as a <strong>golden outline</strong> on the drumsticks: while you have some, the bar doesn\'t drop. Moving uses up hunger: walking or swimming about 0.2 points every 30 seconds, sprinting about 1 point, and each jump a little. Saturation goes first, then the drumsticks. Standing still, fighting, mining, taking damage and healing cost nothing. Roasted meat gives the most saturation.</p>"},
 {"sec": "guide", "html": "<h3>Attack cooldown</h3><p class=\"note\">After every swing your weapon needs a moment to recharge, shown by the small bar under the crosshair. It turns blue-green when you are ready. Swinging early still hits, but for much less damage (as little as a fifth), with no knockback and no critical hit. Fists recharge in 0.3 seconds, swords 0.6, spears 0.75, pickaxes 0.85, the mace 0.9 and axes 1 to 1.25. Axes hit twice as hard as a sword of the same material (stone 12, iron 16, diamond 22) to make up for the slow swing. Holding the attack button swings again only once it is fully charged. Switching items starts the recharge over. Any axe hit, even an early one, knocks a raised shield down for 3 seconds.</p>"},
-{"sec": "guide", "html": "<h3>Critical hits</h3><p class=\"note\">Hit something with a fully charged attack while falling (after a jump, not while sprinting, gliding or swimming) for 1.5 times the damage, shown by a burst of sparks. Hit it while it dives or lands (spears reach farthest, and mace smashes count). Defeat it for 8 diamonds and 4 golden apples. Hearts of End never break.</p>"}, {"sec": "guide", "html": "<h3>New gear</h3><p class=\"note\"><strong>Glider wings</strong> and the <strong>mace</strong> can't be traded. They're only found in <strong>End cities</strong>: defeat the Voidwyrm and an End gateway opens at the east edge of the main island. Step in to reach the outer islands, climb a city's purple tower by its outside stair for the chest at the top (a mace and gust charges), then cross the bridge to the ship for its chest (glider wings and rockets). The gateway beside each tower takes you back. Villagers still sell 64 rockets or 64 gust charges for 3 cobblestone. Wear the wings (LT), jump, then press A again in midair to glide, and you keep gliding until you land or hit water; use a rocket while gliding to boost. Throw a gust charge at your feet to launch upward, then fall onto a mob with the mace for a smash attack that hits harder the farther you fell. <strong>Pearl climb</strong>: launch yourself with a gust charge, then throw a Gloom pearl at the top of a cliff or wall while you're still rising. Pearls fly fast and nearly straight like gust charges, so aim right at the ledge, and they carry your speed, so a launch sends them even higher. If it hits a wall near the top, you land on the ledge. Keep the pearl in your off-hand and press X (\u25a1) or F to swap it into your hand mid-air. Spears (stone, iron, diamond) work like Minecraft spears. A <strong>jab</strong> (RT) is a quick, low-damage stab with long reach (4.5 blocks) and knockback, but it can't land critical hits or sprint knockback. Every jab also <strong>lunges</strong> you forward, much farther in the air and when you look level. <strong>Spear elytra</strong>: wear glider wings and jab in midair to open them, then jab again while gliding for a rocket-like boost (no rockets needed). Hold LT while gliding and dive into enemies: your flight speed turns into huge charge damage. Hold LT for a <strong>charge</strong>: once engaged, anything you sprint, dive, glide or ride into takes damage that grows with your speed. After 3 seconds the charge gets <strong>tired</strong> and only knocks things back, and after 5 it <strong>disengages</strong>, so let go and hold again. <strong>Spear-mace combo</strong>: land a spear charge, then switch to the mace and hit within 0.7 seconds. The mace hits at full power, adds the spear's speed bonus on top (and its smash bonus if you're falling), and gets through a player's hit protection.</p>"}, {"sec": "guide", "html": "<h3>2 players and PvP</h3><p class=\"note\">The screen splits in two. With one controller, player 1 uses keyboard and mouse and player 2 uses the controller. With two controllers, each player gets one. From the menu, press A for solo or Y for 2 players. With PvP on, players can hit each other with any weapon, including mace smashes. PvP can be turned off in Settings.</p>"}, {"sec": "guide", "html": "<h3>Saving</h3><p class=\"note\">Your world saves automatically every 45 seconds, whenever you pause, and when you switch away from the page. Press Save now in this menu any time. Next time you open the game it picks up where you left off: your builds, backpack, armor, position, bed and the time of day. New world starts fresh and replaces the save.</p>"}];
+{"sec": "guide", "html": "<h3>Critical hits</h3><p class=\"note\">Hit something with a fully charged attack while falling (after a jump, not while sprinting, gliding or swimming) for 1.5 times the damage, shown by a burst of sparks. Hit it while it dives or lands (spears reach farthest, and mace smashes count). Defeat it for 8 diamonds and 4 golden apples. Hearts of End never break.</p>"}, {"sec": "guide", "html": "<h3>New gear</h3><p class=\"note\"><strong>Glider wings</strong> and the <strong>mace</strong> can't be traded. They're only found in <strong>End cities</strong>: defeat the Voidwyrm and an End gateway opens at the east edge of the main island. Step in to reach the outer islands, climb a city's purple tower by its outside stair for the chest at the top (a mace and gust charges), then cross the bridge to the ship for its chest (glider wings and rockets). The gateway beside each tower takes you back. Villagers still sell 64 rockets or 64 gust charges for 3 cobblestone. Wear the wings (LT), jump, then press A again in midair to glide, and you keep gliding until you land or hit water; use a rocket while gliding to boost. Throw a gust charge at your feet to launch upward, then fall onto a mob with the mace for a smash attack that hits harder the farther you fell. Every mace has <strong>Wind Burst</strong>: a smash blasts you about 8 blocks back up (and shoves nearby mobs away), so you can come straight back down for another smash, and the launch never gives you fall damage. <strong>Pearl climb</strong>: launch yourself with a gust charge, then throw a Gloom pearl at the top of a cliff or wall while you're still rising. Pearls fly fast and nearly straight like gust charges, so aim right at the ledge, and they carry your speed, so a launch sends them even higher. If it hits a wall near the top, you land on the ledge. Keep the pearl in your off-hand and press X (\u25a1) or F to swap it into your hand mid-air. Spears (stone, iron, diamond) work like Minecraft spears. A <strong>jab</strong> (RT) is a quick, low-damage stab with long reach (4.5 blocks) and knockback, but it can't land critical hits or sprint knockback. Every jab also <strong>lunges</strong> you forward, much farther in the air and when you look level. <strong>Spear elytra</strong>: wear glider wings and jab in midair to open them, then jab again while gliding for a rocket-like boost (no rockets needed). Hold LT while gliding and dive into enemies: your flight speed turns into huge charge damage. Hold LT for a <strong>charge</strong>: once engaged, anything you sprint, dive, glide or ride into takes damage that grows with your speed. After 3 seconds the charge gets <strong>tired</strong> and only knocks things back, and after 5 it <strong>disengages</strong>, so let go and hold again. <strong>Spear-mace combo</strong>: land a spear charge, then switch to the mace and hit within 0.7 seconds. The mace hits at full power, adds the spear's speed bonus on top (and its smash bonus if you're falling), and gets through a player's hit protection.</p>"}, {"sec": "guide", "html": "<h3>Throwing discs</h3><p>Craft one from <strong>4 iron</strong>, <strong>4 gold</strong>, or <strong>3 diamonds and 1 iron</strong>. Hold it in either hand and press LT (right click) to throw. It flies straight out, <strong>hits everything in its path</strong>, bounces off up to 3 walls (each bounce gives it its full range again and <strong>+2 damage</strong> for the rest of the throw, so a disc that has bounced 3 times hits for 6 more), then curves back and follows you until you catch it, right back into the hand it left.</p><p><strong>Iron</strong>: 5 damage, 16 blocks out. <strong>Gold</strong>: the fastest and farthest (21 blocks) but only 4 damage and wears out quickest. <strong>Diamond</strong>: 7 damage, 18 blocks out, lasts the longest, and has <strong>Tethering</strong>: keep holding LT after you throw and when it hits a wall it latches on and reels you over to it (no fall damage on the way). If it hits nothing, it holds still in midair at the end of its flight, so throw it straight up and you're pulled up to its highest point. Each tether uses 1 durability. Let go of LT to drop off early, or let go before it lands to bounce it as normal. Each enemy it hits uses up a little durability. A shield blocks it, and it can be made fiery with Flare powder.</p>"}, {"sec": "guide", "html": "<h3>2 players and PvP</h3><p class=\"note\">The screen splits in two. With one controller, player 1 uses keyboard and mouse and player 2 uses the controller. With two controllers, each player gets one. From the menu, press A for solo or Y for 2 players. With PvP on, players can hit each other with any weapon, including mace smashes. PvP can be turned off in Settings.</p>"}, {"sec": "guide", "html": "<h3>Saving</h3><p class=\"note\">Your world saves automatically every 45 seconds, whenever you pause, and when you switch away from the page. Press Save now in this menu any time. Next time you open the game it picks up where you left off: your builds, backpack, armor, position, bed and the time of day. New world starts fresh and replaces the save.</p>"}];
 let coverView = 'home', helpIdx = 0, everStarted = false;
+const SPLASHES = ['Grab the egg!', 'Mind the void!', '32 bots and counting!', 'Crouch to hide!', 'Now with Voidwyrms!', 'Pearls go whoosh!', 'Explodos only pop when poked!', 'Also try split-screen!', 'Totally block-shaped!', 'Sprint-jump for speed!', 'Bring a water bucket!', 'Day 4 changes everything!'];
 const helpBody = document.getElementById('helpbody'), helpPos = document.getElementById('helppos'), helpPrev = document.getElementById('helpprev'), helpNext = document.getElementById('helpnext');
 function showCover(v){
   coverView = v; document.body.classList.add('menu-open');
@@ -4063,8 +4258,9 @@ function showCover(v){
   if (v === 'help') renderHelp();
   if (v === 'worlds') renderWorlds();
   if (v === 'ach') renderAch();
-  document.getElementById('play').textContent = everStarted && players.length === 1 ? 'Resume' : 'Play solo';
-  document.getElementById('play2').textContent = everStarted && players.length === 2 ? 'Resume (2 players)' : '2 players';
+  document.getElementById('play').textContent = everStarted ? 'Resume' : 'Play';
+  document.getElementById('play2').textContent = everStarted && players.length === 2 ? 'Resume (2 Players)' : '2 Players';
+  if (v === 'home'){ const sp = document.getElementById('splash'); if (sp) sp.textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)]; }
 }
 function renderHelp(){
   helpIdx = Math.max(0, Math.min(HELP_PAGES.length - 1, helpIdx));
@@ -4073,17 +4269,17 @@ function renderHelp(){
   while (helpBody.scrollHeight > helpBody.clientHeight + 1 && fz > .55){ fz -= .05; helpBody.style.setProperty('--fz', fz); }
   helpPos.textContent = `${helpIdx + 1} / ${HELP_PAGES.length}`;
   helpPrev.disabled = helpIdx === 0; helpNext.disabled = helpIdx === HELP_PAGES.length - 1;
-  menu.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.sec === pg.sec));
+  menu.querySelectorAll('[data-view=help] .tab').forEach(t => t.classList.toggle('on', t.dataset.sec === pg.sec));
 }
 const helpPage = d => { helpIdx += d; renderHelp(); };
 helpPrev.addEventListener('click', () => helpPage(-1)); helpNext.addEventListener('click', () => helpPage(1));
-menu.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { helpIdx = HELP_PAGES.findIndex(p => p.sec === t.dataset.sec); renderHelp(); }));
+menu.querySelectorAll('[data-view=help] .tab').forEach(t => t.addEventListener('click', () => { helpIdx = HELP_PAGES.findIndex(p => p.sec === t.dataset.sec); renderHelp(); }));
 menu.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showCover('home')));
 document.getElementById('openhelp').addEventListener('click', () => showCover('help'));
 document.getElementById('openworlds').addEventListener('click', () => showCover('worlds'));
 document.getElementById('opensettings').addEventListener('click', () => showCover('settings'));
 showCover('home');
-document.getElementById('play').addEventListener('click', () => withPlayer(players[0], () => startGame(true, 1)));
+document.getElementById('play').addEventListener('click', () => { if (everStarted) withPlayer(players[0], () => startGame(true, players.length)); else showCover('worlds'); });
 document.getElementById('play2').addEventListener('click', () => withPlayer(players[0], () => startGame(true, 2)));
 const sensEl = document.getElementById('sens'), invertEl = document.getElementById('invert');
 sensEl.value = settings.sens; invertEl.checked = settings.invert;
@@ -4299,8 +4495,8 @@ function attack(m){
   if (tl && tl.kind === 'mace' && fallTop !== null && fallTop - P.y > 1.5){
     const fd = fallTop - P.y; dmg += Math.floor(fd * 3);
     for (const o of mobs.slice()) if (o !== m && o.dim === W && Math.hypot(o.x - m.x, o.z - m.z) < 2.6 && Math.abs(o.y - m.y) < 2) damageMob(o, Math.ceil(dmg / 2), true);
-    P.vy = 9; P.onGround = false; fallTop = P.y;
-    burst(m.x, m.y + .2, m.z, 0xcfd6de, 22, 1.6); rumble(curPad, 1, .8, 240); toast(`Smash! ${dmg} damage`); ach('smash');
+    windBurst();
+    burst(m.x, m.y + .2, m.z, 0xcfd6de, 22, 1.6); toast(`Smash! ${dmg} damage · Wind Burst`); ach('smash');
   }
   if (m.d.hunter && m.blockT > 0 && !(m.bot && m.rec.tier < 2)){
     const fx = -Math.sin(m.yaw), fz = -Math.cos(m.yaw), ax = P.x - m.x, az = P.z - m.z;
@@ -4328,8 +4524,8 @@ function attackPlayer(pl){
   if (spear) spearLunge();
   P.swingT = .3; if (swapHit){ toast('Attribute swap!'); ach('swap'); }
   if (tl && tl.kind === 'mace' && fallTop !== null && fallTop - P.y > 1.5){
-    dmg += Math.floor((fallTop - P.y) * 3); P.vy = 9; P.onGround = false; fallTop = P.y;
-    burst(pl.s.P.x, pl.s.P.y + .2, pl.s.P.z, 0xcfd6de, 22, 1.6); toast(`Smash! ${dmg} damage`); ach('smash');
+    dmg += Math.floor((fallTop - P.y) * 3); windBurst();
+    burst(pl.s.P.x, pl.s.P.y + .2, pl.s.P.z, 0xcfd6de, 22, 1.6); toast(`Smash! ${dmg} damage · Wind Burst`); ach('smash');
   }
   const ax = P.x, az = P.z, me = curPl.idx + 1;
   axeHitting = !!(tl && tl.kind === 'axe');
@@ -4368,7 +4564,7 @@ function handleInput(gp, dt){
       if (coverView === 'ach'){ if (edge(4) || edge(14)){ achPage--; renderAch(); } if (edge(5) || edge(15)){ achPage++; renderAch(); } }
       if (coverView === 'worlds'){ if (edge(12)) worldSel(-1); if (edge(13)) worldSel(1); if (edge(4) || edge(14)) worldPage(-1); if (edge(5) || edge(15)) worldPage(1); if (edge(0)) worldPlaySel(); if (edge(2)) worldDelSel(); if (edge(3)) createWorld('', ''); }
     } else {
-      if (edge(0) || edge(9)) startGame(false, 1);
+      if (edge(0) || edge(9)){ if (everStarted) startGame(false, players.length); else showCover('worlds'); }
       else if (edge(3)) startGame(false, 2);
       else if (edge(2)) showCover('help');
       else if (edge(8)) showCover('settings');
@@ -4519,6 +4715,7 @@ function handleInput(gp, dt){
     if (target && target.b === B.FRAME && it && it.id === I.HEART){ fillFrame(target); secPrev = true; placeT = 1e9; done(); return; }
     if (it && ARMOR[it.id]){ equipFromHand(); placeT = 1e9; }
     else if (it && (it.id === I.BOAT || it.id === I.OBOAT)){ placeBoat(it.id === I.OBOAT ? 'oboat' : 'boat'); placeT = 1e9; }
+    else if (it && DISC[it.id]){ throwDisc(false); placeT = 1e9; }
     else if (it && it.id === I.PEARL){ throwProj('pearl'); placeT = 1e9; }
     else if (it && it.id === I.GUST){ throwProj('gust'); placeT = 1e9; }
     else if (it && it.id === I.ROCKET){ useRocket(); placeT = 1e9; }
@@ -4532,6 +4729,7 @@ function handleInput(gp, dt){
       if (mainHasUse(it) || !off){ placeBlock(); placeT = P.bridged ? .1 : .28; }
       else if (off.id < 100){ placeBlock(true); placeT = P.bridged ? .1 : .28; }
       else if (off.id === I.ROCKET){ useRocket(true); placeT = 1e9; }
+      else if (DISC[off.id]){ throwDisc(true); placeT = 1e9; }
       else if (off.id === I.PEARL || off.id === I.GUST){ throwProj(off.id === I.PEARL ? 'pearl' : 'gust', true); placeT = 1e9; }
     }
   }
@@ -4656,6 +4854,7 @@ function packChunks(chunks){
 const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code:'unavailable', message:'timed out' }), ms))]);
 let deletedWorlds = [], storeReady = false;   // no saving until the saved worlds have been read
 function buildSave(){
+  returnAllDiscs();
   saveP();
   const chunks = {};
   for (const d of DIMS){
@@ -4814,10 +5013,12 @@ function renderWorlds(per){
   list.slice(wPage * wPer, wPage * wPer + wPer).forEach((w, j) => {
     const i = wPage * wPer + j, cur = w.id === curWorld;
     const row = document.createElement('div'); row.className = 'wrow' + (cur ? ' cur' : '') + (i === wSel && lastInput === 'pad' ? ' vsel' : '');
+    const th = document.createElement('div'); th.className = 'wthumb' + (w.mode === 'bots' || w.mode === 'creative' ? ' ' + w.mode : ''); row.appendChild(th);
     const info = document.createElement('div'); info.className = 'wi';
     const nm = document.createElement('div'); nm.className = 'wn'; nm.textContent = w.name;
-    const dt = document.createElement('div'); dt.className = 'wd'; dt.textContent = (cur ? 'Playing now · ' : '') + (w.mode === 'creative' ? 'Creative · ' : w.mode === 'bots' ? 'Bots SMP · ' : '') + `Day ${w.day || 1}` + (w.last ? ' · ' + agoText(w.last) : '') + ` · seed ${w.seed}`;
-    info.appendChild(nm); info.appendChild(dt); row.appendChild(info);
+    const dt = document.createElement('div'); dt.className = 'wd'; dt.textContent = (cur ? 'Playing now · ' : '') + `Day ${w.day || 1}` + (w.last ? ' · ' + agoText(w.last) : '') + ` · seed ${w.seed}`;
+    const md = document.createElement('div'); md.className = 'wm ' + (w.mode || 'survival'); md.textContent = w.mode === 'bots' ? 'Bots SMP · Hardcore' : w.mode === 'creative' ? 'Creative' : 'Survival';
+    info.appendChild(nm); info.appendChild(md); info.appendChild(dt); row.appendChild(info);
     const pb = document.createElement('button'); pb.className = 'wplay'; pb.textContent = cur ? (everStarted ? 'Resume' : 'Play') : 'Play';
     pb.addEventListener('click', () => playWorld(w.id));
     const db = document.createElement('button'); db.className = 'wdel' + (wArm === w.id ? ' arm' : ''); db.textContent = wArm === w.id ? 'Sure?' : 'Delete'; db.title = cur ? 'Deletes this world and switches you to your most recent other world' : '';
@@ -4886,7 +5087,7 @@ function frame(now){
   if (live){
     if ((fluidAnimT += dt) > .1){ fluidAnimT = 0; drawFluidTiles(now / 1000); tex.needsUpdate = true; }
     fluidT += dt; if (fluidT > .25){ fluidT = 0; fluidN++; for (const d of DIMS) if (players.some(pl => pl.s.dim === d)) tickFluids(d, fluidN % 4 === 0); }
-    for (const pl of players) withPlayer(pl, () => { if (state !== 'dead'){ physics(dt); survival(dt); } updatePearls(dt); });
+    for (const pl of players) withPlayer(pl, () => { if (state !== 'dead'){ physics(dt); survival(dt); } updatePearls(dt); updateDiscs(dt); });
     spawnTurn = (spawnTurn + 1) % players.length;
     withPlayer(players[spawnTurn], () => spawner(dt));
     saveP();
@@ -4896,7 +5097,7 @@ function frame(now){
     updateDrops(dt);
     { const pe = players.find(pl => pl.s.dim === END); if (pe && boss) withPlayer(pe, () => updateBoss(dt)); }
   }
-  if (gs === 'menu') for (const pl of players) pl.s.P.yaw += dt * .05;
+  if (gs === 'menu') for (const pl of players) pl.s.P.yaw += dt * (everStarted ? .05 : .045);
   updateSky(dt, live);
   updateParticles(dt);
   updateAvatars(dt);
@@ -4918,7 +5119,9 @@ function frame(now){
       camera.position.set(ex + d[0] * t * sg, ey + d[1] * t * sg, ez + d[2] * t * sg);
       if (P.view === 2) camera.rotation.set(-P.pitch, P.yaw + Math.PI, 0);
     }
-    if (P.view > 0) camera.layers.enable(1 + curPl.idx); else camera.layers.disable(1 + curPl.idx);
+    const pano = gs === 'menu' && !everStarted;   // title screen: a slow spin high above the world
+    if (pano){ const sy = Math.max(P.y + 8, surfaceY(Math.floor(P.x), Math.floor(P.z)) + 14); camera.position.set(P.x, sy, P.z); camera.rotation.set(-.2, P.yaw, 0); }
+    if (P.view > 0 && !pano) camera.layers.enable(1 + curPl.idx); else camera.layers.disable(1 + curPl.idx);
     const spd = Math.hypot(P.vx, P.vy, P.vz);
     const fov = P.bowT > 0 ? 75 - 14 * Math.min(1, P.bowT) : P.chargeT >= .4 ? 72 + Math.min(16, Math.hypot(P.vx, P.vz) * 2) : P.lungeT > 0 ? 90 : P.gliding ? 75 + Math.min(22, spd * .6) : (P.sprinting && live ? 83 : 75);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 8);
@@ -4939,7 +5142,7 @@ function frame(now){
       renderer.render(scene, camera);
       fog.color.setHex(oc); fog.near = on; fog.far = of; scene.background = bg;
     } else renderer.render(scene, camera);
-    if (!(P.view > 0) && state !== 'dead' && state !== 'inv' && state !== 'trade'){
+    if (!(P.view > 0) && !pano && state !== 'dead' && state !== 'inv' && state !== 'trade'){
       updateVM(dt);
       for (const q of players) if (q.vm) q.vm.root.visible = q === curPl;
       vmCam.aspect = vw / H; vmCam.updateProjectionMatrix();
