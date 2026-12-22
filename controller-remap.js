@@ -22,18 +22,25 @@
     { xbox: 'Xbox button', ps: 'PS button' }
   ];
 
-  function defaults() { return { map: BUTTONS.map(function (_, i) { return i; }), invertY: false, swapSticks: false }; }
+  function defaults() { return { map: BUTTONS.map(function (_, i) { return i; }), invertY: false, swapSticks: false, dz: 0, sens: 1 }; }
+  // Which game is this page? Each game can have its own settings; otherwise the "All games" ones apply.
+  var GAMES = ['craftbuild', 'bounty', 'spacebot'];
+  var m = /([a-z]+)\.html$/i.exec(location.pathname || ''), HERE = m && GAMES.indexOf(m[1].toLowerCase()) >= 0 ? m[1].toLowerCase() : '';
+  function keyFor(scope) { return scope ? KEY + ':' + scope : KEY; }
 
   function parse(str) {
     var s = defaults();
     try {
       var d = JSON.parse(str || 'null');
       if (d && Array.isArray(d.map) && d.map.length === BUTTONS.length) s.map = d.map.map(function (v, i) { return Number.isInteger(v) && v >= 0 && v < 32 ? v : i; });
-      if (d) { s.invertY = !!d.invertY; s.swapSticks = !!d.swapSticks; }
+      if (d) { s.invertY = !!d.invertY; s.swapSticks = !!d.swapSticks; s.dz = Math.min(.3, Math.max(0, +d.dz || 0)); s.sens = Math.min(2, Math.max(.5, +d.sens || 1)); }
     } catch (e) {}
     return s;
   }
-  function load() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) {} return parse(v); }
+  function rawFor(scope) { try { return localStorage.getItem(keyFor(scope)); } catch (e) { return null; } }
+  function loadFor(scope) { return parse(rawFor(scope)); }
+  function hasOwn(scope) { return !!scope && rawFor(scope) !== null; }
+  function load() { return HERE && hasOwn(HERE) ? loadFor(HERE) : loadFor(''); }
 
   // Player 2: the second controller can belong to another profile (or a guest).
   function p2() { try { var d = JSON.parse(sessionStorage.getItem('arcade-p2') || 'null'); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } }
@@ -43,15 +50,15 @@
     var k = d.id || 'guest';
     if (p2Cache.key !== k) {
       var str = null;
-      if (d.id && window.ArcadeProfiles && ArcadeProfiles.getFor) str = ArcadeProfiles.getFor(d.id, KEY);
+      if (d.id && window.ArcadeProfiles && ArcadeProfiles.getFor) { str = HERE ? ArcadeProfiles.getFor(d.id, keyFor(HERE)) : null; if (str === null) str = ArcadeProfiles.getFor(d.id, KEY); }
       p2Cache = { key: k, s: parse(str) };
     }
     return p2Cache.s;
   }
-  function isDefault(s) { return !s.invertY && !s.swapSticks && s.map.every(function (v, i) { return v === i; }); }
+  function isDefault(s) { return !s.invertY && !s.swapSticks && !s.dz && s.sens === 1 && s.map.every(function (v, i) { return v === i; }); }
 
   var settings = load(), active = !isDefault(settings);
-  addEventListener('storage', function (e) { if (e.key === null || (e.key && e.key.slice(-KEY.length) === KEY)) { settings = load(); active = !isDefault(settings); p2Cache.key = ''; } });
+  addEventListener('storage', function (e) { if (e.key === null || (e.key && e.key.indexOf(KEY) >= 0)) { settings = load(); active = !isDefault(settings); p2Cache.key = ''; } });
 
   var EMPTY = { pressed: false, touched: false, value: 0 };
   var DEF = defaults();
@@ -61,6 +68,14 @@
     var axes = Array.prototype.slice.call(p.axes);
     if (s.swapSticks && axes.length >= 4) axes = [axes[2], axes[3], axes[0], axes[1]].concat(axes.slice(4));
     if (s.invertY && axes.length >= 4) axes[3] = -axes[3];
+    if (axes.length >= 4 && (s.dz || s.sens !== 1)) {
+      for (var k = 0; k < 4; k += 2) {           // dead zone, measured round each stick
+        var x = axes[k], y = axes[k + 1], mag = Math.sqrt(x * x + y * y);
+        if (mag < s.dz) { axes[k] = 0; axes[k + 1] = 0; }
+        else if (s.dz) { var f = (mag - s.dz) / (1 - s.dz) / mag; axes[k] = x * f; axes[k + 1] = y * f; }
+      }
+      if (s.sens !== 1) { axes[2] = Math.max(-1, Math.min(1, axes[2] * s.sens)); axes[3] = Math.max(-1, Math.min(1, axes[3] * s.sens)); } // look sensitivity: right stick
+    }
     return {
       id: p.id, index: p.index, connected: p.connected, mapping: p.mapping, timestamp: p.timestamp,
       buttons: buttons, axes: axes,
@@ -88,7 +103,13 @@
   // Used by the arcade's Controllers panel.
   window.ArcadePad = {
     BUTTONS: BUTTONS, KEY: KEY,
-    raw: raw, load: load, defaults: defaults, isDefault: isDefault, p2: p2,
+    raw: raw, load: load, defaults: defaults, isDefault: isDefault, p2: p2, GAMES: GAMES,
+    loadFor: loadFor, hasOwn: hasOwn, parse: parse,
+    saveFor: function (scope, s) {
+      try { if (isDefault(s) && !scope) localStorage.removeItem(keyFor('')); else localStorage.setItem(keyFor(scope), JSON.stringify(s)); } catch (e) {}
+      settings = load(); active = !isDefault(settings);
+    },
+    clearFor: function (scope) { try { localStorage.removeItem(keyFor(scope)); } catch (e) {} settings = load(); active = !isDefault(settings); },
     resetP2: function () { p2Cache.key = ''; },
     preview: apply,
     save: function (s) {
