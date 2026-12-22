@@ -723,7 +723,7 @@ function pick(i){
 }
 function go(p){
   try{sessionStorage.setItem('arcade-who','1')}catch(e){}
-  if(p.id===me.id){$('who').classList.remove('on');select(sel,true);return}
+  if(p.id===me.id){PR.use(p.id);$('who').classList.remove('on');select(sel,true);return}   // remember the pick, so next time says Welcome back
   PR.use(p.id); try{if(!p.pin)sessionStorage.removeItem('arcade-unlocked')}catch(e){} location.reload();
 }
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(!b)return;const i=+b.dataset.pi;if(i===psel)pick(i);else{psel=i;drawWho();$('plist').querySelector('.sel')?.focus()}});
