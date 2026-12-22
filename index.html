@@ -185,6 +185,36 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 #delAsk p{margin:0}
 .preview{display:flex;align-items:center;gap:14px}
 </style>
+<style>
+#cover{position:fixed;inset:0;z-index:33;display:none;overflow:hidden;background:#05040c;color:#fff;cursor:pointer}
+#cover.on{display:block}
+#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.14) translateX(-2%)}}
+#cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#05040c88 0,#05040cee 75%),linear-gradient(0deg,#05040c 0,#05040c00 50%)}
+.cv{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);text-align:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+#cvTime{font:600 clamp(46px,9vw,110px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#cvDate{color:var(--dim);font-size:clamp(15px,1.8vw,20px);margin-top:-6px}
+#cvAva{--s:clamp(84px,12vh,124px);box-shadow:0 0 0 4px #fff,0 0 40px #ffffff55;margin-top:clamp(6px,2vh,20px)}
+#cvHi{font:400 clamp(26px,4.4vw,48px)/1.1 "Russo One",sans-serif}
+#cvLast{color:#d9d6f5;font-size:15px;min-height:1.4em}
+.cvgo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;animation:pulse 2.4s ease-in-out infinite}
+.cvgo kbd{font:600 15px Rubik,sans-serif;min-width:30px;height:30px;border-radius:50%;background:#fff;color:#05040c;display:inline-grid;place-items:center}
+@keyframes pulse{50%{opacity:.55}}
+.cvacts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(max-height:430px){#cvAva{--s:70px}.cv{gap:8px}#cvTime{font-size:44px}}
+</style>
+<div id="cover" role="dialog" aria-modal="true" aria-labelledby="cvHi">
+ <img id="cvImg" alt="">
+ <div class="cv">
+  <div id="cvTime"></div><div id="cvDate"></div>
+  <span class="ava" id="cvAva"></span>
+  <h2 id="cvHi"></h2>
+  <div id="cvLast"></div>
+  <div class="cvgo" aria-hidden="true"><kbd id="cvKey">✕</kbd><span id="cvGoT">Press to continue</span></div>
+  <div class="cvacts"><button class="btn main" id="cvGo">Continue</button><button class="btn" id="cvSwitch">Switch profile</button></div>
+ </div>
+</div>
+
 <div id="who" role="dialog" aria-modal="true" aria-labelledby="whoT">
  <h2 id="whoT">Who's playing?</h2>
  <div class="plist" id="plist"></div>
@@ -549,7 +579,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 {
 const games=[
  {id:'craftbuild',name:'Craftbuild',c:'#7bd65a',url:'craftbuild.html',shot:'shot-craftbuild.webp',
-  text:'Blocky survival sandbox. Dig deep, build tall and survive the overworld, Hell and the End. Several saved worlds, achievements, and up to 8 players on one screen.',
+  text:'Blocky survival sandbox. Dig deep, build tall and survive the overworld, Hell and the End. Several saved worlds, achievements, throwing discs, and 2 players in split screen with optional PvP.',
   keys:'<b>Keyboard + mouse</b> or <b>controller</b>. A plays solo, Y starts multiplayer.',
   art:`<rect width="320" height="180" fill="#6ec6ff"/><circle cx="262" cy="40" r="18" fill="#fff6a8"/>
    <rect y="110" width="320" height="70" fill="#7a5230"/><rect y="104" width="320" height="14" fill="#5cb83c"/>
@@ -587,7 +617,7 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
-const MAXP={craftbuild:8,bounty:2,spacebot:1,light:2,ultra:2};
+const MAXP={craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
 const GENRE={craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
 const BG={craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
 const $=i=>document.getElementById(i);
@@ -734,11 +764,11 @@ $('delYes').addEventListener('click',()=>{const wasMe=editing.id===me.id;PR.remo
 
 /* ---------- game details ---------- */
 const DET={
- craftbuild:{feats:['Survival, Creative and hardcore Bots SMP worlds','Overworld, Hell and the End','Several saved worlds','Achievements','Up to 8 players on one screen','Crafting and backpack','Trading, sleeping, rockets'],
+ craftbuild:{feats:['Survival, Creative and hardcore Bots SMP worlds','Overworld, Hell and the End','Several saved worlds','Achievements','2 players in split screen, PvP optional','Crafting and backpack','Throwing discs that bounce back to you','Trading, sleeping, rockets'],
   gal:[['shot-craftbuild.webp','Exploring a village'],['shot2-craftbuild.webp','Title screen']],
-  pad:[['Left stick','Move, click to sprint'],['Right stick','Look around'],['A','Jump, again in midair to glide'],['B','Crouch (toggle)'],['RT','Hold to mine, tap to attack'],['LT','Place, eat, throw, use, trade, sleep'],['LB / RB','Switch item'],['Y','Backpack and crafting'],['X / □','Swap main hand and off-hand'],['D-pad ↑','Switch camera'],['D-pad ↓','Drop item'],['Start','Pause']],
+  pad:[['Left stick','Move, click to sprint'],['Right stick','Look around'],['A','Jump, again in midair to glide'],['B','Crouch (toggle)'],['RT','Hold to mine, tap to attack'],['LT','Place, eat, throw a disc, use, trade, sleep'],['LB / RB','Switch item'],['Y','Backpack and crafting'],['X / □','Swap main hand and off-hand'],['D-pad ↑','Switch camera'],['D-pad ↓','Drop item'],['Start','Pause']],
   kb:[['W A S D','Move'],['Mouse','Look'],['Space','Jump, again to glide'],['Shift','Crouch'],['Ctrl','Sprint'],['Left click','Mine, attack'],['Right click','Place, eat, use'],['1–9 / wheel','Switch item'],['E','Backpack and crafting'],['F','Swap hands'],['F5','Switch camera'],['Q','Drop item'],['Esc','Pause']],
-  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 to 8 on one screen'],['Saves','Per profile, on this device']]},
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Saves','Per profile, on this device']]},
  bounty:{feats:['8 hunters, one huge city','$50 bounty on every head','3 lives each','30-minute matches','Split screen for 2 players','Practice mode','Guns, chests and cars to drive'],
   gal:[['shot-bounty.webp','Blimp drop'],['shot-featured.webp','Title screen']],
   pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
@@ -965,6 +995,7 @@ $('padLine').addEventListener('click',()=>window.Pads?.open());
 $('padLine').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.Pads?.open()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else padStatus()});
 function hints(){
+  if(document.getElementById('cvKey')){const k=$('cvKey');k.textContent=padKind==='xbox'?'A':padKind?'✕':(matchMedia('(hover:none)').matches?'Tap':'Enter');k.style.cssText=k.textContent.length>1?'width:auto;padding:0 12px;border-radius:999px':''}
   const L=padKind==='xbox'?{a:'A',b:'B',x:'X',y:'Y'}:padKind?{a:'✕',b:'○',x:'□',y:'△'}:null;
   $('hints').innerHTML=L?`<span><kbd>${L.a}</kbd>Play</span><span><kbd>▼</kbd>Details</span><span><kbd>${padKind==='xbox'?'LB':'L1'}</kbd>Explore</span><span><kbd>${L.x}</kbd>Favourite</span><span><kbd>${L.y}</kbd>Controllers</span><span><kbd>${padKind==='xbox'?'Menu':'Options'}</kbd>Profile</span><span><kbd>${padKind==='xbox'?'View':'Share'}</kbd>Switch</span><span><kbd>${L.b}</kbd>Back</span>`
    :`<span><kbd>← →</kbd>Choose</span><span><kbd>Enter</kbd>Play</span><span><kbd>Esc</kbd>Back</span>`;
@@ -973,13 +1004,14 @@ hints(); setInterval(padStatus,1000); addEventListener('gamepadconnected',padSta
 
 /* ---------- controller + keyboard navigation ---------- */
 const on=id=>$(id).classList.contains('on');
-function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('pads'))return'pads';if(on('prices'))return'prices';if(on('prof'))return'prof';if(on('det'))return'det';if(on('lib'))return'lib';if(on('pedit'))return'edit';if(on('who2'))return'who2';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
+function context(){if(on('stage'))return'game';if(on('pinpad'))return'pin';if(on('cover'))return'cover';if(on('pads'))return'pads';if(on('prices'))return'prices';if(on('prof'))return'prof';if(on('det'))return'det';if(on('lib'))return'lib';if(on('pedit'))return'edit';if(on('who2'))return'who2';if(on('who'))return'who';if(on('prices'))return'prices';return'home'}
 function back(){const c=context();
   if(c==='pin')closePin(true);
   else if(c==='who2')closeWho2();
   else if(c==='pads'){if(!window.Pads?.capturing())window.Pads?.close()}
   else if(c==='edit')closeEdit(); else if(c==='prices')closePrices(); else if(c==='prof')closeProf(); else if(c==='det')closeDet(); else if(c==='lib')closeLib();
-  else if(c==='who'&&sessionStorage.getItem('arcade-who')){$('who').classList.remove('on');select(sel,true)}}
+  else if(c==='who'&&sessionStorage.getItem('arcade-who')){$('who').classList.remove('on');select(sel,true)}
+  else if(c==='who'&&returning){$('who').classList.remove('on');openCover()}}
 function move(d,dy){const c=context();
   if(c==='pin')return pinMove(d,dy||0);
   if(c==='lib')return libMove(d,dy||0);
@@ -990,6 +1022,7 @@ function move(d,dy){const c=context();
   else if(c==='who2'){w2sel=Math.max(0,Math.min(w2list.length-1,w2sel+d));drawWho2();$('plist2').querySelector('.sel')?.focus({preventScroll:true})}
   else if(c==='who'){const n=$('plist').children.length;psel=Math.max(0,Math.min(n-1,psel+d));drawWho();$('plist').querySelector('.sel')?.focus()}}
 function press(b){const c=context();
+  if(c==='cover'){if(b===0)enterFromCover();else if(b===3)switchFromCover();return}
   if(b===1)return back();
   if(c==='home'){if(b===0)primary();else if(b===3)window.Pads?.open();else if(b===2)toggleFav(order[sel].id);else if(b===8)openWho();else if(b===9)openProf();else if(b===4||b===5)openLib()}
   else if(c==='lib'){if(b===0){const g=libList()[lk];if(g)openDet(g.id)}else if(b===4)libFilter(-1);else if(b===5)libFilter(1)}
@@ -1021,6 +1054,7 @@ addEventListener('keydown',e=>{
   const c=context(); if(c==='game'){if(e.key==='Escape'&&!document.fullscreenElement)closeGame();return}
   if(c==='pin'){if(/^\d$/.test(e.key)){e.preventDefault();keyPress(e.key)}else if(e.key==='Backspace'){e.preventDefault();keyPress('del')}else if(e.key==='Escape')closePin(true);else if(e.key.startsWith('Arrow')){e.preventDefault();pinMove(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}return}
   const typing=/input|textarea/i.test(e.target.tagName);
+  if(c==='cover'){if(e.key==='Enter'||e.key===' '){e.preventDefault();enterFromCover()}return}
   if(e.key==='Escape'){back();return}
   if(typing)return;
   if(c==='home'&&e.key==='/'){e.preventDefault();openLib('');$('libQ').focus();return}
@@ -1037,6 +1071,31 @@ function tryLock(){if(!isPhone())return;try{screen.orientation?.lock?.('landscap
 tryLock(); addEventListener('pointerdown',tryLock,{once:true,passive:true});
 
 drawP2();
+/* ---------- "Welcome back" cover when the arcade is opened again ---------- */
+function coverClock(){const d=new Date();$('cvTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('cvDate').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}
+let cvTimer=0;
+function openCover(){
+  const r=getRecent(),last=r[0]&&games.find(g=>g.id===r[0].id);
+  $('cvImg').src=last?(BG[last.id]||last.shot||''):'shot-featured.webp';
+  ava(me,$('cvAva'));$('cvHi').textContent='Welcome back, '+me.name;
+  $('cvLast').textContent=last?'Last played: '+last.name+' · '+ago(r[0].t):'';
+  const locked=!!(PR&&PR.hasPin&&PR.hasPin(me.id));
+  $('cvGoT').textContent=locked?'Press to enter your PIN':'Press to continue';$('cvGo').textContent=locked?'Enter PIN':'Continue';
+  hints();
+  coverClock();clearInterval(cvTimer);cvTimer=setInterval(coverClock,10000);
+  $('cover').classList.add('on');$('cvGo').focus({preventScroll:true});
+}
+function enterFromCover(){
+  const p=PR?PR.list().find(x=>x.id===me.id):null;
+  const done=()=>{try{sessionStorage.setItem('arcade-who','1');if(p&&p.pin)sessionStorage.setItem('arcade-unlocked',me.id)}catch(e){}
+    clearInterval(cvTimer);$('cover').classList.remove('on');select(sel,true);toast('Signed in as '+me.name,p&&p.pin?'PIN accepted':'')};
+  if(p&&p.pin&&!unlocked(p.id)){askPin({p,title:'Enter PIN for '+p.name,check:pin=>PR.checkPin(p.id,pin),done});return}
+  done();
+}
+function switchFromCover(){clearInterval(cvTimer);$('cover').classList.remove('on');openWho()}
+$('cvGo').addEventListener('click',e=>{e.stopPropagation();enterFromCover()});
+$('cvSwitch').addEventListener('click',e=>{e.stopPropagation();switchFromCover()});
+$('cover').addEventListener('click',()=>enterFromCover());
 /* ---------- music button ---------- */
 function drawMus(){const b=$('musBtn');if(!MUS||!MUS.ok){b.hidden=true;return}b.setAttribute('aria-pressed',String(MUS.isOn()));b.setAttribute('aria-label',MUS.isOn()?'Music on, press to turn off':'Music off, press to turn on')}
 $('musBtn').addEventListener('click',()=>{MUS.setOn(!MUS.isOn());drawMus();if(MUS.isOn()){const id=on('det')?detId:order[sel]?.id;if(id)MUS.play(id)}toast(MUS.isOn()?'Music on':'Music off','',!MUS.isOn())});
@@ -1046,7 +1105,8 @@ makeOrder(); select(0);
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='buy')openPrices();else if(h==='library'||h==='explore')openLib();else if(h==='profile')openProf();else if(games.some(g=>g.id===h&&!g.paid))play(h)};
 addEventListener('hashchange',fromHash); fromHash();
 let seenWho=false; try{seenWho=!!sessionStorage.getItem('arcade-who')}catch(e){seenWho=true}
-if(PR&&!seenWho&&!on('stage')) openWho();
+const returning=(()=>{try{return localStorage.getItem('arcade-profile-current')!==null||localStorage.getItem('arcade-profiles-v1')!==null||getRecent().length>0}catch(e){return false}})();
+if(PR&&!seenWho&&!on('stage')) returning?openCover():openWho();
 }
 </script>
 <script>
