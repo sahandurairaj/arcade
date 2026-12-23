@@ -535,6 +535,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
    <div class="opts">
     <label class="opt"><input type="checkbox" id="optSwap"> Swap left and right sticks</label>
     <label class="opt"><input type="checkbox" id="optInv"> Invert looking up and down (right stick)</label>
+    <label class="opt"><input type="checkbox" id="optHap"> Tap feel when moving around the arcade (controller rumble, phone buzz on Android)</label>
    </div>
    <label class="rng">Stick dead zone: <b id="dzV"></b><input type="range" id="optDz" min="0" max="30" step="1"><small>Ignores tiny stick movements, for a controller that drifts. 0% leaves it to each game.</small></label>
    <label class="rng">Look sensitivity: <b id="sensV"></b><input type="range" id="optSens" min="50" max="200" step="5"><small>How fast the right stick turns the camera.</small></label>
@@ -672,8 +673,22 @@ function drawInfo(){
 }
 const MUS=window.ArcadeMusic;
 function theme(id){if(MUS&&!on('stage'))MUS.play(id)}
+/* ---------- haptics: a subtle tap when moving around the arcade ---------- */
+let lastInput='mouse',hapT=0;
+addEventListener('pointerdown',e=>{lastInput=e.pointerType==='touch'?'touch':'mouse'},{capture:true,passive:true});
+addEventListener('keydown',()=>{lastInput='key'},{capture:true,passive:true});
+const hapOn=()=>{try{return localStorage.getItem('arcade-haptics')!=='off'}catch(e){return true}};
+function haptic(kind){
+  if(!hapOn())return; const now=performance.now(); if(now-hapT<45)return; hapT=now;
+  const strong=kind==='press';
+  if(lastInput==='pad'){try{const p=[...navigator.getGamepads()].find(x=>x&&x.connected&&x.index===lastNav)||[...navigator.getGamepads()].find(x=>x&&x.connected);
+      const a=p&&(p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0]));
+      if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:strong?28:16,weakMagnitude:strong?.35:.22,strongMagnitude:strong?.12:0}).catch(()=>{});
+      else if(a&&a.pulse)a.pulse(strong?.35:.22,strong?28:16)}catch(e){}}
+  else if(lastInput==='touch'){try{navigator.vibrate&&navigator.vibrate(strong?12:7)}catch(e){}}
+}
 function select(i,focus){
-  i=Math.max(0,Math.min(order.length-1,i)); const changed=i!==sel||!$('bg').children.length; sel=i;
+  i=Math.max(0,Math.min(order.length-1,i)); const moved=i!==sel; const changed=moved||!$('bg').children.length; sel=i; if(moved)haptic('move');
   drawShelf(); drawInfo(); if(changed){setBg(order[sel]);queueTrailer(order[sel])}else if(!trLayer&&!trTimer)queueTrailer(order[sel]); theme(order[sel].id);
   const t=$('shelf').querySelector(`[data-i="${sel}"]`); t?.scrollIntoView({inline:'nearest',block:'nearest'}); if(focus) t?.focus({preventScroll:true});
 }
@@ -691,7 +706,7 @@ function queueTrailer(g){stopTrailer();if(calm()||!navigator.onLine)return;
     l.appendChild(v);$('bg').appendChild(l);trLayer=l;v.src=TR(g.id);v.play().catch(()=>{if(trLayer===l){trLayer=null;l.remove()}});
   },2000)}
 function primary(){const g=order[sel]; g.paid?openPrices():play(g.id)}
-$('shelf').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel)primary();else select(i)});
+$('shelf').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(+t.dataset.i===sel)haptic('press');const i=+t.dataset.i;if(i===sel)primary();else select(i)});
 $('gActs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;a==='buy'?openPrices():a==='det'?openDet(order[sel].id):a==='fav'?toggleFav(order[sel].id):play(order[sel].id)});
 
 /* ---------- game stage + loading screen ---------- */
@@ -948,7 +963,7 @@ function toast(title,sub,off){$('toastT').textContent=title;$('toastS').textCont
 /* ---------- touch: swipe between games, tiny haptic ---------- */
 let sx=null,sy=0,st=0;
 $('home').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('.shelf,button,a'))return;sx=e.clientX;sy=e.clientY;st=Date.now()},{passive:true});
-$('home').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<600){select(sel+(dx<0?1:-1));try{navigator.vibrate?.(8)}catch(_){}}},{passive:true});
+$('home').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<600){select(sel+(dx<0?1:-1));}},{passive:true});
 $('home').addEventListener('pointercancel',()=>{sx=null},{passive:true});
 /* preload backgrounds so switching is instant */
 setTimeout(()=>Object.values(BG).forEach(src=>{const i=new Image();i.decoding='async';i.src=src;i.decode?.().catch(()=>{})}),400);
@@ -1063,6 +1078,7 @@ function back(){const c=context();
   else if(c==='who'&&sessionStorage.getItem('arcade-who')){$('who').classList.remove('on');select(sel,true)}
   else if(c==='who'&&returning){$('who').classList.remove('on');openCover()}}
 function move(d,dy){const c=context();
+  if(c!=='home'||dy)haptic('move');
   if(c==='pin')return pinMove(d,dy||0);
   if(c==='lib')return libMove(d,dy||0);
   if(c==='prof'){if(dy)$('prof').scrollBy({top:dy*160,behavior:'smooth'});return}
@@ -1072,6 +1088,7 @@ function move(d,dy){const c=context();
   else if(c==='who2'){w2sel=Math.max(0,Math.min(w2list.length-1,w2sel+d));drawWho2();$('plist2').querySelector('.sel')?.focus({preventScroll:true})}
   else if(c==='who'){const n=$('plist').children.length;psel=Math.max(0,Math.min(n-1,psel+d));drawWho();$('plist').querySelector('.sel')?.focus()}}
 function press(b){const c=context();
+  haptic('press');
   if(c==='cover'){if(b===0)enterFromCover();else if(b===3)switchFromCover();return}
   if(b===1)return back();
   if(c==='home'){if(b===0)primary();else if(b===3)window.Pads?.open();else if(b===2)toggleFav(order[sel].id);else if(b===8)openWho();else if(b===9)openProf();else if(b===4||b===5)openLib()}
@@ -1091,6 +1108,7 @@ function loop(t){
   // an unassigned second controller pressing a button asks who's using it
   if(second&&!p2&&['home','lib','det'].includes(c)){const pr=[0,1,2,3,9].some(i=>second.buttons[i]&&second.buttons[i].pressed);if(pr&&!prev2){prev2=true;openWho2();return}prev2=pr}
   const p=((c==='who2'||(c==='pin'&&pinForP2))&&second)?second:pads[0];
+  if(p.buttons.some(x=>x&&x.pressed)||(p.axes||[]).some(v=>Math.abs(v)>.55))lastInput='pad';
   if(p.index!==lastNav){lastNav=p.index;prevB=[0,1,2,3,4,5,8,9].map(i=>!!(p.buttons[i]&&p.buttons[i].pressed));held={}}
   const B=i=>!!(p.buttons[i]&&p.buttons[i].pressed), ax=p.axes||[];
   const dirs={l:B(14)||ax[0]<-.55,r:B(15)||ax[0]>.55,u:B(12)||ax[1]<-.55,d:B(13)||ax[1]>.55};
@@ -1120,6 +1138,7 @@ const isPhone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.
 function tryLock(){if(!isPhone())return;try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}}
 tryLock(); addEventListener('pointerdown',tryLock,{once:true,passive:true});
 
+{const h=$('optHap');h.checked=hapOn();h.addEventListener('change',()=>{try{localStorage.setItem('arcade-haptics',h.checked?'on':'off')}catch(e){}if(h.checked){lastInput=lastInput==='mouse'?'pad':lastInput;haptic('press')}})}
 drawP2();
 /* ---------- "Welcome back" cover when the arcade is opened again ---------- */
 function coverClock(){const d=new Date();$('cvTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('cvDate').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}
