@@ -536,6 +536,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
     <label class="opt"><input type="checkbox" id="optSwap"> Swap left and right sticks</label>
     <label class="opt"><input type="checkbox" id="optInv"> Invert looking up and down (right stick)</label>
     <label class="opt"><input type="checkbox" id="optHap"> Tap feel when moving around the arcade (controller rumble, phone buzz on Android)</label>
+    <div class="opt" style="flex-wrap:wrap"><label for="hapStr">Tap strength</label><select id="hapStr" style="font:16px Rubik,sans-serif;background:#0c0a1f;color:#fff;border:2px solid #ffffff33;border-radius:12px;padding:8px 10px;min-height:44px"><option value="1">Light</option><option value="2">Medium</option><option value="3">Strong</option></select><button type="button" class="btn" id="hapTest">Test</button><span id="hapMsg" class="note" aria-live="polite"></span></div>
    </div>
    <label class="rng">Stick dead zone: <b id="dzV"></b><input type="range" id="optDz" min="0" max="30" step="1"><small>Ignores tiny stick movements, for a controller that drifts. 0% leaves it to each game.</small></label>
    <label class="rng">Look sensitivity: <b id="sensV"></b><input type="range" id="optSens" min="50" max="200" step="5"><small>How fast the right stick turns the camera.</small></label>
@@ -678,14 +679,21 @@ let lastInput='mouse',hapT=0;
 addEventListener('pointerdown',e=>{lastInput=e.pointerType==='touch'?'touch':'mouse'},{capture:true,passive:true});
 addEventListener('keydown',()=>{lastInput='key'},{capture:true,passive:true});
 const hapOn=()=>{try{return localStorage.getItem('arcade-haptics')!=='off'}catch(e){return true}};
-function haptic(kind){
-  if(!hapOn())return; const now=performance.now(); if(now-hapT<45)return; hapT=now;
-  const strong=kind==='press';
-  if(lastInput==='pad'){try{const p=[...navigator.getGamepads()].find(x=>x&&x.connected&&x.index===lastNav)||[...navigator.getGamepads()].find(x=>x&&x.connected);
+const hapLvl=()=>{try{return +(localStorage.getItem('arcade-haptics-str')||2)}catch(e){return 2}};
+// [move, press] for each strength: duration ms, weak motor, strong motor, phone ms
+const HAP={1:[[35,.35,0,12],[55,.5,.15,20]],2:[[50,.6,.1,18],[80,.8,.35,30]],3:[[70,.9,.3,25],[110,1,.6,45]]};
+function rumble(kind,force){
+  const [ms,weak,str,ph]=HAP[hapLvl()]||HAP[2][0],k=HAP[hapLvl()]||HAP[2],e=k[kind==='press'?1:0];let did='';
+  if(force||lastInput==='pad'){try{const ps=[...navigator.getGamepads()].filter(x=>x&&x.connected);const p=ps.find(x=>x.index===lastNav)||ps[0];
       const a=p&&(p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0]));
-      if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:strong?28:16,weakMagnitude:strong?.35:.22,strongMagnitude:strong?.12:0}).catch(()=>{});
-      else if(a&&a.pulse)a.pulse(strong?.35:.22,strong?28:16)}catch(e){}}
-  else if(lastInput==='touch'){try{navigator.vibrate&&navigator.vibrate(strong?12:7)}catch(e){}}
+      if(a&&a.playEffect){a.playEffect('dual-rumble',{startDelay:0,duration:e[0],weakMagnitude:e[1],strongMagnitude:e[2]}).catch(()=>{});did='controller'}
+      else if(a&&a.pulse){a.pulse(e[1],e[0]);did='controller'}
+      else if(p)did='nopadrumble'}catch(err){}}
+  if(force||lastInput==='touch'){try{if(navigator.vibrate&&navigator.vibrate(e[3]))did=did||'phone'}catch(err){}}
+  return did;
+}
+function haptic(kind){
+  if(!hapOn())return; const now=performance.now(); if(now-hapT<60)return; hapT=now; rumble(kind,false);
 }
 function select(i,focus){
   i=Math.max(0,Math.min(order.length-1,i)); const moved=i!==sel; const changed=moved||!$('bg').children.length; sel=i; if(moved)haptic('move');
@@ -1138,7 +1146,11 @@ const isPhone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.
 function tryLock(){if(!isPhone())return;try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}}
 tryLock(); addEventListener('pointerdown',tryLock,{once:true,passive:true});
 
-{const h=$('optHap');h.checked=hapOn();h.addEventListener('change',()=>{try{localStorage.setItem('arcade-haptics',h.checked?'on':'off')}catch(e){}if(h.checked){lastInput=lastInput==='mouse'?'pad':lastInput;haptic('press')}})}
+{const h=$('optHap'),st=$('hapStr');h.checked=hapOn();st.value=String(hapLvl());
+ h.addEventListener('change',()=>{try{localStorage.setItem('arcade-haptics',h.checked?'on':'off')}catch(e){}});
+ st.addEventListener('change',()=>{try{localStorage.setItem('arcade-haptics-str',st.value)}catch(e){}$('hapTest').click()});
+ $('hapTest').addEventListener('click',()=>{const r=rumble('press',true);
+   $('hapMsg').textContent=r==='controller'?'Sent a tap to your controller.':r==='phone'?'Sent a buzz to your phone.':r==='nopadrumble'?'This browser can\'t make this controller rumble. Try Chrome or Edge.':(/iPhone|iPad/.test(navigator.userAgent)?'iPhone and iPad don\'t let websites vibrate, and this browser can\'t rumble your controller.':'No controller found. Connect one and press a button first. This browser can\'t vibrate.')})}
 drawP2();
 /* ---------- "Welcome back" cover when the arcade is opened again ---------- */
 function coverClock(){const d=new Date();$('cvTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('cvDate').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}
