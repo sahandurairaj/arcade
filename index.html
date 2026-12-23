@@ -17,6 +17,7 @@
 <script src="profile.js"></script>
 <script src="controller-remap.js"></script>
 <script src="music.js"></script>
+<script src="cloud.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#05040c;--ink:#f5f4ff;--dim:#c4c0e0;--card:#17143a;--acc:#ffd23f;--pad:clamp(16px,3.2vw,44px)}
 *{box-sizing:border-box;min-width:0}
@@ -361,13 +362,18 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
    <section class="pbox"><h3>Stats</h3><div class="facts" id="prStats"></div></section>
    <section class="pbox"><h3>Achievements</h3><div id="prAch" style="display:grid;gap:10px"></div></section>
    <section class="pbox"><h3>Recently played</h3><div class="plinks" id="prRecent"></div><h3>Favourites</h3><div class="plinks" id="prFav"></div></section>
+   <section class="pbox" id="cloudBox"><h3>Cloud saves</h3>
+    <p class="note" id="clText" style="margin:0"></p>
+    <div class="plinks"><button class="btn main" id="clLink">Link Google account</button><button class="btn" id="clSync" hidden>Sync now</button><button class="btn" id="clOut" hidden>Unlink</button></div>
+    <p class="note" style="margin:0;font-size:13px">Copies Spacebot's saves, your favourites, XP, achievements, Continue playing and controller settings for this profile, so they follow you to other devices. Games still save and play offline; syncing happens whenever there's internet. Craftbuild worlds come next.</p>
+   </section>
    <section class="pbox"><h3>Coming with a server</h3>
     <div class="soon"><span>Email sign-in and accounts</span><em>Needs server</em></div>
     <div class="soon"><span>Verified XP and achievements</span><em>Needs server</em></div>
     <div class="soon"><span>Leaderboards</span><em>Needs server</em></div>
     <div class="soon"><span>Friends and challenges</span><em>Needs server</em></div>
     <div class="soon"><span>Automatic UPI payments</span><em>Needs server</em></div>
-    <div class="soon"><span>Cloud saves</span><em>Needs server</em></div></section>
+    <div class="soon"><span>Cloud saves for Craftbuild</span><em>Next</em></div></section>
   </div>
   <p class="note">XP, playtime and achievements come from your real play in this arcade, worked out on this device for this profile. Playtime counts while a game is open in the arcade and the app is on screen. Without a server they can't be checked, so they're just for fun for now.</p>
  </div>
@@ -704,7 +710,7 @@ function play(id){
 }
 frame.addEventListener('load',()=>{if(loading&&frame.src!=='about:blank')setTimeout(()=>{loading=false;loader.classList.remove('on')},350)});
 function closeGame(){
-  const cur=order[sel]?.id; statStop();
+  const cur=order[sel]?.id; statStop(); setTimeout(()=>cloudSync('game'),800);
   stage.classList.remove('on'); frame.src='about:blank'; document.body.style.overflow=''; loading=false; loader.classList.remove('on');
   history.replaceState(null,'',location.pathname+location.search);
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -905,6 +911,7 @@ function openProf(){
   $('prStats').innerHTML=[['Total playtime',fmtT(p.mins)],['Games played',p.played.length+' of '+games.length],['Days played',p.s.days.length],['Favourites',f.length]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
   $('prAch').innerHTML=p.ach.map(([n,h,ok])=>`<div class="ach${ok?' ok':''}"><span>${ok?'✓':''}</span><div><b>${n}</b><small>${h}</small></div></div>`).join('');
   $('prRecent').innerHTML=r.length?r.slice(0,5).map(x=>{const g=games.find(y=>y.id===x.id);return `<button class="btn" data-g="${g.id}">${esc(g.name)} · ${ago(x.t)}</button>`}).join(''):'<p class="note">Nothing played yet.</p>';
+  drawCloud();
   $('prFav').innerHTML=f.length?f.map(id=>`<button class="btn" data-g="${id}">♥ ${esc(games.find(g=>g.id===id).name)}</button>`).join(''):'<p class="note">No favourites yet.</p>';
   lastFocus=document.activeElement;$('prof').classList.add('on');$('prof').scrollTop=0;$('profClose').focus();
 }
@@ -912,6 +919,28 @@ function closeProf(){$('prof').classList.remove('on');select(sel,true)}
 $('profBtn').addEventListener('click',openProf);$('profClose').addEventListener('click',closeProf);
 $('prSwitch').addEventListener('click',()=>{closeProf();openWho()});
 $('prof').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){closeProf();openDet(b.dataset.g)}});
+
+/* ---------- cloud saves ---------- */
+const CL=window.ArcadeCloud;
+function drawCloud(){
+  if(!CL){$('cloudBox').hidden=true;return}
+  const st=CL.status(),t=$('clText');
+  $('clLink').hidden=st.linked&&st.error!=='signin'; $('clLink').textContent=st.linked?'Sign in again':'Link Google account';
+  $('clSync').hidden=!st.linked||st.error==='signin'; $('clOut').hidden=!st.linked; $('clSync').disabled=st.busy;
+  t.textContent=!st.linked?'Off. Link a Google account to keep this profile\'s saves safe and use them on other devices.'
+   :st.busy?'Syncing…'
+   :st.error==='signin'?'Linked to '+st.email+', but this device needs you to sign in again before it can sync.'
+   :st.error==='offline'||!st.online?'Linked to '+st.email+'. No internet right now: saves will sync when you\'re back online.'
+   :st.error?'Linked to '+st.email+'. The last sync didn\'t work ('+st.error+'). Try Sync now.'
+   :'Linked to '+st.email+(st.last?'. Last synced '+ago(st.last)+'.':'.');
+}
+function cloudSync(why){if(!CL||!CL.linked())return;CL.sync(why).then(r=>{if(r&&typeof r==='object'&&r.pulled){makeOrder();drawInfo();if(why==='manual'||why==='start')toast('Cloud saves updated',r.pulled+(r.pulled===1?' save':' saves')+' downloaded')}else if(r&&typeof r==='object'&&why==='manual')toast('Cloud saves up to date',r.pushed?r.pushed+' uploaded':'Nothing new')})}
+if(CL){CL.onChange(()=>{if(on('prof'))drawCloud()});
+  $('clLink').addEventListener('click',()=>{CL.linkAccount().then(r=>{drawCloud();toast('Cloud saves on','Linked to '+(CL.status().email||'your Google account'))}).catch(e=>{drawCloud();toast('Couldn\'t link',(e&&e.code==='auth/popup-blocked')?'Allow pop-ups for this site and try again':(e&&e.message)||'Try again',true)})});
+  $('clSync').addEventListener('click',()=>cloudSync('manual'));
+  $('clOut').addEventListener('click',()=>{CL.unlink().then(()=>{drawCloud();toast('Cloud saves off','Saves stay on this device',true)})});
+  setTimeout(()=>cloudSync('start'),3000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSync('hide')});}
 
 /* ---------- toast ---------- */
 let toastT=0;
