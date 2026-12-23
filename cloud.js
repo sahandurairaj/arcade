@@ -18,8 +18,12 @@
   function synced(k) {
     return /^spacebot-/.test(k) ||                                   // Spacebot: 3 slots + progress
       /^arcade-(fav|stats|ach|recent)-v1$/.test(k) ||                // favourites, XP/stats, achievements, Continue playing
-      /^arcade-controller-v1(:[a-z]+)?$/.test(k);                    // controller settings
+      /^arcade-controller-v1(:[a-z]+)?$/.test(k) ||                  // controller settings
+      /^cubeworks-(worlds|settings)$/.test(k);                        // Craftbuild: world list, settings
   }
+  // Craftbuild worlds are big, so each is stored as several cloud parts.
+  function big(k) { return /^cubeworks-save(-[A-Za-z0-9_-]+)?$/.test(k); }
+  var PART = 700000;
   var LINK = 'arcade-cloud-v1', META = 'arcade-sync-meta-v1', BACKUP = 'arcade-sync-backup-v1', MAXV = 200000;
   var fb = null, loading = null, busy = false, lastErr = '', lastSync = 0;
   var listeners = [];
@@ -36,7 +40,7 @@
     raw.forEach(function (r) {
       if (!r) return;
       var k = pre ? (r.indexOf(pre) === 0 ? r.slice(pre.length) : null) : (r.indexOf('arcade-p-') === 0 ? null : r);
-      if (k && synced(k)) out.push(k);
+      if (k && (synced(k) || big(k))) out.push(k);
     });
     return out;
   }
@@ -68,8 +72,11 @@
             return auth.signInWithPopup(p).then(function (r) { return r.user; });
           },
           signOut: function () { return auth.signOut(); },
-          get: function (uid) { return db.collection('saves').doc(uid).get().then(function (d) { return d.exists ? (d.data().data || {}) : {}; }); },
-          put: function (uid, upd) { return db.collection('saves').doc(uid).set({ data: upd, updated: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); }
+          get: function (uid) { return db.collection('saves').doc(uid).get().then(function (d) { var x = d.exists ? d.data() : {}; return { data: x.data || {}, big: x.big || {} }; }); },
+          put: function (uid, upd, bigUpd) { var o = { updated: firebase.firestore.FieldValue.serverTimestamp() }; if (upd) o.data = upd; if (bigUpd) o.big = bigUpd; return db.collection('saves').doc(uid).set(o, { merge: true }); },
+          getPart: function (uid, name) { return db.collection('saves').doc(uid).collection('parts').doc(name).get().then(function (d) { return d.exists ? d.data().c : null; }); },
+          putPart: function (uid, name, str) { return db.collection('saves').doc(uid).collection('parts').doc(name).set({ c: str }); },
+          delPart: function (uid, name) { return db.collection('saves').doc(uid).collection('parts').doc(name).delete(); }
         };
         return fb;
       });
@@ -85,13 +92,15 @@
     if (!L) return Promise.resolve('not linked');
     if (!navigator.onLine) { lastErr = 'offline'; emit(); return Promise.resolve('offline'); }
     if (busy) return Promise.resolve('busy');
+    var st = document.getElementById('stage'); if (st && st.classList.contains('on')) return Promise.resolve('playing');
     busy = true; lastErr = ''; emit();
     var meta = scan();
     return ready().then(function (F) {
       var u = F.user();
       if (!u || u.uid !== L.uid) { lastErr = 'signin'; return 'signin'; }
-      return F.get(L.uid).then(function (cloud) {
-        var pulled = 0, backup = jget(BACKUP, {}), upd = {}, pushed = 0;
+      return F.get(L.uid).then(function (doc) {
+        var cloud = doc.data || {}, cbig = doc.big || {};
+        var pulled = 0, backup = jget(BACKUP, {}), upd = {}, pushed = 0, bigPull = [], bigPush = [];
         Object.keys(cloud).forEach(function (k) {
           var c = cloud[k]; if (!synced(k) || !c || typeof c.v !== 'string' || typeof c.t !== 'number') return;
           var m = meta[k];
@@ -104,6 +113,15 @@
             meta[k] = { h: hash(c.v), t: c.t };
           }
         });
+        // worlds: the newer copy wins, part by part
+        Object.keys(cbig).forEach(function (k) {
+          var c = cbig[k]; if (!big(k) || !c || typeof c.t !== 'number' || !(c.parts > 0)) return;
+          var m = meta[k]; if (!m || c.t > m.t) bigPull.push(k);
+        });
+        Object.keys(meta).forEach(function (k) {
+          if (!big(k)) return; var c = cbig[k], v = localStorage.getItem(k);
+          if (v != null && (!c || meta[k].t > c.t)) bigPush.push(k);
+        });
         Object.keys(meta).forEach(function (k) {
           if (!synced(k)) return;
           var c = cloud[k], v = localStorage.getItem(k);
@@ -111,7 +129,36 @@
           if (!c || meta[k].t > c.t) { upd[k] = { v: v, t: meta[k].t }; pushed++; }
         });
         jset(META, meta); if (pulled) jset(BACKUP, backup);
-        return (pushed ? F.put(L.uid, upd) : Promise.resolve()).then(function () {
+        // download newer worlds
+        var chain = Promise.resolve();
+        bigPull.forEach(function (k) {
+          chain = chain.then(function () {
+            var c = cbig[k], names = []; for (var i = 0; i < c.parts; i++) names.push(k + '~' + i);
+            return Promise.all(names.map(function (n) { return F.getPart(L.uid, n); })).then(function (bits) {
+              if (bits.some(function (b) { return typeof b !== 'string'; })) return;      // incomplete upload: skip for now
+              var v = bits.join(''); if (hash(v) !== c.h) return;                          // damaged: skip
+              try { localStorage.setItem(k, v); meta[k] = { h: c.h, t: c.t }; pulled++; jset(META, meta); }
+              catch (e) { lastErr = 'This device is out of space for that Craftbuild world'; }
+            });
+          });
+        });
+        // upload changed worlds: parts first, then the list that points at them
+        var bigUpd = {};
+        bigPush.forEach(function (k) {
+          chain = chain.then(function () {
+            var v = localStorage.getItem(k), n = Math.ceil(v.length / PART), old = cbig[k] ? cbig[k].parts : 0, ps = [];
+            for (var i = 0; i < n; i++) ps.push(F.putPart(L.uid, k + '~' + i, v.slice(i * PART, (i + 1) * PART)));
+            return Promise.all(ps).then(function () {
+              var dels = []; for (var j = n; j < old; j++) dels.push(F.delPart(L.uid, k + '~' + j).catch(function () {}));
+              bigUpd[k] = { t: meta[k].t, parts: n, h: hash(v) }; pushed++;
+              return Promise.all(dels);
+            });
+          });
+        });
+        return chain.then(function () {
+          var anyBig = Object.keys(bigUpd).length;
+          return (Object.keys(upd).length || anyBig) ? F.put(L.uid, Object.keys(upd).length ? upd : null, anyBig ? bigUpd : null) : null;
+        }).then(function () {
           lastSync = Date.now(); jset(LINK, Object.assign({}, L, { last: lastSync }));
           return { pulled: pulled, pushed: pushed };
         });
