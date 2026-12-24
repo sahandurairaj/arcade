@@ -588,6 +588,10 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 <script>
 {
 const games=[
+ {id:'bowling',name:'Holiday bowling',c:'#35b8a5',url:'bowling.html',shot:'shot-bowling.webp',isNew:1,
+  text:'Ten-pin bowling with real strike and spare scoring. Aim, set your power and add curve over ten frames, solo, against the computer or with up to 4 players. The lane dresses up for festivals like Pongal, Diwali, Eid and Christmas.',
+  keys:'<b>A/D</b> aim, <b>Space</b> set power and bowl, <b>Q/E</b> curve. Controller supported. Needs a keyboard or controller, not touch.',
+  art:''},
  {id:'craftbuild',name:'Craftbuild',c:'#7bd65a',url:'craftbuild.html',shot:'shot-craftbuild.webp',
   text:'Blocky survival sandbox. Dig deep, build tall and survive the overworld, Hell and the End. Several saved worlds, achievements, throwing discs, and 2 players in split screen with optional PvP.',
   keys:'<b>Keyboard + mouse</b> or <b>controller</b>. A plays solo, Y starts multiplayer.',
@@ -627,9 +631,9 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
-const MAXP={craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
-const GENRE={craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
-const BG={craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
+const MAXP={bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
+const GENRE={bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
+const BG={bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PR=window.ArcadeProfiles;
@@ -661,7 +665,7 @@ function setBg(g){
 function drawInfo(){
   const g=order[sel], seen=getRecent().find(x=>x.id===g.id);
   $('gMeta').innerHTML=(g.paid?`<span class="pill paid">Paid · ${g.price}</span><span class="pill">Needs internet</span>`:`<span class="pill free">Free</span><span class="pill">Plays offline</span>`)+(seen?`<span class="pill">Played ${ago(seen.t)}</span>`:'');
-  $('gMeta').innerHTML+=`<span class="pill">${GENRE[g.id]}</span>`+(isFav(g.id)?'<span class="pill">♥ Favourite</span>':'');
+  $('gMeta').innerHTML+=(g.isNew?'<span class="pill" style="background:#ff6b4a;color:#fff">New</span>':'')+`<span class="pill">${GENRE[g.id]}</span>`+(isFav(g.id)?'<span class="pill">♥ Favourite</span>':'');
   $('gTitle').textContent=g.name;
   { const pp=typeof p2Profile==='function'?p2Profile():null; if(pp&&MAXP[g.id]>1) $('gMeta').innerHTML+=`<span class="pill">2 players: ${esc(me.name)} + ${esc(pp.name)}</span>`; else if(pp) $('gMeta').innerHTML+=`<span class="pill">1 player only</span>`; }
   $('gDesc').textContent=g.text+(g.paid?' Payment required before you can play; includes future updates.':'');
@@ -819,6 +823,11 @@ const DET={
   pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
   kb:[['W A S D','Move'],['Shift','Sprint'],['Space','Jump, mantle; hold to climb'],['Left click','Shoot'],['Right click','Aim'],['1–5','Weapons'],['F','Pickaxe'],['E','Open, pick up, drive'],['R','Reload'],['H','Heal'],['Esc','Pause']],
   facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Match length','30 minutes']]},
+ bowling:{feats:['Real strike and spare scoring','Solo, vs computer, or 2 to 4 players','Normal, Pro and Max levels','Max level: pins wander around','Curve the ball left or right','Festival themes for 13 holidays','Fireworks for a perfect 300'],
+  gal:[['shot-bowling.webp','Christmas cover'],['shot2-bowling.webp','Aiming the shot']],
+  pad:[['Left stick','Aim'],['D-pad or right stick','Move the ball'],['✕ / A','Set power, then bowl'],['○ / B','Aim again'],['L1 / R1','Curve left or right'],['Options','Pause']],
+  kb:[['A / D','Aim'],['W','Aim straight'],['Arrows','Move the ball'],['Space / Enter','Set power, then bowl'],['S','Aim again'],['Q / E','Curve left or right'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 to 4, or vs computer'],['Controls','Keyboard or controller']]},
  spacebot:{feats:['25 worlds, 100 planets','A guardian boss on each planet','Rebuild your starship','Upgrade shop: hearts, strength, speed','Galaxy map to replay planets','3 save files','DualSense haptics and adaptive triggers'],
   gal:[['shot-spacebot.webp','Title screen'],['shot2-spacebot.webp','Save menu']],
   pad:[['Left stick','Move'],['Right stick','Camera'],['✕','Jump, double jump; hold to hover'],['□','Punch'],['L2','Hover beams: float and zap down'],['R2','Punch; Star Blaster after the ending'],['Options','Pause']],

@@ -1,12 +1,13 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v19';
+const VERSION = 'arcade-v20';
 const FILES = [
   "./",
   "apple-touch-icon.png",
   "art-light.webp",
   "art-ultra.webp",
   "bounty.html",
+  "bowling.html",
   "cloud.js",
   "controller-remap.js",
   "craftbuild.html",
@@ -31,9 +32,11 @@ const FILES = [
   "rubik-latin-600-normal.woff2",
   "russo-one-latin-400-normal.woff2",
   "shot-bounty.webp",
+  "shot-bowling.webp",
   "shot-craftbuild.webp",
   "shot-featured.webp",
   "shot-spacebot.webp",
+  "shot2-bowling.webp",
   "shot2-craftbuild.webp",
   "shot2-spacebot.webp",
   "spacebot.html",

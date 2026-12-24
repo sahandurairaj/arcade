@@ -19,7 +19,8 @@
     return /^spacebot-/.test(k) ||                                   // Spacebot: 3 slots + progress
       /^arcade-(fav|stats|ach|recent)-v1$/.test(k) ||                // favourites, XP/stats, achievements, Continue playing
       /^arcade-controller-v1(:[a-z]+)?$/.test(k) ||                  // controller settings
-      /^cubeworks-(worlds|settings)$/.test(k);                        // Craftbuild: world list, settings
+      /^cubeworks-(worlds|settings)$/.test(k) ||                      // Craftbuild: world list, settings
+      /^bowl-/.test(k);                                               // Holiday bowling: best scores, level, theme
   }
   // Craftbuild worlds are big, so each is stored as several cloud parts.
   function big(k) { return /^cubeworks-save(-[A-Za-z0-9_-]+)?$/.test(k); }
