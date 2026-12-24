@@ -24,7 +24,7 @@
 
   function defaults() { return { map: BUTTONS.map(function (_, i) { return i; }), invertY: false, swapSticks: false, dz: 0, sens: 1 }; }
   // Which game is this page? Each game can have its own settings; otherwise the "All games" ones apply.
-  var GAMES = ['craftbuild', 'bounty', 'spacebot'];
+  var GAMES = ['craftbuild', 'bounty', 'spacebot', 'bowling', 'ninjabop'];
   var m = /([a-z]+)\.html$/i.exec(location.pathname || ''), HERE = m && GAMES.indexOf(m[1].toLowerCase()) >= 0 ? m[1].toLowerCase() : '';
   function keyFor(scope) { return scope ? KEY + ':' + scope : KEY; }
 

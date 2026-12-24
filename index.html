@@ -500,7 +500,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
   <div class="ph"><h2 id="padsT">Controller centre</h2><button id="padsClose" class="btn">Done</button></div>
   <section>
    <label class="scopel">Settings for
-    <select id="scope"><option value="">All games</option><option value="craftbuild">Craftbuild only</option><option value="bounty">Bounty City Royale only</option><option value="spacebot">Spacebot only</option></select></label>
+    <select id="scope"><option value="">All games</option><option value="craftbuild">Craftbuild only</option><option value="bounty">Bounty City Royale only</option><option value="spacebot">Spacebot only</option><option value="bowling">Holiday bowling only</option><option value="ninjabop">Ninja Bop only</option></select></label>
    <p class="note" id="scopeNote"></p>
   </section>
   <section>
@@ -588,7 +588,11 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 <script>
 {
 const games=[
- {id:'bowling',name:'Holiday bowling',c:'#35b8a5',url:'bowling.html',shot:'shot-bowling.webp',isNew:1,
+ {id:'ninjabop',name:'Ninja Bop',c:'#ff8a3d',url:'ninjabop.html',shot:'shot-ninjabop.webp',isNew:1,
+  text:'Before Light and Darkness, the ninjas were young and still training. Pick one of six little ninjas, each with a sword and an element power, and bop your rivals across five arenas: 1v1 duels, 2v2 team battles, free for all or practice against bots.',
+  keys:'<b>WASD</b> move, <b>Space</b> jump, <b>J</b> sword, <b>Shift</b> dodge, <b>E</b> element power. Controller supported, and 2 players can share a keyboard.',
+  art:''},
+ {id:'bowling',name:'Holiday bowling',c:'#35b8a5',url:'bowling.html',shot:'shot-bowling.webp',
   text:'Ten-pin bowling with real strike and spare scoring. Aim, set your power and add curve over ten frames, solo, against the computer or with up to 4 players. The lane dresses up for festivals like Pongal, Diwali, Eid and Christmas.',
   keys:'<b>A/D</b> aim, <b>Space</b> set power and bowl, <b>Q/E</b> curve. Controller supported. Needs a keyboard or controller, not touch.',
   art:''},
@@ -631,9 +635,9 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
-const MAXP={bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
-const GENRE={bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
-const BG={bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
+const MAXP={ninjabop:2,bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
+const GENRE={ninjabop:'Fighting',bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
+const BG={ninjabop:'shot-ninjabop.webp',bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PR=window.ArcadeProfiles;
@@ -823,6 +827,11 @@ const DET={
   pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
   kb:[['W A S D','Move'],['Shift','Sprint'],['Space','Jump, mantle; hold to climb'],['Left click','Shoot'],['Right click','Aim'],['1–5','Weapons'],['F','Pickaxe'],['E','Open, pick up, drive'],['R','Reload'],['H','Heal'],['Esc','Pause']],
   facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Match length','30 minutes']]},
+ ninjabop:{feats:['The prequel to Light and Darkness','6 young ninjas, each with an element power','1v1, 2v2 teams, free for all and practice','5 arenas, from Lantern City to the dojo','Bots on Easy, Medium or Tricky','2 players on one keyboard or two controllers','Swords clang when they hit at once'],
+  gal:[['shot-ninjabop.webp','Lantern City'],['shot2-ninjabop.webp','Free for all in the bamboo canal']],
+  pad:[['Left stick','Move'],['Right stick','Look around'],['✕ / A','Jump, twice to double jump'],['□ / X','Sword, hold to keep swinging'],['○ / B','Dodge'],['R2 / RT','Element power'],['Options','Pause']],
+  kb:[['W A S D or arrows','Move'],['Space','Jump, twice to double jump'],['J or click','Sword'],['Shift','Dodge'],['E or right click','Element power'],['Mouse, or Q / R','Look around'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 here, plus bots'],['Online play','Only inside Claude'],['Controls','Keyboard, mouse or controller']]},
  bowling:{feats:['Real strike and spare scoring','Solo, vs computer, or 2 to 4 players','Normal, Pro and Max levels','Max level: pins wander around','Curve the ball left or right','Festival themes for 13 holidays','Fireworks for a perfect 300'],
   gal:[['shot-bowling.webp','Christmas cover'],['shot2-bowling.webp','Aiming the shot']],
   pad:[['Left stick','Aim'],['D-pad or right stick','Move the ball'],['✕ / A','Set power, then bowl'],['○ / B','Aim again'],['L1 / R1','Curve left or right'],['Options','Pause']],
