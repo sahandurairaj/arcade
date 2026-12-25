@@ -56,21 +56,24 @@ button:disabled{opacity:.55;cursor:default}
 </section>
 <style>
 #modes{background:var(--bg) var(--strip,none) repeat-x center bottom/auto min(17vh,150px);padding:clamp(20px,6vh,64px) 20px 28px;gap:22px}
-#modes .menu{grid-template-columns:1fr 1fr;width:min(620px,100%)}#modes .menu button{font-size:17px;padding:0 10px;line-height:1.2}#mback{grid-column:1/-1}
+#modes .menu{grid-template-columns:1fr 1fr;width:min(620px,100%)}#modes .menu button{font-size:17px;padding:0 10px;line-height:1.2}
 #modes h2,#pause h2{font-size:clamp(36px,7vw,56px)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(900px,100%)}
 .cards button{display:grid;gap:4px;padding:18px 14px;justify-items:center;align-content:start;font-weight:600;line-height:1.35;border-radius:18px}
 .cards svg{width:100%;height:clamp(84px,18vh,150px)}
 .cards b{font:400 26px/1.1 "Lilita One",Nunito,sans-serif}
 @media(max-width:600px){.cards{grid-template-columns:1fr;gap:12px}.cards button{grid-template-columns:96px 1fr;justify-items:start;text-align:left;column-gap:14px}.cards svg{height:72px;grid-row:1/3}.cards b{align-self:end}}
+#count{justify-content:center;padding:20px;gap:22px}#count h2{font-size:clamp(32px,7vw,56px);text-align:center}#count [data-n]{background:var(--maple);color:var(--deep);font:400 26px "Lilita One",Nunito,sans-serif}
 #pause{background:color-mix(in srgb,var(--deep) 88%,transparent);justify-content:center;padding:24px 20px;gap:22px}
 </style>
 <section id="modes" class="screen" aria-label="Choose a game mode"><h2 class="big">Choose a mode</h2>
 <div class="cards">
 <button id="m1" data-m="1"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="80" cy="60" r="42" style="fill:var(--ball)"/><circle cx="67" cy="45" r="9" fill="#c9fbf2"/><g fill="#062c2e"><circle cx="82" cy="38" r="5"/><circle cx="98" cy="40" r="5"/><circle cx="88" cy="52" r="5"/></g></svg><b>Solo</b><span>Ten frames to beat your best score</span></button>
 <button id="mc" data-m="c"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="46" cy="66" r="36" style="fill:var(--ball)"/><circle cx="33" cy="51" r="9" fill="#c9fbf2"/><path d="M114 30V14" stroke="#f0bd74" stroke-width="5"/><circle cx="114" cy="12" r="7" fill="#d3203f"/><rect x="84" y="30" width="62" height="50" rx="12" fill="#f0bd74"/><rect x="92" y="40" width="46" height="24" rx="8" fill="#24060e"/><circle cx="105" cy="52" r="6" fill="#a5ecdf"/><circle cx="125" cy="52" r="6" fill="#a5ecdf"/><rect x="96" y="84" width="38" height="18" rx="5" fill="#c98744"/></svg><b>Vs computer</b><span>Take turns against the computer</span></button>
-<button id="m2" data-m="2"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="46" cy="60" r="36" style="fill:var(--ball)"/><circle cx="33" cy="45" r="9" fill="#c9fbf2"/><circle cx="114" cy="60" r="36" fill="#d3203f"/><circle cx="102" cy="44" r="9" fill="#ff9aaa"/></svg><b id="pn">2 players</b><span>Up to 4 people take turns</span></button></div>
-<div class="menu"><button id="level"></button><button id="skill"></button><button id="np"></button><button id="theme"></button><button id="mback">Back</button></div></section>
+<button id="m2" data-m="2"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="50" cy="32" r="25" style="fill:var(--ball)"/><circle cx="110" cy="32" r="25" fill="#d9304a"/><circle cx="50" cy="82" r="25" fill="#8a55d9"/><circle cx="110" cy="82" r="25" fill="#2f7fd6"/><g fill="#fff" opacity=".6"><circle cx="42" cy="23" r="6"/><circle cx="102" cy="23" r="6"/><circle cx="42" cy="73" r="6"/><circle cx="102" cy="73" r="6"/></g></svg><b>2 to 4 players</b><span>Take turns with friends and family</span></button></div>
+<div class="menu"><button id="level"></button><button id="skill"></button><button id="theme"></button><button id="mback">Back</button></div></section>
+<section id="count" class="screen" aria-label="How many players"><h2 class="big">How many players?</h2>
+<div class="menu"><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button><button id="cback">Back</button></div></section>
 <section id="pause" class="screen" aria-label="Pause menu"><h2 class="big" id="ptitle">Paused</h2>
 <div class="menu"><button id="resume" class="main">Resume</button><button id="new">Restart game</button><button id="pmodes">Change mode</button><button id="snd" aria-pressed="false">Sound: on</button><button id="vib">Vibration: on</button><button id="quit">Back to cover</button></div><p class="tip" id="phint"></p></section>
 <main id="game">
@@ -130,7 +133,7 @@ main{padding:10px 12px;gap:8px}
 .ctl .row{flex:1 1 100%;flex-wrap:nowrap}.ctl [data-s]{flex:1;padding:0 4px;font-size:15px}
 #go{flex-basis:100%;min-height:52px}
 #modes .menu{gap:8px}#modes .menu button{font-size:15px;padding:0 6px;min-height:46px}
-.cards svg{height:min(72px,9vh)}.cards button{padding:min(18px,1.6vh) 12px}}
+.cards b{font-size:22px}.cards svg{height:min(72px,9vh)}.cards button{padding:min(18px,1.6vh) 12px}}
 @media(max-height:560px){.menu button,.menu .main{min-height:44px;font-size:17px}.menu .main{font-size:22px}
 #pause .menu{grid-template-columns:1fr 1fr;width:min(480px,100%)}#modes .menu{gap:8px}#pause .menu{grid-template-columns:1fr 1fr}
 #pause{gap:12px;padding-block:10px}#modes h2,#pause h2{font-size:30px}#modes{padding-block:10px}
@@ -281,7 +284,7 @@ boppers:`<path d="M570 376Q600 358 630 376M584 366L574 334M616 366L626 334" fill
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEYS=['bowl-best','bowl-best-pro','bowl-best-max'],LEVELS=['Normal','Pro','Max'];
-let mode='1',players,cur,pins,ball,state,bx=0,aim=0,power=0,spin=0,clock=0,cam=0,before,cpu=null,W=1,H=1,shake=0,sound=true,pad=null,kb=true,screen='cover',from='cover',playing=false,skill=1,np=2,tpick='auto',tid='',T=TH.classic,level=1,gpro=true,gmax=false,bests=[0,0,0],wait=0,after=null;
+let mode='1',players,cur,pins,ball,state,bx=0,aim=0,power=0,spin=0,clock=0,cam=0,before,cpu=null,W=1,H=1,shake=0,sound=true,pad=null,kb=true,screen='cover',from='cover',playing=false,skill=1,np=4,tpick='auto',tid='',T=TH.classic,level=1,gpro=true,gmax=false,bests=[0,0,0],wait=0,after=null;
 try{bests=KEYS.map(k=>+localStorage.getItem(k)||0);const l=['normal','pro','max'].indexOf(localStorage.getItem('bowl-level'));if(l>=0)level=l;const q=localStorage.getItem('bowl-theme');if(TH[q])tpick=q}catch{}
 const flakes=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),s:.6+Math.random()}));
 
@@ -464,17 +467,17 @@ function tick(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;readPad(dt
 
 /* screens: cover, modes, pause, or null while playing */
 function hush(){try{roll?.stop()}catch{}roll=null;feelStop()}
-function labels(){const n=pad?.n;$('level').textContent='Level: '+LEVELS[level]+(level===2?' (moving pins)':'');$('np').textContent='Players: '+np;$('pn').textContent=np+' players';$('theme').textContent='Theme: '+(tpick==='auto'?'Auto ('+T.n+')':T.n);$('hi').textContent=T.hi;$('skill').textContent='Computer skill: '+['easy','normal','hard'][skill];$('snd').textContent='Sound: '+(sound?'on':'off');
+function labels(){const n=pad?.n;$('level').textContent='Level: '+LEVELS[level]+(level===2?' (moving pins)':'');$('theme').textContent='Theme: '+(tpick==='auto'?'Auto ('+T.n+')':T.n);$('hi').textContent=T.hi;$('skill').textContent='Computer skill: '+['easy','normal','hard'][skill];$('snd').textContent='Sound: '+(sound?'on':'off');
   $('vib').textContent='Vibration: '+(vib?'on':'off');
   $('cvhint').textContent=n?`Press ${n[0]} to play`:matchMedia('(any-hover:none)').matches?'Connect a controller or keyboard to play':'Keyboard or controller only';
   $('phint').textContent=n?`${n[0]}: choose. ${n[1]}: back.`:'Arrows or WASD: move. Enter: choose. Escape: back.';
   $('cont').hidden=!playing||state==='over';$('resume').hidden=state==='over';$('ptitle').textContent=state==='over'?'Game over':'Paused'}
 function show(name){
-  if(name==='modes'&&screen!=='modes')from=screen||'cover';
-  dress();screen=name;keys.clear();if(!name)playing=true;labels();
+  if(name==='modes'&&screen!=='modes'&&screen!=='count')from=screen||'cover';
+  const was=screen;dress();screen=name;keys.clear();if(!name)playing=true;labels();
   for(const e of document.querySelectorAll('.screen'))e.classList.toggle('open',e.id===name);
   $('game').inert=!!name;
-  if(name){fwStop();ac?.suspend().catch(()=>{});const o=opts();(name==='modes'?$('m'+mode):name==='cover'&&!$('cont').hidden?$('cont'):o[0]).focus()}
+  if(name){fwStop();ac?.suspend().catch(()=>{});const o=opts();(name==='modes'?$(was==='count'?'m2':'m'+mode):name==='count'?document.querySelector(`[data-n="${np}"]`):name==='cover'&&!$('cont').hidden?$('cont'):o[0]).focus()}
   else{audio();$('go').focus({preventScroll:true})}}
 function pauseGame(){if(!screen){show('pause');nav()}}
 const opts=()=>[...$(screen).querySelectorAll('button')].filter(b=>!b.hidden);
@@ -483,7 +486,7 @@ function move(dx,dy){const a=document.activeElement,o=opts();if(!o.includes(a)){
   for(const e of o){if(e===a)continue;const q=e.getBoundingClientRect(),x=q.x+q.width/2-cx,y=q.y+q.height/2-cy,m=x*dx+y*dy;if(m<8)continue;const v=m+2*Math.abs(dx?y:x)*(dx?4:.2);if(v<bs&&(!dx||Math.abs(y)<20)){bs=v;b=e}}
   if(!b&&dy)b=dy>0?o[0]:o.at(-1);if(b){b.focus();nav(1)}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&b.id!=='go'&&b.id!=='vib')nav()});
-function back(){if(screen==='modes'||screen==='pause')nav();if(screen==='modes')show(from);else if(screen==='pause')show(state==='over'?'cover':null)}
+function back(){if(screen!=='cover')nav();if(screen==='count')return show('modes');if(screen==='modes')show(from);else if(screen==='pause')show(state==='over'?'cover':null)}
 
 /* input */
 /* controller: left stick aims, D-pad or right stick moves the ball */
@@ -537,12 +540,13 @@ addEventListener('keydown',e=>{
   else if((c==='KeyQ'||c==='KeyE')&&!e.repeat&&!isCpu()){spin=Math.max(-1,Math.min(1,spin+(c==='KeyE'?1:-1)));buttons()}
   else if((e.key===' '||e.key==='Enter')&&(e.target===document.body||e.target===$('go'))){e.preventDefault();if(!e.repeat)press()}});
 addEventListener('keyup',e=>{if(e.key===' '&&e.target===$('go'))e.preventDefault()});
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{hush();start(b.dataset.m);show(null)});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='2')return show('count');hush();start(b.dataset.m);show(null)});
 $('play').onclick=()=>show('modes');
 $('cont').onclick=()=>show(null);
 $('mback').onclick=()=>show(from);
 $('level').onclick=()=>{level=(level+1)%3;try{localStorage.setItem('bowl-level',LEVELS[level].toLowerCase())}catch{}labels()};
-$('np').onclick=()=>{np=np%4+1;if(np<2)np=2;labels()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{np=+b.dataset.n;hush();start('2');show(null)});
+$('cback').onclick=()=>show('modes');
 $('theme').onclick=()=>{const ids=['auto',...Object.keys(TH)];tpick=ids[(ids.indexOf(tpick)+1)%ids.length];try{localStorage.setItem('bowl-theme',tpick)}catch{}dress();labels()};
 $('skill').onclick=()=>{skill=(skill+1)%3;labels()};
 $('pbtn').onclick=()=>show('pause');
@@ -557,7 +561,7 @@ const ro=new ResizeObserver(()=>{size();if(players)draw()});ro.observe(cv);
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({len:HEAD,screen,from,playing,skill,np,level,gpro,gmax,sound,vib,mode,spin,cur,players,pins:state==='place'?pins:null}));
-function boot(d){size();dress();start(d?.mode||'1');if(d?.players&&d.pins){players=d.players;cur=d.cur;pins=d.pins;for(const p of pins)p.y+=HEAD-(d.len||260);spin=d.spin||0;ready()}if(d?.players){skill=d.skill??1;np=d.np??2;sound=d.sound??true;vib=d.vib??true;level=d.level??level;gpro=d.gpro??false;gmax=d.gmax??false;playing=!!(d.playing&&d.pins);from=d.from||'cover'}buttons();show(d?.players&&(d.pins||d.screen)?d.screen??null:'cover');requestAnimationFrame(tick)}
+function boot(d){size();dress();start(d?.mode||'1');if(d?.players&&d.pins){players=d.players;cur=d.cur;pins=d.pins;for(const p of pins)p.y+=HEAD-(d.len||260);spin=d.spin||0;ready()}if(d?.players){skill=d.skill??1;np=d.np??4;sound=d.sound??true;vib=d.vib??true;level=d.level??level;gpro=d.gpro??false;gmax=d.gmax??false;playing=!!(d.playing&&d.pins);from=d.from||'cover'}buttons();show(d?.players&&(d.pins||d.screen)?d.screen??null:'cover');requestAnimationFrame(tick)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
