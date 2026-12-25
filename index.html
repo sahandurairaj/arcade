@@ -498,7 +498,7 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
   <div class="ph"><h2 id="padsT">Controller centre</h2><button id="padsClose" class="btn">Done</button></div>
   <section>
    <label class="scopel">Settings for
-    <select id="scope"><option value="">All games</option><option value="craftbuild">Craftbuild only</option><option value="bounty">Bounty City Royale only</option><option value="spacebot">Spacebot only</option><option value="bowling">Holiday bowling only</option><option value="ninjabop">Ninja Bop only</option><option value="bigboot">Big Boot Football only</option></select></label>
+    <select id="scope"><option value="">All games</option><option value="craftbuild">Craftbuild only</option><option value="bounty">Bounty City Royale only</option><option value="spacebot">Spacebot only</option><option value="bowling">Holiday bowling only</option><option value="ninjabop">Ninja Bop only</option><option value="bigboot">Big Boot Football only</option><option value="bolt">Bolt's Gear Run only</option></select></label>
    <p class="note" id="scopeNote"></p>
   </section>
   <section>
@@ -586,7 +586,11 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 <script>
 {
 const games=[
- {id:'bigboot',name:'Big Boot Football',c:'#ffd23f',url:'bigboot.html',shot:'shot-bigboot.webp',isNew:1,
+ {id:'bolt',name:"Bolt's Gear Run",c:'#ffb347',url:'bolt.html',shot:'shot-bolt.webp',isNew:1,
+  text:"The Beetle Queen's swarm stole the 32 Heart Gears of Tockford's Great Clock. Help Bolt, a little robot built from spare parts, run and jump through 32 levels across four worlds, stomp beetles and bring every gear home.",
+  keys:'<b>Arrows</b> move, <b>Space</b> jump, hold <b>Shift</b> to run, <b>F</b> fire blaster, <b>Enter</b> continue. Controller supported.',
+  art:''},
+ {id:'bigboot',name:'Big Boot Football',c:'#ffd23f',url:'bigboot.html',shot:'shot-bigboot.webp',
   text:'Fast one-on-one football in a sunset stadium. Pick one of six big-headed players, steal the ball by getting close, charge up your shots and fire a super shot when your bar is full. Play a quick match, a three-round cup, 2 players or practice.',
   keys:'<b>WASD</b> or <b>arrows</b> move, hold <b>Space</b> or <b>L</b> and let go to shoot, <b>Esc</b> pause. Controller supported, and 2 players can share a keyboard.',
   art:''},
@@ -637,9 +641,9 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
-const MAXP={bigboot:2,ninjabop:2,bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
-const GENRE={bigboot:'Sports',ninjabop:'Fighting',bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
-const BG={bigboot:'shot-bigboot.webp',ninjabop:'shot-ninjabop.webp',bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
+const MAXP={bolt:1,bigboot:2,ninjabop:2,bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
+const GENRE={bolt:'Platformer',bigboot:'Sports',ninjabop:'Fighting',bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
+const BG={bolt:'shot-bolt.webp',bigboot:'shot-bigboot.webp',ninjabop:'shot-ninjabop.webp',bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PR=window.ArcadeProfiles;
@@ -832,6 +836,11 @@ const DET={
   pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
   kb:[['W A S D','Move'],['Shift','Sprint'],['Space','Jump, mantle; hold to climb'],['Left click','Shoot'],['Right click','Aim'],['1–5','Weapons'],['F','Pickaxe'],['E','Open, pick up, drive'],['R','Reload'],['H','Heal'],['Esc','Pause']],
   facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Match length','30 minutes']]},
+ bolt:{feats:['32 levels across 4 worlds','A story with Bolt and Mira the tinkerer','Shield Bubble, Spark Blaster and Jet Boots power-ups','Walking and hopping beetles to stomp','Collect 50 gears for an extra life','Continue where you left off'],
+  gal:[['shot-bolt.webp','World 1: Moonlit Hills'],['shot2-bolt.webp','Title screen']],
+  pad:[['D-pad or left stick','Move'],['✕ / A','Jump'],['□ / X or R2','Run'],['○ / B','Fire blaster'],['Options / Start','Continue'],['Create / Select','Full screen']],
+  kb:[['← →','Move'],['Space','Jump'],['Shift (hold)','Run'],['F','Fire blaster'],['Enter','Continue'],['G','Full screen']],
+  facts:[['Price','Free'],['Internet','Not needed'],['Players','1'],['Levels','32 in 4 worlds'],['Controls','Keyboard or controller']]},
  bigboot:{feats:['6 players, each with their own super shot','Quick match, Cup, 2 players and Practice','A 3-round cup that gets tougher each round','Easy, Normal and Hard computer players','Golden goal when the score is level at full time','Charge your shot, let go to fire'],
   gal:[['shot-bigboot.webp','The sunset stadium'],['shot2-bigboot.webp','A shot on goal']],
   pad:[['Left stick or D-pad','Move'],['✕ / A (or any face button)','Hold, then let go to shoot'],['R1 / R2','Shoot too'],['Options','Pause'],['○ / B','Back in menus']],

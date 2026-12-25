@@ -1,12 +1,13 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v24';
+const VERSION = 'arcade-v25';
 const FILES = [
   './',
   'apple-touch-icon.png',
   'art-light.webp',
   'art-ultra.webp',
   'bigboot.html',
+  'bolt.html',
   'bounty.html',
   'bowling.html',
   'cloud.js',
@@ -20,6 +21,8 @@ const FILES = [
   'icon-512.png',
   'icon-maskable.png',
   'index.html',
+  'inter-latin-400-normal.woff2',
+  'inter-latin-600-normal.woff2',
   'kaisei-tokumin-latin-500-normal.woff2',
   'kaisei-tokumin-latin-800-normal.woff2',
   'lilita-one-latin-400-normal.woff2',
@@ -32,12 +35,14 @@ const FILES = [
   'nunito-latin-900-normal.woff2',
   'pixelify-sans-latin-500-normal.woff2',
   'pixelify-sans-latin-700-normal.woff2',
+  'press-start-2p-latin-400-normal.woff2',
   'profile.js',
   'rubik-latin-400-normal.woff2',
   'rubik-latin-500-normal.woff2',
   'rubik-latin-600-normal.woff2',
   'russo-one-latin-400-normal.woff2',
   'shot-bigboot.webp',
+  'shot-bolt.webp',
   'shot-bounty.webp',
   'shot-bowling.webp',
   'shot-craftbuild.webp',
@@ -45,6 +50,7 @@ const FILES = [
   'shot-ninjabop.webp',
   'shot-spacebot.webp',
   'shot2-bigboot.webp',
+  'shot2-bolt.webp',
   'shot2-bowling.webp',
   'shot2-craftbuild.webp',
   'shot2-ninjabop.webp',

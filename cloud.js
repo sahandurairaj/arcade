@@ -22,7 +22,8 @@
       /^cubeworks-(worlds|settings)$/.test(k) ||                      // Craftbuild: world list, settings
       /^bowl-/.test(k) ||                                            // Holiday bowling: best scores, level, theme
       /^ninjabop\./.test(k) ||
-      /^bbf-/.test(k);
+      /^bbf-/.test(k) ||
+      /^bolt-/.test(k);
   }
   // Craftbuild worlds are big, so each is stored as several cloud parts.
   function big(k) { return /^cubeworks-save(-[A-Za-z0-9_-]+)?$/.test(k); }
