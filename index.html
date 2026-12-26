@@ -77,6 +77,9 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 @media(max-width:900px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:8px 9px;font-size:15px}#padLine span,#who-btn b,#p2-btn:not(.add) b{display:none}#clock{font-size:17px}.right{gap:8px}}
 @media(max-width:560px){#padLine:not(.ok) span{display:none}#padLine.ok span{max-width:96px;overflow:hidden;text-overflow:ellipsis}#who-btn b{display:none}.top{justify-content:flex-end}.tabs{order:2;flex:1 1 100%}.tabs button{padding:8px 10px}}
 .tabs button{white-space:nowrap}
+/* keep the menu on one line; the right side gives way instead */
+@media(min-width:901px){.tabs{flex:0 0 auto;flex-wrap:nowrap}.top{flex-wrap:nowrap}.right{flex:1 1 auto;min-width:0;justify-content:flex-end}.right>*{flex-shrink:0}.tsearch{flex:0 1 220px;min-width:130px}.tsearch input{min-width:0;width:100%}#padLine{min-width:0;flex-shrink:1;overflow:hidden}#padLine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:901px) and (max-width:1320px){#padLine:not(.ok) span{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tsearch{display:flex;align-items:center;gap:8px;background:#ffffff1a;border-radius:999px;padding:0 14px;min-height:42px;flex:0 1 210px;color:var(--dim)}
 .tsearch input{background:none;border:0;color:#fff;font:16px Rubik,sans-serif;width:100%;min-height:40px;outline:none}
