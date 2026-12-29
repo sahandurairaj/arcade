@@ -5786,9 +5786,20 @@ function netHostData(conn, msg){
     const taken = n => n.toLowerCase() === NET.name.toLowerCase() || [...NET.conns.values()].some(q => q.name.toLowerCase() === n.toLowerCase());
     const base = nm.slice(0, 13); let k = 2; while (taken(nm)) nm = base + k++;
     NET.conns.set(id, { conn, name:nm, st:null });
-    const sv = buildSave(), meta = JSON.parse(JSON.stringify(Object.assign({}, sv.meta, { players:[], netPlayers:null })));
-    netSend(conn, { t:'welcome', v:NETV, id, name:nm, host:NET.name, meta, packs:sv.packs, me:NET.saves[nm.toLowerCase()] || null, rules:NET.rules });
-    netSys(`${nm} joined`, id); renderOnline();
+    let meta, body;
+    try { const sv = buildSave(); meta = JSON.parse(JSON.stringify(Object.assign({}, sv.meta, { players:[], netPlayers:null }))); body = JSON.stringify(sv.packs); }
+    catch (e) { netSend(conn, { t:'deny', reason:"The host's game couldn't send its world." }); NET.conns.delete(id); return; }
+    const PIECE = 48000, n = Math.ceil(body.length / PIECE);
+    netSend(conn, { t:'welcome', v:NETV, id, name:nm, host:NET.name, meta, parts:n, me:NET.saves[nm.toLowerCase()] || null, rules:NET.rules });
+    chatSys(`${nm} is joining…`);
+    (async () => {   // the world goes over in small pieces so big worlds don't choke the link
+      for (let i = 0; i < n; i++){
+        if (!conn.open || !NET.conns.has(id)) return;
+        const dc = conn.dataChannel; while (dc && dc.bufferedAmount > 512 * 1024){ await new Promise(r => setTimeout(r, 30)); if (!conn.open) return; }
+        netSend(conn, { t:'part', i, s:body.slice(i * PIECE, (i + 1) * PIECE) });
+      }
+      netSys(`${nm} joined`, id); renderOnline();
+    })();
     return;
   }
   if (!c) return;
@@ -5832,28 +5843,48 @@ async function netJoin(){
   try { await netLoadLib(); } catch (e) { NET.busy = false; netStatus("Couldn't load the connection code. Check your internet connection."); return; }
   NET.name = netName(); saveNetName();
   const peer = new Peer(netOpts()); NET.peer = peer;
-  const fail = t => { if (NET.role === 'client') return; NET.busy = false; netStatus(t); try { peer.destroy(); } catch (e) {} if (NET.peer === peer) NET.peer = null; NET.host = null; };
+  const fail = t => { if (NET.role === 'client') return; NET.dl = null; NET.busy = false; netStatus(t); try { peer.destroy(); } catch (e) {} if (NET.peer === peer) NET.peer = null; NET.host = null; };
   peer.on('error', err => { if (NET.role === 'client') chatSys(netErr(err)); else fail(netErr(err)); });
   peer.on('open', () => {
     const conn = peer.connect('craftbuild-' + code.toLowerCase(), { reliable:true }); NET.host = conn; NET.code = code;
-    const to = setTimeout(() => fail("The host didn't answer. Check the code, and that their game is open."), 20000);
-    conn.on('open', () => netSend(conn, { t:'hello', name:NET.name, v:NETV }));
-    conn.on('data', msg => { if (msg && (msg.t === 'welcome' || msg.t === 'deny')) clearTimeout(to); netClientData(msg); });
+    netStatus('Found the matchmaking service. Linking up with the host…');
+    let to = setTimeout(() => fail("Couldn't link up with the host's game. Check the code and that their game is open. If it still fails, one of your networks may block direct connections (common on school or work Wi-Fi): try another network or a phone hotspot."), 25000);
+    conn.on('open', () => { clearTimeout(to); netStatus('Linked up! Asking to join…'); netSend(conn, { t:'hello', name:NET.name, v:NETV });
+      to = setTimeout(() => fail("Linked up, but the host's game didn't reply. Ask them to check their game is still open."), 20000); });
+    conn.on('data', msg => { if (msg && (msg.t === 'welcome' || msg.t === 'deny')) clearTimeout(to); NET.dlAt = performance.now(); netClientData(msg); });
     conn.on('close', () => { if (NET.role === 'client' && !NET.leaving) netLeave('The server closed.'); });
   });
 }
 async function netClientData(msg){
   if (!msg || typeof msg !== 'object') return;
+  if (msg.t === 'blk' && Array.isArray(msg.l) && (NET.dl || NET.joining) && NET.role !== 'client'){ (NET.pend = NET.pend || []).push(msg.l.slice(0, 600)); return; }   // edits made while the world is still downloading: keep them for later
   if (msg.t === 'deny'){ NET.busy = false; netStatus(String(msg.reason || "Couldn't join.")); try { NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.host = null; return; }
+  if (msg.t === 'welcome' && msg.parts !== undefined && !msg.packs){
+    if (NET.role || NET.dl) return;
+    NET.dl = { msg, parts:new Array(msg.parts), got:0 }; NET.dlAt = performance.now(); NET.pend = [];
+    netStatus('Downloading the world… 0%');
+    const watch = setInterval(() => { if (!NET.dl){ clearInterval(watch); return; } if (performance.now() - NET.dlAt > 30000){ clearInterval(watch); NET.dl = null; NET.busy = false; netStatus('The world download stalled. Try joining again.'); try { NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.host = null; } }, 2000);
+    if (!msg.parts){ const w = NET.dl.msg; NET.dl = null; netClientData(Object.assign({}, w, { packs:[] })); }
+    return;
+  }
+  if (msg.t === 'part' && NET.dl){
+    const dl = NET.dl; if (!Number.isInteger(msg.i) || msg.i < 0 || msg.i >= dl.parts.length || dl.parts[msg.i] !== undefined) return;
+    dl.parts[msg.i] = String(msg.s || ''); dl.got++;
+    netStatus(`Downloading the world… ${Math.floor(dl.got / dl.parts.length * 100)}%`);
+    if (dl.got === dl.parts.length){ NET.dl = null; let packs = []; try { packs = JSON.parse(dl.parts.join('')); } catch (e) { NET.busy = false; netStatus("The world didn't arrive in one piece. Try joining again."); return; } netClientData(Object.assign({}, dl.msg, { packs })); }
+    return;
+  }
   if (msg.t === 'welcome'){
     if (NET.role) return;
+    NET.joining = true;
     try { await saveGame(); } catch (e) {}   // keep your own world safe first
     NET.busy = false; NET.prevWorld = curWorld; NET.role = 'client'; NET.myId = msg.id; NET.name = String(msg.name || NET.name); NET.hostName = cleanName(msg.host) || 'Host';
     NET.rules = msg.rules || NET.rules;
     const me = msg.me && typeof msg.me === 'object' ? msg.me : { hp:20, food:20, sel:0, inv:[], armor:[], x:null };
     NET.applying = true;
-    try { applySave(Object.assign({}, msg.meta, { players:[me] }), msg.packs || []); } catch (e) { NET.applying = false; netLeave("Couldn't load the server's world."); return; }
+    try { applySave(Object.assign({}, msg.meta, { players:[me] }), msg.packs || []); } catch (e) { NET.applying = false; NET.joining = false; NET.pend = []; netLeave("Couldn't load the server's world."); return; }
     NET.applying = false; NET.saves = {};
+    for (const l of NET.pend || []) netApplyBlocks(l); NET.pend = []; NET.joining = false;   // catch up on edits made during the download
     netApplyRules(msg.rules); netStatus('');
     startGame(lastInput !== 'pad', 1);
     chatSys(`You joined ${NET.hostName}'s server. Press T or D-pad up to chat.`); renderOnline();
@@ -5880,7 +5911,7 @@ async function netLeave(reason){
   if (role === 'host') netAll({ t:'kick', reason:'The host closed the server.' });
   const peer = NET.peer; setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} }, 400);
   for (const id of [...NET.avs.keys()]) netRemoveAv(id);
-  NET.role = null; NET.peer = null; NET.host = null; NET.conns.clear(); NET.others.clear(); NET.q.length = 0; NET.busy = false;
+  NET.role = null; NET.peer = null; NET.host = null; NET.conns.clear(); NET.others.clear(); NET.q.length = 0; NET.busy = false; NET.dl = null; NET.joining = false; NET.pend = [];
   if (role === 'client'){
     NET.leaving = true;
     const prev = NET.prevWorld; NET.prevWorld = null;
