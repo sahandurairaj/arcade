@@ -1,11 +1,9 @@
 // Saves the whole arcade on the phone so it plays offline.
 // When you change any game, bump VERSION so phones download the new files.
-const VERSION = 'arcade-v26';
+const VERSION = 'arcade-v27';
 const FILES = [
   './',
   'apple-touch-icon.png',
-  'art-light.webp',
-  'art-ultra.webp',
   'bigboot.html',
   'bolt.html',
   'bounty.html',
@@ -33,6 +31,7 @@ const FILES = [
   'nunito-latin-700-normal.woff2',
   'nunito-latin-800-normal.woff2',
   'nunito-latin-900-normal.woff2',
+  'peerjs.min.js',
   'pixelify-sans-latin-500-normal.woff2',
   'pixelify-sans-latin-700-normal.woff2',
   'press-start-2p-latin-400-normal.woff2',
@@ -47,14 +46,18 @@ const FILES = [
   'shot-bowling.webp',
   'shot-craftbuild.webp',
   'shot-featured.webp',
+  'shot-light.webp',
   'shot-ninjabop.webp',
   'shot-spacebot.webp',
+  'shot-ultra.webp',
   'shot2-bigboot.webp',
   'shot2-bolt.webp',
   'shot2-bowling.webp',
   'shot2-craftbuild.webp',
+  'shot2-light.webp',
   'shot2-ninjabop.webp',
   'shot2-spacebot.webp',
+  'shot2-ultra.webp',
   'spacebot.html',
   'three.min.js',
   'zen-kaku-gothic-new-latin-500-normal.woff2',

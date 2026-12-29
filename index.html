@@ -606,7 +606,7 @@ const games=[
   keys:'<b>A/D</b> aim, <b>Space</b> set power and bowl, <b>Q/E</b> curve. Controller supported. Needs a keyboard or controller, not touch.',
   art:''},
  {id:'craftbuild',name:'Craftbuild',c:'#7bd65a',url:'craftbuild.html',shot:'shot-craftbuild.webp',
-  text:'Blocky survival sandbox. Dig deep, build tall and survive the overworld, Hell and the End. Several saved worlds, achievements, throwing discs, and 2 players in split screen with optional PvP.',
+  text:'Blocky survival sandbox. Dig deep, build tall and survive the overworld, Hell and the End. Now with online servers: host your world and friends join with a 6-letter code, up to 8 players, with chat. Plus 2 players in split screen.',
   keys:'<b>Keyboard + mouse</b> or <b>controller</b>. A plays solo, Y starts multiplayer.',
   art:`<rect width="320" height="180" fill="#6ec6ff"/><circle cx="262" cy="40" r="18" fill="#fff6a8"/>
    <rect y="110" width="320" height="70" fill="#7a5230"/><rect y="104" width="320" height="14" fill="#5cb83c"/>
@@ -620,13 +620,13 @@ const games=[
    ${[[10,60,40,120],[56,30,48,150],[110,80,36,100],[152,20,54,160],[212,66,42,114],[260,40,52,140]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3b1f3f"/>${[0,1,2,3,4].map(r=>`<rect x="${x+8}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".8"/><rect x="${x+w-16}" y="${y+12+r*22}" width="8" height="8" fill="#ffd23f" opacity=".5"/>`).join('')}`).join('')}
    <circle cx="160" cy="92" r="40" fill="none" stroke="#fff" stroke-width="4"/><path d="M160 44v30M160 110v30M112 92h30M178 92h30" stroke="#fff" stroke-width="4"/>
    <text x="160" y="172" text-anchor="middle" font-family="Russo One,sans-serif" font-size="20" fill="#ffd23f">$50</text>`},
- {id:'light',name:'Light and Darkness',paid:1,price:'₹499',shot:'art-light.webp',c:'#c9b6ff',url:'https://sahandurairaj.github.io/Light-Darkness/',
+ {id:'light',name:'Light and Darkness',paid:1,price:'₹499',shot:'shot-light.webp',c:'#c9b6ff',url:'https://sahandurairaj.github.io/Light-Darkness/',
   text:'A 3D ninja adventure across the rooftops of Lantern City. Play the story season by season, use each ninja\'s element power, and battle a friend on the same screen or the AI in the dojo.',
   keys:'<b>WASD</b> move, <b>Space</b> double jump, <b>X</b> strike, <b>E</b> element power. Controller supported. Needs internet and a Google sign-in every time you play.',
   art:`<rect width="320" height="180" fill="#14102e"/><circle cx="160" cy="70" r="46" fill="#f4efff"/><circle cx="182" cy="60" r="40" fill="#14102e"/>
    <rect y="140" width="320" height="40" fill="#0a0818"/>
    ${[40,95,150,205,260].map((x,i)=>`<g transform="translate(${x} ${118-(i%2)*6})"><circle cx="10" cy="6" r="8" fill="#0a0818"/><rect x="2" y="12" width="16" height="22" rx="4" fill="#0a0818"/><rect x="0" y="4" width="20" height="4" fill="${['#ff5470','#ffd23f','#5ce1e6','#7bd65a','#c9b6ff'][i]}"/></g>`).join('')}`},
- {id:'ultra',name:'Ultra Sonic',paid:1,price:'₹399',shot:'art-ultra.webp',c:'#4fd1ff',url:'https://sahandurairaj.github.io/Ultrasonic/',
+ {id:'ultra',name:'Ultra Sonic',paid:1,price:'₹399',shot:'shot-ultra.webp',c:'#4fd1ff',url:'https://sahandurairaj.github.io/Ultrasonic/',
   text:'A 3D countryside grand prix. Pick from 20 cars and 40 tracks, style your car in the garage, and race AI rivals in Sonic GP, Nitro Rush or Stunt 360, alone or two players in split screen.',
   keys:'<b>RT</b> gas, <b>LT</b> brake, stick steers. Keyboard works too. Landscape only on phones. Needs internet and a Google sign-in every time you play.',
   art:`<rect width="320" height="180" fill="#0b2a5b"/>
@@ -644,9 +644,9 @@ const games=[
    <rect x="10" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/><rect x="28" y="54" width="10" height="16" rx="3" fill="#cfcaf5"/>
    <path d="M15 72l-6 22M33 72l6 22" stroke="#4fd1ff" stroke-width="4" opacity=".8"/></g>`}
 ];
-const MAXP={bolt:1,bigboot:2,ninjabop:2,bowling:4,craftbuild:2,bounty:2,spacebot:1,light:2,ultra:2};
+const MAXP={bolt:1,bigboot:2,ninjabop:2,bowling:4,craftbuild:8,bounty:2,spacebot:1,light:2,ultra:2};
 const GENRE={bolt:'Platformer',bigboot:'Sports',ninjabop:'Fighting',bowling:'Sports',craftbuild:'Sandbox survival',bounty:'Battle royale',spacebot:'Platformer',light:'Action adventure',ultra:'Racing'};
-const BG={bolt:'shot-bolt.webp',bigboot:'shot-bigboot.webp',ninjabop:'shot-ninjabop.webp',bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'art-light.webp',ultra:'art-ultra.webp'};
+const BG={bolt:'shot-bolt.webp',bigboot:'shot-bigboot.webp',ninjabop:'shot-ninjabop.webp',bowling:'shot-bowling.webp',craftbuild:'shot-craftbuild.webp',bounty:'shot-featured.webp',spacebot:'shot-spacebot.webp',light:'shot-light.webp',ultra:'shot-ultra.webp'};
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PR=window.ArcadeProfiles;
@@ -829,11 +829,11 @@ $('delYes').addEventListener('click',()=>{const wasMe=editing.id===me.id;PR.remo
 
 /* ---------- game details ---------- */
 const DET={
- craftbuild:{feats:['Survival, Creative and hardcore Bots SMP worlds','Overworld, Hell and the End','Several saved worlds','Achievements','2 players in split screen, PvP optional','Crafting and backpack','Throwing discs that bounce back to you','Trading, sleeping, rockets'],
+ craftbuild:{feats:['Online servers: host or join with a 6-letter code, up to 8 players','Chat, plus host rules for PvP, mobs and game mode','2 players in split screen, PvP optional','Survival, Creative and hardcore Bots SMP worlds','Overworld, Hell and the End, with Void crystals','Recipe book and a crafting grid','Ladders, cobwebs, fire and parkour blocks','Throwing discs, trading, sleeping, rockets'],
   gal:[['shot-craftbuild.webp','Exploring a village'],['shot2-craftbuild.webp','Title screen']],
-  pad:[['Left stick','Move, click to sprint'],['Right stick','Look around'],['A','Jump, again in midair to glide'],['B','Crouch (toggle)'],['RT','Hold to mine, tap to attack'],['LT','Place, eat, throw a disc, use, trade, sleep'],['LB / RB','Switch item'],['Y','Backpack and crafting'],['X / □','Swap main hand and off-hand'],['D-pad ↑','Switch camera'],['D-pad ↓','Drop item'],['Start','Pause']],
-  kb:[['W A S D','Move'],['Mouse','Look'],['Space','Jump, again to glide'],['Shift','Crouch'],['Ctrl','Sprint'],['Left click','Mine, attack'],['Right click','Place, eat, use'],['1–9 / wheel','Switch item'],['E','Backpack and crafting'],['F','Swap hands'],['F5','Switch camera'],['Q','Drop item'],['Esc','Pause']],
-  facts:[['Price','Free'],['Internet','Not needed'],['Players','1 or 2 (split screen)'],['Saves','Per profile, on this device']]},
+  pad:[['Left stick','Move, click to sprint'],['Right stick','Look around'],['A','Jump, again in midair to glide'],['B','Crouch (toggle)'],['RT','Hold to mine, tap to attack'],['LT','Place, eat, throw a disc, use, trade, sleep'],['LB / RB','Switch item'],['Y','Backpack and crafting'],['X / □','Swap main hand and off-hand'],['D-pad ↑','Tap for chat, hold to switch camera'],['D-pad ↓','Drop item'],['Start','Pause']],
+  kb:[['W A S D','Move'],['Mouse','Look'],['Space','Jump, again to glide'],['Shift','Crouch'],['Ctrl','Sprint'],['Left click','Mine, attack'],['Right click','Place, eat, use'],['1–9 / wheel','Switch item'],['E','Backpack and crafting'],['F','Swap hands'],['F5','Switch camera'],['T or Enter','Chat'],['Q','Drop item'],['Esc','Pause']],
+  facts:[['Price','Free'],['Internet','Only for online servers'],['Players','1 or 2 here, up to 8 online'],['Online','Free, no accounts'],['Saves','Per profile, synced with cloud saves']]},
  bounty:{feats:['8 hunters, one huge city','$50 bounty on every head','3 lives each','30-minute matches','Split screen for 2 players','Practice mode','Guns, chests and cars to drive'],
   gal:[['shot-bounty.webp','Blimp drop'],['shot-featured.webp','Title screen']],
   pad:[['L stick','Move (push fully to sprint)'],['R stick','Look'],['R2','Shoot'],['L2','Aim down sights'],['✕','Jump, mantle; hold on a wall to climb'],['R1 / L1','Next / previous weapon'],['△','Pickaxe'],['□','Open chest, pick up, reload, drive'],['D-pad ▲','Heal'],['Options','Pause']],
@@ -865,12 +865,12 @@ const DET={
   kb:[['W A S D','Move'],['Arrows','Camera'],['Space','Jump, double jump, hover'],['J','Punch'],['L','Hover beams'],['K','Punch'],['U','Upgrade shop'],['M','Galaxy map'],['Esc','Pause']],
   facts:[['Price','Free'],['Internet','Not needed'],['Players','1'],['Saves','3 save files per profile']]},
  light:{feats:['3D ninja adventure','Lantern City rooftops','Story told season by season','Element powers for each ninja','Dojo fights: 2 players or vs AI','Save files','Rising Dragon and Cyclone parries'],
-  gal:[['art-light.webp','Artwork']],
+  gal:[['shot-light.webp','Dojo duel: Flare\'s fire power'],['shot2-light.webp','Story Mode: the six ninjas in Lantern City']],
   pad:[['Left stick','Move'],['A / ✕','Jump (double jump)'],['X / □','Strike'],['RT / R2','Element power'],['B / ○','Dodge'],['Hold △ or L2','Cyclone (parries)'],['D-pad ▲','Rising Dragon'],['Start / Options','Pause']],
   kb:[['W A S D','Move (P2: arrows)'],['Space','Jump ×2'],['X / left click','Strike'],['E','Element power'],['Shift','Dodge'],['Hold Z / right click','Cyclone'],['Q','Rising Dragon'],['Esc','Pause']],
   facts:[['Price','₹499'],['Internet','Needed, with Google sign-in'],['Players','1 or 2 in the dojo'],['Updates','Included']]},
  ultra:{feats:['3D countryside grand prix','20 cars','40 tracks','Sonic GP, Nitro Rush, Stunt 360','Split screen for 2 players','Garage: paint, rims, tyres, underglow','Manual or automatic gears'],
-  gal:[['art-ultra.webp','Artwork']],
+  gal:[['shot-ultra.webp','Racing through the countryside'],['shot2-ultra.webp','Nova GT up close']],
   pad:[['RT','Gas'],['LT','Brake'],['Left stick','Steer'],['✕ / A','Gear up (nitro in Nitro Rush and Stunt 360)'],['□ / X','Gear down'],['△ / Y','Back to checkpoint'],['Hold L1 / LB','Look back'],['Right stick','Flips and rolls in the air'],['Start','Pause']],
   kb:[['W','Gas'],['S','Brake'],['A / D','Steer'],['E / Q','Gear up / down'],['Shift','Nitro'],['Arrows','Flip and roll in the air'],['R','Checkpoint'],['Esc / P','Pause'],['Enter','Race']],
   facts:[['Price','₹399'],['Internet','Needed, with Google sign-in'],['Players','1 or 2 (split screen)'],['Phones','Landscape only']]}
