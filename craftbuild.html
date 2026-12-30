@@ -284,6 +284,29 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
 #quick button.on{background:#fff;color:#111}
 #quick .qh{width:100%;color:#ddd;font-size:.85em}
 body.menu-open #chat{display:none}
+#menu.paused{background:rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+.pausev{display:grid;grid-template-columns:minmax(190px,300px) 1fr minmax(190px,300px);gap:clamp(12px,3vw,40px);align-items:center;width:min(1120px,100%);height:100%;color:#fff;font-family:'Pixelify Sans','Rubik',monospace}
+.pausev[hidden]{display:none}
+.pbtns{display:flex;flex-direction:column;gap:clamp(5px,1.1vh,10px)}
+.pbtns .bbtn{width:100%;font-size:clamp(15px,2.4vh,20px)}
+.pbtns .quit{margin-top:clamp(6px,1.8vh,18px)}
+.pname{margin:0 0 clamp(2px,.8vh,8px);text-align:center;text-shadow:0 2px 0 #000;overflow-wrap:anywhere}
+.pname b{display:block;font-size:clamp(18px,3.2vh,28px);font-weight:600}
+.pname span{font-size:clamp(12px,1.9vh,15px);color:#d5d6d8}
+.pdoll{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+.pdoll canvas{height:min(56vh,430px);max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+.pdoll span{background:rgba(0,0,0,.5);padding:2px 10px;font-size:clamp(13px,2vh,17px)}
+.pplayers{align-self:stretch;margin:clamp(6px,5vh,50px) 0;background:rgba(30,30,31,.82);border:2px solid #1e1e1f;box-shadow:0 0 0 2px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px;padding:10px;min-height:0}
+.pplayers h2{margin:0;font-size:clamp(15px,2.3vh,19px);font-weight:600;text-align:center}
+.pplayers .bbtn{font-size:clamp(14px,2.1vh,17px)}
+.pplayers .inv8{background:#3c8527;color:#fff;box-shadow:inset 0 -4px 0 #1d4d13,inset 0 2px 0 #52a535}
+.pplayers .inv8:hover,.pplayers .inv8.vsel,.pplayers .inv8:focus-visible{background:#52a535;outline:2px solid #fff}
+.prow{display:flex;align-items:center;gap:8px;background:#48494a;border:2px solid #1e1e1f;padding:clamp(2px,.6vh,5px) 8px;font-size:clamp(13px,2vh,16px)}
+.prow canvas{width:clamp(18px,3.6vh,28px);height:clamp(18px,3.6vh,28px);image-rendering:pixelated;flex:0 0 auto}
+.prow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.prow i{font-style:normal;color:#c4c5c7;font-size:.85em;white-space:nowrap}
+@media (max-height:420px){.phint{display:none}.pplayers{margin:0;padding:6px;gap:4px}#plist{gap:2px!important}.prow{padding:0 6px;line-height:1.3}.pbtns{gap:4px}.pbtns .quit{margin-top:4px}}
+.phint{margin:auto 0 0;text-align:center;color:#c4c5c7;font-size:12px}
 #voiceme{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:41;background:rgba(170,30,30,.85);color:#fff;font:600 clamp(12px,2vh,15px) 'Rubik',sans-serif;padding:4px 12px;border-radius:14px;display:none;pointer-events:none}
 #voiceme.on{display:block}
 .voicedev{display:flex;gap:10px;flex-wrap:wrap}.voicedev select{max-width:min(210px,28vw);font:inherit;font-size:.9em}
@@ -486,8 +509,22 @@ body.menu-open #voiceme{display:none}
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver" id="coverver">Craftbuild 3.7.0</div>
+    <div class="cover-ver" id="coverver">Craftbuild 3.8.0</div>
     <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
+  </div>
+  <div class="pausev" data-view="pause" role="dialog" aria-label="Game paused" hidden>
+    <div class="pbtns">
+      <p class="pname"><b id="pworld"></b><span id="pinfo"></span></p>
+      <button class="bbtn" id="presume">Resume Game</button>
+      <button class="bbtn" id="psettings">Settings</button>
+      <button class="bbtn" id="pach">Achievements</button>
+      <button class="bbtn" id="phelp">How to Play</button>
+      <button class="bbtn" id="pskin">Change Skin</button>
+      <button class="bbtn" id="pp2">Add Player 2</button>
+      <button class="bbtn quit" id="pquit">Save &amp; Quit</button>
+    </div>
+    <div class="pdoll"><span id="pdname"></span><canvas id="pdollcv" width="48" height="96"></canvas></div>
+    <div class="pplayers"><button class="bbtn inv8" id="pinvite">Invite to Game</button><h2 id="pcount"></h2><div id="plist" style="display:flex;flex-direction:column;gap:4px"></div><p class="phint">Controller: D-pad to move, A to select, B to resume</p></div>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
     <div class="ph"><h2>How to play</h2><button class="ghost" data-back>Back</button></div>
@@ -4862,7 +4899,8 @@ function startGame(withMouse, n){
   gs = 'run'; menu.classList.add('hidden');
   if (withMouse) lock();
 }
-function pause(){ saveGame(); gs = 'menu'; menu.classList.remove('hidden'); showCover('home'); mouseHeld[0] = mouseHeld[2] = false; unlock(); }
+let pausedAt = 0;
+function pause(){ pausedAt = performance.now(); saveGame(); gs = 'menu'; menu.classList.remove('hidden'); showCover('home'); mouseHeld[0] = mouseHeld[2] = false; unlock(); }
 function openInv(table){
   curPl.tableMode = table === true; curPl.recipes = curPl.tableMode ? RECIPES : RECIPES.filter(r => r.basic);
   state = 'inv'; held = null; if (isP1()){ mouseHeld[0] = mouseHeld[2] = false; unlock(); }
@@ -4947,6 +4985,8 @@ let coverView = 'home', helpIdx = 0, everStarted = false;
 const SPLASHES = ['Grab the egg!', 'Mind the void!', '32 bots and counting!', 'Crouch to hide!', 'Now with Voidwyrms!', 'Pearls go whoosh!', 'Explodos only pop when poked!', 'Also try split-screen!', 'Totally block-shaped!', 'Sprint-jump for speed!', 'Bring a water bucket!', 'Day 4 changes everything!'];
 const helpBody = document.getElementById('helpbody'), helpPos = document.getElementById('helppos'), helpPrev = document.getElementById('helpprev'), helpNext = document.getElementById('helpnext');
 function showCover(v){
+  if (v === 'home' && everStarted) v = 'pause';   // in a world, Back leads to the pause menu, not the title screen
+  menu.classList.toggle('paused', v === 'pause'); if (v === 'pause') renderPause(true);
   coverView = v; document.body.classList.add('menu-open');
   menu.querySelectorAll('[data-view]').forEach(el => el.hidden = el.dataset.view !== v);
   if (v === 'help') renderHelp();
@@ -5026,6 +5066,12 @@ window.addEventListener('keydown', e => withPlayer(players[0], () => {
   if (!e.repeat) keyEdges.add(e.code);
   keys.add(e.code);
   if (gs === 'menu'){
+    if (coverView === 'pause'){
+      if (e.code === 'Escape' && !e.repeat && performance.now() - pausedAt > 300) startGame(true, players.length);
+      if (e.code === 'ArrowDown' || e.code === 'ArrowUp'){ e.preventDefault(); pauseMove(e.code === 'ArrowDown' ? 1 : -1); }
+      if (e.code === 'Enter' && document.activeElement === document.body){ e.preventDefault(); pausePick(); }
+      return;
+    }
     if (coverView !== 'home'){ if (e.code === 'Escape') showCover('home'); if (coverView === 'help' && e.code === 'ArrowRight') helpPage(1); if (coverView === 'help' && e.code === 'ArrowLeft') helpPage(-1); if (coverView === 'worlds' && e.code === 'ArrowRight' && document.activeElement.tagName !== 'INPUT') worldPage(1); if (coverView === 'worlds' && e.code === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT') worldPage(-1); }
     else if (e.code === 'Enter' && document.activeElement === document.body) startGame(true, players.length);
     return;
@@ -5303,6 +5349,13 @@ function handleInput(gp, dt){
 
   if (gs === 'menu'){
     zeroInput();
+    if (coverView === 'pause'){
+      const ay = gp ? gp.axes[1] || 0 : 0, dir = ay > .6 ? 1 : ay < -.6 ? -1 : 0, step = dir && dir !== P.pauseAxis ? dir : 0; P.pauseAxis = dir;
+      if (edge(13) || step > 0) pauseMove(1); if (edge(12) || step < 0) pauseMove(-1);
+      if (edge(15)) pauseMove(0, 'pinvite'); if (edge(14)) pauseMove(0, 'presume');
+      if (edge(1) || edge(9)) startGame(false, players.length); else if (edge(0)) pausePick(true);
+      done(); return;
+    }
     if (coverView !== 'home'){
       if (edge(1)) showCover('home');
       if (coverView === 'help'){ if (edge(4) || edge(14)) helpPage(-1); if (edge(5) || edge(15)) helpPage(1); }
@@ -5856,7 +5909,7 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1, GAME_VER = '3.7.0';   // bump GAME_VER with every update: players on a server must match
+const NETV = 1, GAME_VER = '3.8.0';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
   rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
@@ -6528,10 +6581,55 @@ window.addEventListener('keyup', e => { if (e.code === 'KeyV' && VOICE.keyHeld){
 window.addEventListener('blur', () => { if (VOICE.keyHeld){ VOICE.keyHeld = false; voiceUpdate(); } });
 window.addEventListener('beforeunload', () => { if (NET.role === 'client') netSend(NET.host, { t:'pdat', d:netMyData() }); });
 
+// ---- pause menu ----
+let pauseSel = 'presume', pauseKey = '', quitting = false;
+const PAUSE_BTNS = ['presume', 'psettings', 'pach', 'phelp', 'pskin', 'pp2', 'pquit', 'pinvite'];
+function skinHead(k){
+  const full = document.createElement('canvas'); full.width = 48; full.height = 96; drawSkinPreview(k, full);
+  const h = document.createElement('canvas'); h.width = h.height = 28; h.getContext('2d').drawImage(full, 10, 0, 28, 28, 0, 0, 28, 28); return h;
+}
+function pausePlayers(){   // [name, tag, skin]
+  const me = NET.role ? NET.name : netName(), out = [[me, NET.role === 'host' ? 'You, host' : 'You', SKINS[0]]];
+  if (players.length === 2) out.push(['Player 2', 'Same screen', SKINS[1]]);
+  if (NET.role === 'host') for (const c of NET.conns.values()) out.push([c.name, '', skinFromCode(c.st && c.st.sk) || SKIN_DEF[1]]);
+  if (NET.role === 'client') for (const [id, o] of NET.others) out.push([o.name, id === 'host' ? 'Host' : '', skinFromCode(o.st && o.st.sk) || SKIN_DEF[1]]);
+  return out;
+}
+function renderPause(first){
+  const w = worlds.find(x => x.id === curWorld), list = pausePlayers();
+  if (first){ pauseSel = 'presume'; pauseMove(0, 'presume'); quitting = false; netEl('pquit').disabled = false; }
+  const key = JSON.stringify([list, NET.role, NET.code, day, creative, curWorld]); if (!first && key === pauseKey) return; pauseKey = key;
+  netEl('pworld').textContent = NET.role === 'client' ? `${NET.hostName}'s server` : w ? w.name : 'Craftbuild';
+  netEl('pinfo').textContent = `Day ${day} · ${botsMode ? 'Bots SMP' : creative ? 'Creative' : 'Survival'}`;
+  netEl('pquit').textContent = NET.role === 'client' ? 'Leave Server' : 'Save & Quit';
+  netEl('pp2').textContent = players.length === 2 ? 'Remove Player 2' : 'Add Player 2';
+  netEl('pinvite').textContent = NET.role === 'host' ? `Code: ${NET.code}` : NET.role === 'client' ? 'Server Info' : 'Invite to Game';
+  netEl('pcount').textContent = `${list.length} player${list.length === 1 ? '' : 's'}`;
+  netEl('pdname').textContent = list[0][0]; drawSkinPreview(SKINS[0], netEl('pdollcv'));
+  const box = netEl('plist'); box.textContent = '';
+  for (const [name, tag, sk] of list){ const r = document.createElement('div'); r.className = 'prow'; const b = document.createElement('b'), i = document.createElement('i'); b.textContent = name; i.textContent = tag; r.append(skinHead(sk), b, i); box.appendChild(r); }
+}
+function pauseMove(d, to){
+  let i = PAUSE_BTNS.indexOf(pauseSel); i = to ? PAUSE_BTNS.indexOf(to) : (i + d + PAUSE_BTNS.length) % PAUSE_BTNS.length; pauseSel = PAUSE_BTNS[i];
+  for (const id of PAUSE_BTNS) netEl(id).classList.toggle('vsel', id === pauseSel);
+}
+function pausePick(pad){ if (pad && pauseSel === 'presume') startGame(false, players.length); else if (pad && pauseSel === 'pp2') startGame(false, players.length === 2 ? 1 : 2); else netEl(pauseSel).click(); }
+async function saveAndQuit(){
+  if (quitting) return; quitting = true; const b = netEl('pquit'); b.disabled = true; b.textContent = 'Saving…';
+  try { if (NET.role === 'client') await netLeave(); else { await saveGame(true); if (NET.role === 'host') await netLeave(); } } catch (e) {}
+  quitting = false; b.disabled = false; everStarted = false; gs = 'menu'; showCover('home');
+}
+netEl('presume').addEventListener('click', () => withPlayer(players[0], () => startGame(true, players.length)));
+netEl('pp2').addEventListener('click', () => withPlayer(players[0], () => startGame(true, players.length === 2 ? 1 : 2)));
+netEl('pquit').addEventListener('click', saveAndQuit);
+for (const [id, v] of [['psettings', 'settings'], ['pach', 'ach'], ['phelp', 'help'], ['pskin', 'skin'], ['pinvite', 'online']]) netEl(id).addEventListener('click', () => showCover(v));
+for (const id of PAUSE_BTNS) netEl(id).addEventListener('mouseenter', () => pauseMove(0, id));
+setInterval(() => { if (gs === 'menu' && coverView === 'pause' && !quitting) renderPause(false); }, 1000);   // people joining or leaving show up while paused
+
 // ---- skin screen ----
 let skinFor = 0;
-function drawSkinPreview(k){
-  const cv = netEl('skincv'), c = cv.getContext('2d'), hx = v => '#' + v.toString(16).padStart(6, '0');
+function drawSkinPreview(k, to){
+  const cv = to || netEl('skincv'), c = cv.getContext('2d'), hx = v => '#' + v.toString(16).padStart(6, '0');
   c.clearRect(0, 0, 48, 96); const r = (x, y, w, h, col) => { c.fillStyle = hx(col); c.fillRect(x, y, w, h); };
   r(12, 4, 24, 24, k.skin);                                                    // head
   if (k.style === 'short' || k.style === 'long') r(11, 2, 26, 7, k.hair);
@@ -6592,7 +6690,7 @@ function frame(now){
     updatePCrys(dt); updatePKB(dt);
     { const pe = players.find(pl => pl.s.dim === END); if (pe && boss) withPlayer(pe, () => updateBoss(dt)); if (pe) withPlayer(pe, () => updateCrystals(dt)); }
   }
-  if (gs === 'menu') for (const pl of players) pl.s.P.yaw += dt * (everStarted ? .05 : .045);
+  if (gs === 'menu' && !everStarted) for (const pl of players) pl.s.P.yaw += dt * .045;   // only the title screen spins; paused, the view stays put
   updateSky(dt, live);
   updateParticles(dt);
   updateAvatars(dt);
