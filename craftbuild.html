@@ -476,7 +476,7 @@ body.menu-open #chat{display:none}
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver" id="coverver">Craftbuild 3.4.0</div>
+    <div class="cover-ver" id="coverver">Craftbuild 3.5.0</div>
     <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
@@ -534,6 +534,7 @@ body.menu-open #chat{display:none}
       <label><input type="checkbox" id="creative"> Creative mode (this world)</label>
       <label><input type="checkbox" id="boomblocks"> Explodos break blocks</label>
       <label><input type="checkbox" id="autojump"> Auto jump (Bedrock)</label>
+      <label><input type="checkbox" id="fphand"> Show hand holding items (Bedrock)</label>
           </div>
       <div class="setfoot"><button id="savebtn" class="ghost">Save now</button><button id="newworld" class="ghost">Worlds…</button></div>
       <p class="note" style="margin-top:1em;color:var(--muted)">Each world keeps its own land, items and day count. Make, switch and delete them under Worlds.</p></div>
@@ -547,7 +548,7 @@ body.menu-open #chat{display:none}
 'use strict';
 
 /* ================= Settings ================= */
-const settings = { sens: 1, invert: false, pvp: true, rivals: true, boomBlocks: true, crouchToggle: true, rdist: 8, autoJump: false };
+const settings = { sens: 1, invert: false, pvp: true, rivals: true, boomBlocks: true, crouchToggle: true, rdist: 8, autoJump: false, fpHand: false };
 try { const s = JSON.parse(localStorage.getItem('cubeworks-settings') || 'null'); if (s) Object.assign(settings, s); } catch (e) {}
 function saveSettings(){ try { localStorage.setItem('cubeworks-settings', JSON.stringify(settings)); } catch (e) {} }
 
@@ -1732,10 +1733,10 @@ function endIsland(x, z){
   return null;
 }
 // End cities sit on a coarse grid of outer islands, at least 950 blocks from the middle
-const CITY_CELL = 260;
+const CITY_CELL = 200;   // a city with a ship roughly every 200 blocks
 function endCityIn(gx, gz){
-  const x = gx * CITY_CELL + 60 + Math.floor(hash3(gx, 77, gz) * (CITY_CELL - 120)), z = gz * CITY_CELL + 60 + Math.floor(hash3(gx, 78, gz) * (CITY_CELL - 120));
-  if (Math.hypot(x - EC, z - EC) < 950 || hash3(gx, 79, gz) > .75) return null;
+  const x = gx * CITY_CELL + 80 + Math.floor(hash3(gx, 77, gz) * 40), z = gz * CITY_CELL + 80 + Math.floor(hash3(gx, 78, gz) * 40);
+  if (Math.hypot(x - EC, z - EC) < 950) return null;   // out past the main island, every spot has one
   return { x, z, gx, gz };
 }
 function endCityNear(x, z){ const gx = Math.floor(x / CITY_CELL), gz = Math.floor(z / CITY_CELL); const c = endCityIn(gx, gz); return c && Math.hypot(x - c.x, z - c.z) < 60 ? c : null; }
@@ -2065,13 +2066,14 @@ function makeAvatar(idx){
   const pads = arms.map(a => { const q = new THREE.Group(); a.add(q); box(.21, .28, .21, 0, 0, -.12, 0, q); return q; });
   const legArmor = legs.map(l => { const q = new THREE.Group(); l.add(q); box(.24, .5, .25, 0, 0, -.25, 0, q); return q; });
   const boots = legs.map(l => { const q = new THREE.Group(); l.add(q); box(.25, .27, .27, 0, 0, -.63, -.01, q); return q; });
-  const mainHold = new THREE.Group(); mainHold.position.set(0, -.62, -.06); arms[1].add(mainHold);
-  const offHold = new THREE.Group(); offHold.position.set(0, -.5, 0); arms[0].add(offHold);
+  const mainHold = new THREE.Group(); mainHold.position.set(0, -.6, 0); arms[1].add(mainHold);
+  const offHold = new THREE.Group(); offHold.position.set(0, -.6, 0); arms[0].add(offHold);
+  const blockHold = new THREE.Group(); blockHold.position.set(-.05, 1.02, -.36); g.add(blockHold);   // where a raised shield goes: in front of the chest
   g.rotation.order = 'YXZ';
   g.traverse(o => o.layers.set(1 + idx));
   g.visible = false; OVER.scene.add(g);
   const mats = { col:new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide }), tex:new THREE.MeshLambertMaterial({ map:tex, vertexColors:true, alphaTest:.5 }) };
-  return { g, legs, arms, head, wings, tag, phase:0, idx, armorParts:[[helm], [chest, ...pads], legArmor, boots], mainHold, offHold, mats, mainId:null, offId:null, armorKey:'' };
+  return { g, legs, arms, head, wings, tag, phase:0, idx, armorParts:[[helm], [chest, ...pads], legArmor, boots], mainHold, offHold, blockHold, mats, mainId:null, offId:null, armorKey:'', blockOn:false };
 }
 function makePlayer(idx){
   let root = document.getElementById('pv0');
@@ -2102,6 +2104,8 @@ function updateAvatars(dt){
     const sw = p.gliding ? 0 : Math.sin(a.phase) * Math.min(1, sp / 3) * .7;
     a.legs.forEach((l, i) => l.rotation.x = i % 2 ? -sw : sw);
     a.arms.forEach((l, i) => l.rotation.x = (i % 2 ? sw : -sw) * .8);
+    if (s.inv[s.sel]) a.arms[1].rotation.x += .32;   // carrying something: the arm is held a little forward
+    if (s.armor[4] && s.armor[4].id !== I.SHIELD) a.arms[0].rotation.x += .32;
     const gl = s.armor[1] && ARMOR[s.armor[1].id].glider;
     a.wings.visible = !!gl; a.wings.scale.x = p.gliding ? 1.9 : 1;
     // crouching hides your name tag behind walls and dims it
@@ -2116,7 +2120,7 @@ function updateAvatars(dt){
     // held items
     const mid = s.inv[s.sel] ? s.inv[s.sel].id : -1, oid = s.armor[4] ? s.armor[4].id : -1;
     if (a.mainId !== mid){ a.mainId = mid; setHeld(a.mainHold, mid, a.mats, .5, 1 + a.idx, false); }
-    if (a.offId !== oid){ a.offId = oid; setHeld(a.offHold, oid, a.mats, oid === I.SHIELD ? .75 : .45, 1 + a.idx, true); }
+    if (a.offId !== oid){ a.offId = oid; setHeld(a.offHold, oid, a.mats, oid === I.SHIELD ? 1.3 : .45, 1 + a.idx, true); }
     // poses: swinging, eating, drawing a bow, blocking, sitting in a boat
     const st = p.swingT > 0 ? 1 - p.swingT / .3 : 0;
     // arms reach forward (in front of the body), never back
@@ -2125,10 +2129,18 @@ function updateAvatars(dt){
     if (p.bowT > 0){ a.arms[1].rotation.x = 1.5; a.arms[0].rotation.x = 1.5; }
     if (p.chargeT >= .4) a.arms[1].rotation.x = 1.4;
     const blk = s.state === 'playing' && !(p.shieldCD > 0) && s.input.use && s.armor[4] && s.armor[4].id === I.SHIELD && !mainHasUse(s.inv[s.sel]);
-    if (blk){ a.arms[0].rotation.x = 1.25; a.arms[0].rotation.z = .45; } else a.arms[0].rotation.z = 0;
+    if (blk){ a.arms[0].rotation.x = 1.35; a.arms[0].rotation.z = .5; } else a.arms[0].rotation.z = 0;
+    avatarBlock(a, blk, 1 + a.idx);
     if (p.riding){ a.legs.forEach(l => l.rotation.x = -1.4); a.g.position.y = p.y + .25; }
     else if (s.input.crouch && p.onGround){ a.g.position.y = p.y - .12; }
   }
+}
+// a raised shield covers the whole body from the front; the one on the arm hides meanwhile
+function avatarBlock(a, on, layer){
+  if (a.blockOn === on) return; a.blockOn = on;
+  if (on){ setHeld(a.blockHold, I.SHIELD, a.mats, 1.9, layer, false); const m = a.blockHold.children[0]; if (m){ m.rotation.set(0, Math.PI, 0); m.children[0] && m.children[0].position.set(0, 0, 0); } }
+  else setHeld(a.blockHold, -1, a.mats, 1, layer, false);
+  a.offHold.visible = !on;
 }
 function armorHex(id){ return [0x8f8f8f, 0xe4e8ec, 0x45d4d0][Math.max(0, Math.min(2, Math.floor((id - 118) / 4)))]; }
 
@@ -2180,27 +2192,48 @@ function itemGeo(id){
   }
   return (itemGeoCache[id] = geoFrom(pos, col, null));
 }
+// find where a tool's handle ends in its picture (the opaque pixel nearest the bottom-left corner), and grip just above it
+const gripCache = {};
+function gripOf(id){
+  if (gripCache[id]) return gripCache[id];
+  const d = iconCanvas(id).getContext('2d').getImageData(0, 0, 16, 16).data, op = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 16 && d[(y * 16 + x) * 4 + 3] > 128;
+  let bx = 3, by = 12, bs = -1e9;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (op(x, y) && y - x > bs){ bs = y - x; bx = x; by = y; }
+  let gx = bx, gy = by; for (let k = 0; k < 2 && op(gx + 1, gy - 1); k++){ gx++; gy--; }   // two pixels up the handle
+  let sx = 0, sy = 0, n = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (op(x, y)){ sx += x; sy += y; n++; }
+  const ang = Math.atan2(gy - sy / n, sx / n - gx);   // which way the tool points in its picture (up is positive)
+  return (gripCache[id] = [-((gx + .5) - 8) / 16, -(8 - (gy + .5)) / 16, Math.PI / 4 - ang]);   // grip, and the turn that lines it up with a 45-degree sword
+}
 // put item `id` into holder group; flat items stand edge-on with the tip pointing forward
 function setHeld(holder, id, mats, size, layer, offhand, fp){
   while (holder.children.length){ const c = holder.children.pop(); c.traverse(o => { if (o.isMesh && o.geometry && !Object.values(itemGeoCache).includes(o.geometry)) o.geometry.dispose(); }); }
   if (id < 0) return;
   const inner = new THREE.Group(), cube = isCubeItem(id), mesh = new THREE.Mesh(itemGeo(id), cube ? mats.tex : mats.col);
   inner.add(mesh); holder.add(inner);
-  const HP = window.__HP || {};
-  if (fp){   // first person: the item sits in your hand with its face turned toward you
-    if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .3 : (HP.cs || .4))); mesh.rotation.set(.18, .78, 0); inner.position.set(offhand ? .06 : -.06, .1, -.02); }
+  // where the hand grips each item, measured on its 16x16 picture: a bow by the middle of its wood, tools low on the handle, the rest at the bottom middle
+  const tool = !!(TOOLS[id] || DISC[id]), bow = id === I.BOW, g = bow ? [.28, 0, 0] : TOOLS[id] ? gripOf(id) : DISC[id] ? [0, 0, 0] : [0, .26, 0];
+  const place = (sc) => {   // grip at the hand; in third person the tool is turned to 45 degrees, and an axe flipped so its blade faces forward
+    const piv = new THREE.Group(), flip = new THREE.Group(); inner.remove(mesh); inner.add(flip); flip.add(piv); piv.add(mesh);
+    mesh.scale.setScalar(sc); mesh.position.set(sc * g[0], sc * g[1], 0);
+    if (!fp){ piv.rotation.z = g[2] || 0; if (TOOLS[id] && TOOLS[id].kind === 'axe') flip.quaternion.setFromAxisAngle(new THREE.Vector3(1, 1, 0).normalize(), Math.PI); }
+  };
+  if (fp){   // first person, like Minecraft: the item at the lower right, its face turned toward you, pointing up toward the crosshair
+    if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .3 : .36)); mesh.rotation.set(.18, .78, 0); inner.position.set(offhand ? .06 : -.06, .1, -.02); }
     else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = 0; mesh.position.set(0, .05, 0); }
     else {
-      const bow = id === I.BOW, flat = !TOOLS[id] && !DISC[id] && !bow;   // food and other flat items are held lower and smaller
-      mesh.scale.setScalar(size * (flat ? .8 : DISC[id] ? .66 : 1)); mesh.position.set(size * .31, size * .31, 0);
-      const r = HP.r || [-.2, -.5, .12];
-      inner.rotation.set(r[0], offhand ? -r[1] : r[1], (bow ? .62 : r[2]) * (offhand ? -1 : 1));
-      if (offhand) inner.scale.x = -1;   // mirror for the left hand
-      inner.position.set(0, flat ? -.05 : -.03, .02);
+      place(size * (DISC[id] ? .66 : tool || bow ? 1 : .8));
+      if (!offhand) inner.scale.x = -1;   // mirrored so the tip points in toward the middle of the screen
+      inner.rotation.set(-.1, offhand ? -.5 : .5, bow ? (offhand ? .1 : -.1) : (offhand ? -.12 : .12));
+      inner.position.set(0, -.03, .02);
     }
-  } else if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .42 : .55)); mesh.rotation.set(.15, .75, 0); }
-  else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = offhand ? -Math.PI / 2 : Math.PI / 2; mesh.position.set(0, .05, 0); }
-  else { mesh.scale.setScalar(size); mesh.position.set(size * .3, size * .3, 0); inner.rotation.y = Math.PI / 2 - .6; }
+  } else {   // third person and other players: weapons and tools big, blocks small, gripped in the fist
+    if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .42 : .5)); mesh.rotation.set(.15, .75, 0); inner.position.set(0, -.04, -.06); }
+    else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = offhand ? -Math.PI / 2 + .75 : Math.PI / 2 - .75; mesh.position.set(0, .12, 0); inner.position.set(offhand ? -.12 : .12, 0, -.06); }   // big, on the outside of the forearm, turned partly to the front so you see its face
+    else {
+      place(size * (DISC[id] ? 1 : tool || bow ? 1.5 : 1.1));
+      inner.rotation.set(TOOLS[id] ? -.32 : DISC[id] ? 0 : -1.05, bow ? -Math.PI / 2 : Math.PI / 2, 0);   // weapons and tools point forward at 45 degrees   // blades point forward; upright things (bow, torch, food) tip forward out of the fist; a bow shows its wood to the front
+    }
+  }
   if (layer !== undefined) inner.traverse(o => o.layers.set(layer));
 }
 
@@ -2231,7 +2264,7 @@ function updateVM(dt){
   const v = pl.vm, main = inv[sel], offIt = armor[4], mid = main ? main.id : -1, oid = offIt ? offIt.id : -1;
   if (v.mainId !== mid){ v.mainId = mid; setHeld(v.hand, mid, v.mats, .62, undefined, false, true); }
   if (v.offId !== oid){ v.offId = oid; setHeld(v.off, oid, v.mats, oid === I.SHIELD ? .48 : .45, undefined, true, true); }
-  v.armMesh.visible = true;   // your hand holds whatever you carry
+  v.armMesh.visible = mid < 0 || !!settings.fpHand;   // like Minecraft: an empty hand shows; with an item, only the item (unless you turn the hand on)
   const sk = SKINS[pl.idx % 2], ch = armor[1] && ARMOR[armor[1].id] && ARMOR[armor[1].id].pts > 0 ? armorHex(armor[1].id) : sk.shirt, key = ch + '/' + sk.skin;
   if (v.sleeve !== key){ v.sleeve = key; v.armMesh.geometry.dispose(); v.armMesh.geometry = armGeo(ch, sk.skin); }
   const st = P.swingT > 0 ? 1 - P.swingT / .3 : 0, sw = Math.sin(st * Math.PI), sw2 = Math.sin(Math.sqrt(st) * Math.PI);
@@ -2242,8 +2275,8 @@ function updateVM(dt){
     const k2 = Math.min(1, dt * 9), rd = dt > 0 ? 1 / dt : 0;
     v.swx = (v.swx || 0) + (Math.max(-.07, Math.min(.07, dyw * rd * .012)) - (v.swx || 0)) * k2;
     v.swy = (v.swy || 0) + (Math.max(-.06, Math.min(.06, dpt * rd * .012)) - (v.swy || 0)) * k2; }
-  const HPv = window.__HPv || {};
-  let x = (HPv.x !== undefined ? HPv.x : .4) + Math.sin(v.ph) * .02 * walk + v.swx, y = (HPv.y !== undefined ? HPv.y : -.44) - Math.abs(Math.cos(v.ph)) * .025 * walk - (P.equipT / .22) * .45 - v.swy, z = HPv.z !== undefined ? HPv.z : -.16, rx = .28, ry = .12, rz = 0;
+  const bare = mid >= 0 && !settings.fpHand;   // no arm: the item sits a bit further out and higher
+  let x = (bare ? .44 : .4) + Math.sin(v.ph) * .02 * walk + v.swx, y = (bare ? -.38 : -.44) - Math.abs(Math.cos(v.ph)) * .025 * walk - (P.equipT / .22) * .45 - v.swy, z = bare ? -.1 : -.16, rx = .28, ry = .12, rz = 0;
   if (st > 0){
     // swing around the hand, not the shoulder, so the hand pushes forward toward the crosshair and never drops out of view
     VM_E.set(rx, ry, rz); VM_H.copy(VM_HAND).applyEuler(VM_E); VM_H.x += x; VM_H.y += y; VM_H.z += z;
@@ -4246,9 +4279,12 @@ function updateDrops(dt){
       if (!chunkAt(Math.floor(d.x) >> 4, Math.floor(d.z) >> 4)) return;
       d.vy -= 18 * dt; if (d.vy < -30) d.vy = -30;
       const fb = get(Math.floor(d.x), Math.floor(d.y), Math.floor(d.z)); if (isWater(fb)){ d.vy = Math.max(d.vy, .8); d.vx *= .95; d.vz *= .95; }
+      // dropped items burn up in lava at once, and in fire after a moment (the Voidwyrm egg is safe)
+      if (d.item.id !== B.EGG && (isLava(fb) || fb === B.FIRE)){ d.burnT = (d.burnT || 0) + dt; if (isLava(fb) || d.burnT > .5) d.burn = true; } else d.burnT = 0;
       stepEntity(d, dt, .12, .25);
       if (d.onGround){ d.vx *= Math.pow(.02, dt); d.vz *= Math.pow(.02, dt); }
     });
+    if (d.burn){ if (d.dim === W) burst(d.x, d.y + .3, d.z, 0x555555, 8, .5); if (d.dim === W) burst(d.x, d.y + .3, d.z, 0xff8a2a, 4, .4); d.dim.scene.remove(d.sp); drops.splice(i, 1); continue; }
     if (!d.stuck) d.sp.position.set(d.x, d.y + .28 + Math.sin(d.age * 2.5 + d.ph) * .06, d.z);
     if (d.age < d.delay) continue;
     for (const pl of live){
@@ -4945,6 +4981,7 @@ crouchEl.addEventListener('change', () => { settings.crouchToggle = crouchEl.che
 const pvpEl = document.getElementById('pvp');
 pvpEl.checked = settings.pvp;
 pvpEl.addEventListener('change', () => { settings.pvp = pvpEl.checked; saveSettings(); });
+{ const fh = document.getElementById('fphand'); fh.checked = !!settings.fpHand; fh.addEventListener('change', () => { settings.fpHand = fh.checked; saveSettings(); for (const pl of players) if (pl.vm) pl.vm.mainId = null; }); }
 { const aj = document.getElementById('autojump'); aj.checked = !!settings.autoJump; aj.addEventListener('change', () => { settings.autoJump = aj.checked; saveSettings(); }); }
 { const bb = document.getElementById('boomblocks'); bb.checked = settings.boomBlocks !== false; bb.addEventListener('change', () => { settings.boomBlocks = bb.checked; saveSettings(); }); }
 function setCreative(on, quiet){
@@ -5803,7 +5840,7 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1, GAME_VER = '3.4.0';   // bump GAME_VER with every update: players on a server must match
+const NETV = 1, GAME_VER = '3.5.0';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
   rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
@@ -6080,7 +6117,7 @@ function netMyState(){
   const r1 = v => Math.round(v * 100) / 100;
   NET.seq = ((NET.seq || 0) + 1) % 1e9;
   return { q:NET.seq, tm:Math.round(performance.now()), x:r1(p.x), y:r1(p.y), z:r1(p.z), yaw:r1(p.yaw), pitch:r1(p.pitch), d:sv.dim.name, vx:r1(p.vx), vz:r1(p.vz), sw:p.swingT > 0 ? 1 : 0, cr:sv.input && sv.input.crouch && p.onGround ? 1 : 0,
-    h:sv.inv[sv.sel] ? sv.inv[sv.sel].id : 0, o:sv.armor[4] ? sv.armor[4].id : 0, a:sv.armor.slice(0, 4).map(it => it ? it.id : 0), sk:skinCode(SKINS[0]), g:p.gliding ? 1 : 0, dead:sv.state === 'dead' || p.spectator || gs !== 'run' && !everStarted ? 1 : 0 };
+    h:sv.inv[sv.sel] ? sv.inv[sv.sel].id : 0, o:sv.armor[4] ? sv.armor[4].id : 0, a:sv.armor.slice(0, 4).map(it => it ? it.id : 0), sk:skinCode(SKINS[0]), bl:sv.state === 'playing' && !(p.shieldCD > 0) && sv.input && sv.input.use && sv.armor[4] && sv.armor[4].id === I.SHIELD && !mainHasUse(sv.inv[sv.sel]) ? 1 : 0, g:p.gliding ? 1 : 0, dead:sv.state === 'dead' || p.spectator || gs !== 'run' && !everStarted ? 1 : 0 };
 }
 function netTick(dt){
   if (!NET.role) return;
@@ -6118,7 +6155,7 @@ function netSyncAv(id, o){
   if (m.netName !== o.name){ m.netName = o.name; setTag(m, o.name, '#ffffff'); }
   m.nst = st;
   const key = st.q !== undefined ? st.q : st.x + ',' + st.y + ',' + st.z + ',' + st.yaw;
-  if (m.lastQ !== key){   // a fresh update: remember where they were and when it arrived
+  if (m.lastQ !== key){   // a fresh update: remember where they were and when it was sent
     m.lastQ = key; const now = performance.now(), b = m.buf || (m.buf = []);
     // time each update by when it was SENT (their clock, matched to ours), not when it arrived: the internet delivers unevenly
     let t = now;
@@ -6134,7 +6171,7 @@ function netSyncAv(id, o){
 function netRemoveAv(id){ const m = NET.avs.get(id); if (m && !m.dead) removeMob(m); NET.avs.delete(id); }
 function netAnimAv(m, dt){
   const st = m.nst; if (!st) return;
-  // smooth movement: show them about two updates behind and slide between updates, so uneven internet timing doesn't make them stutter
+  // smooth movement: show them a moment in the past and slide between updates, so uneven internet timing doesn't make them stutter
   const b = m.buf || [], now = performance.now(), delay = Math.max(110, Math.min(450, m.late !== undefined ? m.late + (m.gapAvg || 100) * .6 + 30 : (m.gapAvg || 100) * 2.2)), rt = now - delay;
   let tx = st.x, ty = st.y, tz = st.z, tyaw = st.yaw || 0;
   if (b.length){
@@ -6161,11 +6198,14 @@ function netAnimAv(m, dt){
   const sw = st.g ? 0 : Math.sin(m.phase) * Math.min(1, sp / 3) * .7;
   m.legs.forEach((l, i) => l.rotation.x = i % 2 ? -sw : sw);
   m.arms.forEach((l, i) => l.rotation.x = (i % 2 ? sw : -sw) * .8);
+  if (st.h) m.arms[1].rotation.x += .32; if (st.o && st.o !== I.SHIELD) m.arms[0].rotation.x += .32;
+  if (st.bl){ m.arms[0].rotation.x = 1.35; m.arms[0].rotation.z = .5; } else m.arms[0].rotation.z = 0;
+  avatarBlock(m, !!st.bl, 0);
   if (st.sw && !(m.swT > 0)) m.swT = .3;
   if (m.swT > 0){ m.swT -= dt; m.arms[1].rotation.x = .3 + Math.sin(Math.max(0, 1 - m.swT / .3) * Math.PI) * 1.4; }
   const h = st.h || -1, o = st.o || -1;
   if (m.mainId !== h){ m.mainId = h; setHeld(m.mainHold, h, m.mats, .5, 0, false); }
-  if (m.offId !== o){ m.offId = o; setHeld(m.offHold, o, m.mats, o === I.SHIELD ? .75 : .45, 0, true); }
+  if (m.offId !== o){ m.offId = o; setHeld(m.offHold, o, m.mats, o === I.SHIELD ? 1.3 : .45, 0, true); }
   const ar = Array.isArray(st.a) ? st.a : [], key = ar.join(',');
   if (m.armorKey !== key){
     m.armorKey = key;
