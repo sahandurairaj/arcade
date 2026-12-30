@@ -284,6 +284,10 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
 #quick button.on{background:#fff;color:#111}
 #quick .qh{width:100%;color:#ddd;font-size:.85em}
 body.menu-open #chat{display:none}
+#voiceme{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:41;background:rgba(170,30,30,.85);color:#fff;font:600 clamp(12px,2vh,15px) 'Rubik',sans-serif;padding:4px 12px;border-radius:14px;display:none;pointer-events:none}
+#voiceme.on{display:block}
+.voicedev{display:flex;gap:10px;flex-wrap:wrap}.voicedev select{max-width:min(210px,28vw);font:inherit;font-size:.9em}
+body.menu-open #voiceme{display:none}
 .cover-btns{display:grid;gap:clamp(6px,1.2vh,10px);width:min(320px,100%)}
 .cover-btns button{font:700 clamp(17px,2.6vh,22px) 'Pixelify Sans','Rubik',monospace;padding:clamp(7px,1.3vh,11px) 18px;border-radius:5px;border:0;border-bottom:4px solid rgba(0,0,0,.35);cursor:pointer}
 .cover-btns .primary{background:var(--accent);color:var(--accent-ink)}
@@ -308,7 +312,9 @@ body.menu-open #chat{display:none}
 .pbody h3{font-family:'Pixelify Sans','Rubik',monospace;font-weight:500;font-size:calc(var(--fz,1) * clamp(17px,2.6vh,21px));margin:0 0 .5em}
 .pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
 .pfoot .ghost:disabled{opacity:.35;cursor:default}
-.cover-panel .settings{margin-top:0;border-top:0;padding-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(8px,1.6vh,14px) 24px;font-size:15px}
+.cover-panel .settings{margin-top:0;border-top:0;padding-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,31%),1fr));gap:clamp(6px,1.3vh,12px) clamp(10px,2vw,20px);font-size:15px}
+.cover-panel .settings .voicedev{grid-column:1/-1;margin:0}
+.cover-panel .settings.tight label{padding:4px 8px;font-size:13px}.cover-panel .settings.tight{gap:5px 10px}
 .cover-panel .settings #newworld{margin-left:0}
 .cover-btns .trio{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,10px)}
 .cover-btns .trio.three{grid-template-columns:1.2fr .8fr 1.2fr}
@@ -466,6 +472,7 @@ body.menu-open #chat{display:none}
   </div>
 </div>
 
+<div id="voiceme">🎤 Talking to players near you</div>
 <div id="chat"><div id="chatlog"></div><div id="chatbox"><button id="chatto" class="all" title="Who gets your message (Tab to change)">To: Everyone</button><input id="chatin" maxlength="140" placeholder="Say something, or /help" autocomplete="off"></div><div id="quick"></div></div>
 <div id="menu" class="overlay">
   <div class="cover-home" data-view="home">
@@ -479,7 +486,7 @@ body.menu-open #chat{display:none}
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver" id="coverver">Craftbuild 3.6.0</div>
+    <div class="cover-ver" id="coverver">Craftbuild 3.7.0</div>
     <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
@@ -537,10 +544,12 @@ body.menu-open #chat{display:none}
       <label><input type="checkbox" id="creative"> Creative mode (this world)</label>
       <label><input type="checkbox" id="boomblocks"> Explodos break blocks</label>
       <label><input type="checkbox" id="autojump"> Auto jump (Bedrock)</label>
-      <label><input type="checkbox" id="fphand"> Show hand holding items (Bedrock)</label>
+      <label><input type="checkbox" id="fphand"> Show hand holding items</label>
+      <label><input type="checkbox" id="voiceon"> Voice chat (hold V / D-pad ↓)</label>
+      <div class="voicedev"><label>Mic <select id="micsel"><option value="">Default</option></select></label><label>Speaker <select id="spksel"><option value="">Default</option></select></label></div>
           </div>
       <div class="setfoot"><button id="savebtn" class="ghost">Save now</button><button id="newworld" class="ghost">Worlds…</button></div>
-      <p class="note" style="margin-top:1em;color:var(--muted)">Each world keeps its own land, items and day count. Make, switch and delete them under Worlds.</p></div>
+      <p class="note" style="margin-top:.6em;color:var(--muted)">Mic and Speaker: plug a PS5 controller in by USB to use its mic and speaker for voice chat.</p></div>
   </div>
 </div>
 <div id="sleep">Sleeping…</div>
@@ -551,7 +560,7 @@ body.menu-open #chat{display:none}
 'use strict';
 
 /* ================= Settings ================= */
-const settings = { sens: 1, invert: false, pvp: true, rivals: true, boomBlocks: true, crouchToggle: true, rdist: 8, autoJump: false, fpHand: false };
+const settings = { sens: 1, invert: false, pvp: true, rivals: true, boomBlocks: true, crouchToggle: true, rdist: 8, autoJump: false, fpHand: false, voice: true, micId: '', spkId: '' };
 try { const s = JSON.parse(localStorage.getItem('cubeworks-settings') || 'null'); if (s) Object.assign(settings, s); } catch (e) {}
 function saveSettings(){ try { localStorage.setItem('cubeworks-settings', JSON.stringify(settings)); } catch (e) {} }
 
@@ -4918,13 +4927,13 @@ function respawn(){
   deadEl.classList.add('hidden'); state = 'playing';
   relock();
 }
-const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Chat (quick messages)</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2190</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad \u2192 works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with stone gear or better races you for it, and the best are in the End within half a minute: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
+const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2190</kbd></span>Previous hotbar slot</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Hold to talk (voice chat on a server)</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2192</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad \u2192 works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with stone gear or better races you for it, and the best are in the End within half a minute: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
 {"sec": "guide", "html": "<h3>Achievements</h3><p class=\"note\">There are 36 achievements, from getting your first log to defeating the Voidwyrm, reaching an End city and pulling off tricks like clutches, pearl climbs, attribute swaps and spear-mace combos. A banner pops up in the corner when you unlock one. See them all under <strong>Achievements</strong> on the cover (LB on a controller). Each player earns their own, and they're saved with each world.</p>"},
 {"sec": "guide", "html": "<h3>Creative mode</h3><p class=\"note\">Pick <strong>Creative</strong> when you create a world, or tick <em>Creative mode</em> in Settings to switch the current world any time. In creative you take no damage (except falling out of the world), never get hungry, and mobs leave you alone. Blocks break instantly with no drops, and placing blocks or using items never uses them up or wears them down. Open the backpack (Y or E) for every block and item for free, one at a time (they never get used up, so one is all you need). <strong>Double-tap jump to fly</strong>: jump to rise, crouch to sink, sprint to fly twice as fast, and double-tap again or touch the ground to stop.</p>"},
 {"sec": "guide", "html": "<h3>Worlds</h3><p class=\"note\">Open <strong>Worlds</strong> on the cover (RB on a controller) to keep several separate worlds. Each one has its own land, backpack, armor and day count, and saves on its own. Type a name and an optional seed and pick Create world, or press Y for a quick new one. Pick Play to switch (D-pad to choose, A to play). To delete a world, press Delete (X) twice. You can't delete the world you're in, so switch away from it first.</p>"},
 {"sec": "guide", "html": "<h3>Explodos</h3><p class=\"note\"><strong>Explodos</strong> are walking powder kegs: red and charcoal barrels with a fizzing wick on top. They roam at night and lurk in dark caves. Hit one and its fuse lights: you have about 1 second to get away before it blows. They don't chase you, they just wander around, and one never goes off on its own: walking right up to one is safe, only a hit (or another blast) lights it. The blast hurts a lot up close (armor and a raised shield help), throws you back, tears a crater in the ground, and sets off any other Explodos nearby. Arrows are the safe way to deal with them. One killed before it blows drops coal, and half the time a <strong>Totem of Revival</strong>: hold it in either hand and the next hit that would kill you uses it up instead. You come back with 1 heart, your fire goes out, and you heal quickly for 10 seconds. It can't save you from falling out of the world. Turn off <em>Explodos break blocks</em> in Settings to keep your builds safe.</p>"},
 {"sec": "guide", "html": "<h3>Hell</h3><p class=\"note\">Is home to <strong>Flares</strong>, smouldering rock creatures. They leave you alone until you hit one or look straight at one, and then only that Flare comes after you, and each hit sets you on fire for 3 seconds (jump in water to put it out). Flares drop <strong>flare rods</strong>: turn a rod into 2 flare powder, then mix 1 flare powder with 1 Gloom pearl to make a <strong>Heart of End</strong>.</p>"}, {"sec": "guide", "html": "<h3>Crafting table</h3><p class=\"note\">Your backpack can only make planks, torches, thatch, flare powder, Hearts of End and the table itself (4 planks). Use a crafting table for everything else (LT on it; crouch to place blocks against it). Every village house has one.</p>"}, {"sec": "guide", "html": "<h3>Shield</h3><p class=\"note\">6 planks + 1 iron. Put it in your <strong>off-hand</strong> (the dashed slot left of your hotbar), then hold LT or right-click with a weapon, tool or empty main hand to block hits from the front, like in Java. The off-hand holds any item: when your main hand has nothing to use, LT places blocks or torches from it, eats food from it, or fires rockets and throws pearls from it. Swap hands with F, or X (\u25a1 on PlayStation). Any axe hit on a raised shield knocks it down for 5 seconds, yours included.</p>"}, {"sec": "guide", "html": "<h3>The End</h3><p class=\"note\">Use a Heart of End (LT) in the overworld and it flies toward the nearest hidden <strong>sanctum</strong>, an underground brick room (the game's strongholds). There's one for about every 10 villages, buried 70 to 130 blocks from its village. When it dives into the ground, dig down. Put a Heart of End into each of the 12 gate frames (some already have one) to open the End gate, then step in. The End is a floating island of pale voidstone with obsidian spires, peaceful Wisps that drop Gloom pearls (they leave you alone until you hit one, then that Wisp comes after you), and a treasure chest beside the return gate in the middle. A <strong>Void crystal</strong> floats over each of the 8 obsidian pillars: while the Voidwyrm flies near one, a pink beam heals it. Hit a crystal or shoot it with an arrow or disc and it explodes (stand back), and blowing up the one that is healing it hurts the Voidwyrm too. The return gate stays empty until the Voidwyrm is beaten, so the only way home before then is to win (or die). Guarding it all is the <strong>Voidwyrm</strong>, a huge horned dragon in violet-black scales. It circles the island, spits glowing orbs, dives at you and sometimes lands beside the gate to bite.</p>"}, {"sec": "guide", "html": "<h3>Durability</h3><p class=\"note\">Tools, weapons, armor, shields and fire starters wear out with use (glider wings never break), shown by a coloured bar under the item that goes from green to red. Mining and hitting wear tools, taking hits wears armor, blocking wears your shield. When the bar runs out the item breaks. A <strong>fire starter</strong> (1 iron + 1 cobblestone) works like flint and steel: light a fire on a block (it burns out after a while, but forever on hellrock), set a mob alight (a Tusker that dies burning drops roasted meat), light an Explodo's fuse, or open a Hell gate. Each use costs 1 durability. Stone tools last 132 uses, iron 251 and diamond 1,562.</p>"}, {"sec": "guide", "html": "<h3>Java tricks</h3><p class=\"note\"><strong>Sprint-jump</strong> for a burst of speed, and hold forward plus sideways in the air (the <strong>45\u00b0 strafe</strong>) to go even faster. Your speed shows under the coordinates. <strong>Bridging</strong> works like Bedrock: hold a block, look straight ahead (or a little down) off an edge and hold LT. Blocks keep appearing in front of your feet, so you can walk or even sprint across a gap without crouching or looking down. <strong>Corner clip</strong>: crouch and push diagonally into an inside corner for a moment to sink into the seam. <strong>Water bucket clutch</strong>: pour water on the ground just before you land from a big fall. <strong>Boat clutch</strong>: drop a boat under you while falling and land in it. Either one cancels the fall damage. <strong>Boats</strong> (5 planks) cruise on water and slide at up to 40 blocks a second on ice. <strong>Obsidian boats</strong> (5 obsidian, at a crafting table) also float on lava and keep you safe from it while you ride, so you can cross Hell's lava seas. A wooden boat burns up the moment it touches lava. Steer with the left stick or W A S D, and crouch to get out.</p>"},
-{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. If your networks block a direct link, the game switches to a free backup relay by itself. To message one person, press Tab in the chat box (or LB/RB with a controller) to pick them, or type <strong>/msg name message</strong>; <strong>/r</strong> replies. Everyone needs the same version (shown on the main menu and the Online screen). Press <strong>T</strong> or tap <strong>D-pad up</strong> to chat (D-pad left switches camera view). Your skin (main menu → Skin) shows to everyone. The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
+{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. If your networks block a direct link, the game switches to a free backup relay by itself. To message one person, press Tab in the chat box (or LB/RB with a controller) to pick them, or type <strong>/msg name message</strong>; <strong>/r</strong> replies. Everyone needs the same version (shown on the main menu and the Online screen). Press <strong>T</strong> or hold <strong>V</strong> or <strong>D-pad down</strong> to talk by voice to players within 32 blocks. To use a PS5 controller's mic and speaker, plug it in by USB and pick it under Settings → Mic and Speaker. Your skin (main menu → Skin) shows to everyone. The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
 {"sec": "guide", "html": "<h3>PvP techniques</h3><p class=\"note\"><strong>Attribute swap</strong>: charge your weapon, then switch items and hit within 0.2 seconds. The hit keeps your old weapon\'s charge but deals the new one\'s damage, so you can charge a sword and land a full axe hit. <strong>W-tap</strong>: a fully charged sprinting hit knocks the target back much further, then stops your sprint. Let go of forward and press it again to sprint for the next one. Swap your off-hand with X (\u25a1) or F.</p>"},
 {"sec": "guide", "html": "<h3>PvP: knockback and spacing</h3><p class=\"note\"><strong>Cooldown pacing</strong>: swing when the bar under the crosshair is at least 80% full. <strong>Sprint reset</strong>: after a sprint hit, let go of forward (or tap back) and press it again so your next hit is a sprint hit too. <strong>Sweep</strong>: a full sword swing while standing still or walking also clips everything around the target for 1 damage, with little knockback. <strong>Strafing</strong>: circle your opponent so their swings miss. <strong>Jump reset</strong>: jump the moment you get hit and most of the knockback is cancelled. <strong>Hit-selecting</strong>: hold your first swing a moment so they hit you first, then counter. The best bots do all of these.</p>"},
 {"sec": "guide", "html": "<h3>PvP: crits and shields</h3><p class=\"note\"><strong>Jump crits</strong> do 1.5 times the damage: hit while falling, not sprinting. <strong>Punish crit</strong>: when a hit knocks you up, swing on the way down. <strong>Crit deflection</strong>: a grounded sprint hit on someone mid-jump knocks them extra far. <strong>Uppercut</strong>: hit just as you leave the ground to chase someone down. An <strong>axe</strong> hit on a raised shield knocks it down for 5 seconds, so open with an axe and swap to your sword. Raise your shield just before a hit to block all of it, then drop it to swing back.</p>"},
@@ -4945,6 +4954,7 @@ function showCover(v){
   if (v === 'ach') renderAch();
   if (v === 'online') renderOnline();
   if (v === 'skin') renderSkin();
+  if (v === 'settings'){ fillAudioDevices(); fitSettings(); }
   document.getElementById('play').textContent = everStarted ? 'Resume' : 'Play';
   document.getElementById('play2').textContent = everStarted && players.length === 2 ? 'Resume (2 Players)' : '2 Players';
   if (v === 'home'){ const sp = document.getElementById('splash'); if (sp) sp.textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)]; }
@@ -4984,6 +4994,7 @@ crouchEl.addEventListener('change', () => { settings.crouchToggle = crouchEl.che
 const pvpEl = document.getElementById('pvp');
 pvpEl.checked = settings.pvp;
 pvpEl.addEventListener('change', () => { settings.pvp = pvpEl.checked; saveSettings(); });
+{ const vo = document.getElementById('voiceon'); vo.checked = settings.voice !== false; vo.addEventListener('change', () => { settings.voice = vo.checked; saveSettings(); if (!vo.checked) voiceMute(); }); }
 { const fh = document.getElementById('fphand'); fh.checked = !!settings.fpHand; fh.addEventListener('change', () => { settings.fpHand = fh.checked; saveSettings(); for (const pl of players) if (pl.vm) pl.vm.mainId = null; }); }
 { const aj = document.getElementById('autojump'); aj.checked = !!settings.autoJump; aj.addEventListener('change', () => { settings.autoJump = aj.checked; saveSettings(); }); }
 { const bb = document.getElementById('boomblocks'); bb.checked = settings.boomBlocks !== false; bb.addEventListener('change', () => { settings.boomBlocks = bb.checked; saveSettings(); }); }
@@ -5009,6 +5020,7 @@ let lastInput = 'mouse';
 window.addEventListener('keydown', e => withPlayer(players[0], () => {
   lastInput = 'mouse';
   if (chatOpen) return;
+  if (e.code === 'KeyV'){ if (!e.repeat && gs === 'run'){ VOICE.keyHeld = true; voiceUpdate(); } return; }
   if (gs === 'run' && state === 'playing' && !e.repeat && (e.code === 'KeyT' || e.code === 'Enter' || e.code === 'Slash')){ e.preventDefault(); openChat(false); if (e.code === 'Slash') chatIn.value = '/'; return; }
   if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code) && gs === 'run') e.preventDefault();
   if (!e.repeat) keyEdges.add(e.code);
@@ -5384,13 +5396,13 @@ function handleInput(gp, dt){
   } else input.crouch = !!cur[1] || K('ShiftLeft') || K('ShiftRight');
   input.sprint = !input.crouch && !P.wtapLock && !P.riding && (sprintLatch || K('ControlLeft') || K('ControlRight'));
 
-  if (edge(4)) selectSlot(sel - 1);
-  if (edge(5) || edge(15)) selectSlot(sel + 1);
+  if (edge(4) || edge(14)) selectSlot(sel - 1);   // LB / D-pad left
+  if (edge(5)) selectSlot(sel + 1);
   if (edge(2)) swapHands();
   if (edge(11)) pickTarget();
-  if (edge(12) && isP1()) openChat(true);   // D-pad up: chat
-  if (edge(14)) cycleView();                 // D-pad left: camera view
-  if (cur[13]){ P.dropHold = (P.dropHold || 0) + dt; if (P.dropHold > .6 && !P.dropAll){ P.dropAll = true; dropSlot(sel, true); } }
+  if (edge(12)) cycleView();                 // D-pad up: camera view
+  if (isP1()){ const vh = !!cur[13]; if (vh !== !!VOICE.padHeld){ VOICE.padHeld = vh; voiceUpdate(); } }   // D-pad down: hold to talk
+  if (cur[15]){ P.dropHold = (P.dropHold || 0) + dt; if (P.dropHold > .6 && !P.dropAll){ P.dropAll = true; dropSlot(sel, true); } }   // D-pad right: drop
   else { if (P.dropHold > 0 && !P.dropAll) dropSlot(sel, false); P.dropHold = 0; P.dropAll = false; }
 
   let secEdge = false;
@@ -5844,7 +5856,7 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1, GAME_VER = '3.6.0';   // bump GAME_VER with every update: players on a server must match
+const NETV = 1, GAME_VER = '3.7.0';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
   rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
@@ -5887,7 +5899,7 @@ function relayConnect(url, timeoutMs){
     cl.on('connect', () => fin(true)); cl.on('error', () => fin(false)); setTimeout(() => fin(false), timeoutMs + 500);
   });
 }
-const relayQos = m => m && (m.t === 'st' || m.t === 'sts') ? 0 : 1;
+const relayQos = m => m && (m.t === 'st' || m.t === 'sts' || m.t === 'vo') ? 0 : 1;
 // a stand-in for a PeerJS connection, so the rest of the server code doesn't care which route a player came by
 function makeVConn(id, sendFn, closeFn){
   const vc = { peer:id, open:true, dataChannel:null, relay:true, h:{}, lastAt:performance.now(),
@@ -5988,6 +6000,7 @@ function netHostData(conn, msg){
     }
     else { chatLine(c.name, text); netAll({ t:'chat', from:c.name, text }, id); } }
   else if (msg.t === 'pdat' && msg.d && typeof msg.d === 'object') NET.saves[c.name.toLowerCase()] = msg.d;
+  else if (msg.t === 'vo') voiceRoute(id, msg);
 }
 // a line everyone sees (and the host)
 function netSys(text, except){ chatSys(text); if (NET.role === 'host') netAll({ t:'chat', sys:true, text }, except); else if (NET.role === 'client') netSend(NET.host, { t:'chat', sys:true, text }); }
@@ -6084,7 +6097,7 @@ async function netClientData(msg){
     for (const l of NET.pend || []) netApplyBlocks(l); NET.pend = []; NET.joining = false;   // catch up on edits made during the download
     netApplyRules(msg.rules); netStatus('');
     startGame(lastInput !== 'pad', 1);
-    chatSys(`You joined ${NET.hostName}'s server. Press T or D-pad up to chat.`); renderOnline();
+    chatSys(`You joined ${NET.hostName}'s server. Press T to chat. Hold V (or D-pad down) to talk to players near you.`); renderOnline();
     return;
   }
   if (NET.role !== 'client') return;
@@ -6100,6 +6113,7 @@ async function netClientData(msg){
   else if (msg.t === 'rules') netApplyRules(msg.rules);
   else if (msg.t === 'kick') netLeave(String(msg.reason || 'You were kicked from the server.'));
   else if (msg.t === 'gone'){ NET.others.delete(msg.id); netRemoveAv(msg.id); }
+  else if (msg.t === 'vo') voicePlay(msg.from, msg);
 }
 function netMyData(){ try { return JSON.parse(JSON.stringify(playerSave(players[0]))); } catch (e) { return null; } }
 async function netLeave(reason){
@@ -6108,6 +6122,7 @@ async function netLeave(reason){
   if (role === 'host') netAll({ t:'kick', reason:'The host closed the server.' });
   const peer = NET.peer, rel = NET.relays; NET.relays = []; setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} for (const cl of rel || []) try { cl.end(); } catch (e) {} }, 2500);
   for (const id of [...NET.avs.keys()]) netRemoveAv(id);
+  voiceMute(); VOICE.speakers.clear();
   NET.role = null; NET.peer = null; NET.host = null; NET.conns.clear(); NET.others.clear(); NET.q.length = 0; NET.busy = false; NET.dl = null; NET.via = ''; NET.joining = false; NET.pend = [];
   if (role === 'client'){
     NET.leaving = true;
@@ -6142,6 +6157,7 @@ function netTick(dt){
   if (NET.role === 'client' && NET.via === 'relay' && performance.now() - (NET.hostAt || 0) > 30000){ netLeave('Lost the connection to the server.'); return; }
   if (NET.role === 'client' && NET.pdT > 8){ NET.pdT = 0; netSend(NET.host, { t:'pdat', d:netMyData() }); }
   for (const [id, o] of NET.others) netSyncAv(id, o);
+  voiceTick();
 }
 const isFlow = b => (b > 30 && b <= 37) || (b > 40 && b <= 43);
 function netQueueBlock(x, y, z, v, prev){ if (isFlow(v) || (isFlow(prev) && v === 0)) return; NET.q.push([W.name, x, y, z, v]); }
@@ -6254,6 +6270,150 @@ function netDeath(cause){
   netSys(t);
 }
 
+
+/* ================= Proximity voice chat =================
+   Hold V (or D-pad down) to talk. Your voice is recorded in short pieces, squeezed small, and sent the same way as
+   everything else (direct link or the backup relay). Players within 32 blocks hear you, louder when closer. */
+const VOICE = { ctx:null, mic:null, proc:null, enc:null, codec:'', ts:0, buf:[], ul:[], talking:false, keyHeld:false, padHeld:false, sendAt:0, speakers:new Map(), asking:false, failed:'' };
+const VOICE_RANGE = 32;
+function voiceCtx(){ if (!VOICE.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VOICE.ctx = new AC(); applySpeaker(); } if (VOICE.ctx.state === 'suspended') VOICE.ctx.resume().catch(() => {}); return VOICE.ctx; }
+const vb64 = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 4096) t += String.fromCharCode.apply(null, u8.subarray(i, i + 4096)); return btoa(t); };
+const vunb64 = t => { const r = atob(t), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
+function ulawEnc(x){ let v = Math.max(-1, Math.min(1, x)) * 32635; const sign = v < 0 ? 0x80 : 0; if (v < 0) v = -v; v += 132; let e = 7; for (let m = 0x4000; (v & m) === 0 && e > 0; m >>= 1) e--; return ~(sign | (e << 4) | ((v >> (e + 3)) & 0x0f)) & 0xff; }
+function ulawDec(u){ u = ~u & 0xff; const e = (u >> 4) & 7; let v = ((((u & 0x0f) << 3) + 132) << e) - 132; return ((u & 0x80) ? -v : v) / 32768; }
+const voiceMe = () => netEl('voiceme');
+// pick which microphone and speaker voice chat uses (a PS5 controller plugged in by USB shows up here)
+function fitSettings(){   // no scrolling: tighten the tiles if they don't fit
+  const v = document.querySelector('[data-view=settings]'), pb = v && v.querySelector('.pbody'), st = v && v.querySelector('.settings'); if (!pb || !st) return;
+  st.classList.remove('tight'); if (pb.scrollHeight > pb.clientHeight + 1) st.classList.add('tight');
+}
+window.addEventListener('resize', () => { if (coverView === 'settings') fitSettings(); });
+function applySpeaker(){ if (VOICE.ctx && VOICE.ctx.setSinkId) VOICE.ctx.setSinkId(settings.spkId || '').catch(() => {}); }
+function voiceDropMic(){ if (VOICE.mic){ VOICE.mic.getTracks().forEach(t => t.stop()); VOICE.mic = null; } if (VOICE.proc){ try { VOICE.proc.disconnect(); } catch (e) {} VOICE.proc = null; } VOICE.codec = ''; }
+async function fillAudioDevices(){
+  const ms = netEl('micsel'), ss = netEl('spksel');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices){ ms.disabled = ss.disabled = true; return; }
+  let devs = []; try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const fill = (sel, kind, cur, word) => {
+    const list = devs.filter(d => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    sel.textContent = ''; const def = document.createElement('option'); def.value = ''; def.textContent = 'Default'; sel.appendChild(def);
+    list.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `${word} ${i + 1} (names show after you first talk)`; sel.appendChild(o); });
+    sel.value = list.some(d => d.deviceId === cur) ? cur : '';
+  };
+  fill(ms, 'audioinput', settings.micId, 'Microphone');
+  fill(ss, 'audiooutput', settings.spkId, 'Speaker');
+  ss.disabled = !(window.AudioContext && AudioContext.prototype.setSinkId);   // some browsers can't pick a speaker
+}
+netEl('micsel').addEventListener('change', e => { settings.micId = e.target.value; saveSettings(); voiceDropMic(); });
+netEl('spksel').addEventListener('change', e => { settings.spkId = e.target.value; saveSettings(); applySpeaker(); });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => fillAudioDevices());
+async function voiceMic(){   // ask for the microphone once; keep it open (silent) while on a server
+  if (VOICE.mic || VOICE.asking) return !!VOICE.mic;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ VOICE.failed = "This browser can't use a microphone here. Try opening index.html in Chrome or Edge."; return false; }
+  VOICE.asking = true;
+  try {
+    const base = { echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: settings.micId ? Object.assign({ deviceId:{ exact:settings.micId } }, base) : base }); }
+    catch (e) { if (!settings.micId || e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({ audio:base }); }   // the chosen mic is gone: use the default
+    setTimeout(fillAudioDevices, 300);   // device names show once the mic is allowed
+    const ctx = voiceCtx(); if (!ctx) throw new Error('no audio');
+    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    VOICE.mic = stream; VOICE.proc = proc; VOICE.rate = ctx.sampleRate;
+    // squeeze with the Opus codec where the browser has it, else a simple 8 kHz format
+    if (window.__voiceOpus && window.AudioEncoder){   // Opus is off for now: the simple 8 kHz format plays in every browser
+      try {
+        const cfg = { codec:'opus', sampleRate:ctx.sampleRate, numberOfChannels:1, bitrate:20000 };
+        if ((await AudioEncoder.isConfigSupported(cfg)).supported){
+          VOICE.enc = new AudioEncoder({ output: ch => { const u = new Uint8Array(ch.byteLength); ch.copyTo(u); VOICE.buf.push(vb64(u)); }, error: () => { VOICE.enc = null; VOICE.codec = 'u'; } });
+          VOICE.enc.configure(cfg); VOICE.codec = 'o';
+        }
+      } catch (e) { VOICE.enc = null; }
+    }
+    if (!VOICE.codec) VOICE.codec = 'u';
+    proc.onaudioprocess = ev => {
+      if (!VOICE.talking) return;
+      const inp = ev.inputBuffer.getChannelData(0);
+      if (VOICE.codec === 'o' && VOICE.enc){
+        try { const ad = new AudioData({ format:'f32-planar', sampleRate:VOICE.rate, numberOfFrames:inp.length, numberOfChannels:1, timestamp:VOICE.ts, data:new Float32Array(inp) }); VOICE.ts += inp.length / VOICE.rate * 1e6; VOICE.enc.encode(ad); ad.close(); } catch (e) {}
+      } else {
+        const step = VOICE.rate / 8000; for (let p = 0; p < inp.length; p += step) VOICE.ul.push(ulawEnc(inp[Math.floor(p)]));
+      }
+    };
+    return true;
+  } catch (e) {
+    VOICE.failed = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in your browser, or open index.html in Chrome or Edge outside Claude.' : e && e.name === 'NotFoundError' ? 'No microphone was found.' : "Couldn't start the microphone.";
+    return false;
+  } finally { VOICE.asking = false; }
+}
+async function voiceUpdate(){
+  const want = (VOICE.keyHeld || VOICE.padHeld) && gs === 'run';
+  if (want && !VOICE.talking){
+    if (!NET.role){ const now = performance.now(); if (!(VOICE.tipAt > now)){ VOICE.tipAt = now + 4000; toast('Voice chat works on a server. Host or join one under Online.'); } return; }
+    if (settings.voice === false){ toast('Voice chat is off in Settings'); return; }
+    if (!VOICE.mic){ const ok = await voiceMic(); if (!ok){ toast(VOICE.failed); return; } if (!(VOICE.keyHeld || VOICE.padHeld)) return; }
+    VOICE.talking = true; voiceMe().classList.add('on');
+  } else if (!want && VOICE.talking){ voiceMute(); }
+}
+function voiceMute(){ if (VOICE.talking){ VOICE.talking = false; voiceFlush(true); } voiceMe().classList.remove('on'); }
+function voiceFlush(last){
+  if (!NET.role) { VOICE.buf.length = 0; VOICE.ul.length = 0; return; }
+  let msg = null;
+  if (VOICE.buf.length){ msg = { t:'vo', c:'o', f:VOICE.buf.splice(0), sr:VOICE.rate }; }
+  else if (VOICE.ul.length){ msg = { t:'vo', c:'u', d:vb64(Uint8Array.from(VOICE.ul.splice(0))) }; }
+  if (!msg) return;
+  if (NET.role === 'host') voiceRoute('host', msg); else netSend(NET.host, msg);
+}
+function voiceTick(){
+  const now = performance.now();
+  if (VOICE.talking && now - VOICE.sendAt > 200){ VOICE.sendAt = now; voiceFlush(false); }
+  for (const [id, sp] of VOICE.speakers){ const m = NET.avs.get(id); if (now - sp.last > 600){ if (m) voiceTalkTag(m, false); } else if (m) voiceAim(sp, m); }
+}
+// the host passes each voice piece only to players near the speaker
+function voiceRoute(fromId, msg){
+  if (NET.role !== 'host') return;
+  const hp = players[0].s.P, hostSt = { x:hp.x, y:hp.y, z:hp.z, d:players[0].s.dim.name };
+  const src = fromId === 'host' ? hostSt : (NET.conns.get(fromId) || {}).st; if (!src) return;
+  const near = st => st && st.d === src.d && Math.hypot(st.x - src.x, st.y - src.y, st.z - src.z) <= VOICE_RANGE + 6;
+  const out = { t:'vo', from:fromId, c:msg.c === 'o' ? 'o' : 'u', f:Array.isArray(msg.f) ? msg.f.slice(0, 40) : undefined, d:typeof msg.d === 'string' ? msg.d.slice(0, 12000) : undefined, sr:+msg.sr || 48000 };
+  if (fromId !== 'host' && near(hostSt)) voicePlay(fromId, out);
+  for (const [id, c] of NET.conns) if (id !== fromId && near(c.st)) netSend(c.conn, out);
+}
+function voiceTalkTag(m, on){ if (!!m.vTalk === on) return; m.vTalk = on; setTag(m, (on ? '🔊 ' : '') + (m.netName || 'Player'), on ? '#9be7ff' : '#ffffff'); }
+function voiceAim(sp, m){   // louder when close, from the side they're on
+  const ctx = VOICE.ctx, pl = players[0].s.P; if (!ctx) return;
+  const dx = m.x - pl.x, dz = m.z - pl.z, d = Math.hypot(dx, dz, m.y - pl.y);
+  const vol = m.dim !== players[0].s.dim || d > VOICE_RANGE ? 0 : Math.min(1, 1 - Math.max(0, d - 4) / (VOICE_RANGE - 4));
+  sp.gain.gain.setTargetAtTime(vol * 1.4, ctx.currentTime, .08);
+  if (sp.pan){ const rx = dx * Math.cos(pl.yaw) - dz * Math.sin(pl.yaw); sp.pan.pan.setTargetAtTime(d > .5 ? Math.max(-1, Math.min(1, rx / d)) * .8 : 0, ctx.currentTime, .08); }
+}
+function voicePlay(from, msg){
+  if (settings.voice === false || !msg) return;
+  const m = NET.avs.get(from); if (!m || m.dead) return;
+  const ctx = voiceCtx(); if (!ctx) return;
+  let sp = VOICE.speakers.get(from);
+  if (!sp){
+    const gain = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null; gain.gain.value = 0;
+    if (pan){ gain.connect(pan); pan.connect(ctx.destination); } else gain.connect(ctx.destination);
+    sp = { gain, pan, next:0, dec:null, ts:0, last:0, got:0 }; VOICE.speakers.set(from, sp);
+  }
+  sp.last = performance.now(); sp.got++; voiceTalkTag(m, true); voiceAim(sp, m);
+  const play = (data, rate) => {   // queue the piece right after the last one, with a little cushion for late arrivals
+    const buf = ctx.createBuffer(1, data.length, rate); buf.copyToChannel ? buf.copyToChannel(data, 0) : buf.getChannelData(0).set(data);
+    const now = ctx.currentTime; if (sp.next < now + .04 || sp.next > now + 1.5) sp.next = now + .15;
+    const node = ctx.createBufferSource(); node.buffer = buf; node.connect(sp.gain); node.start(sp.next); sp.next += buf.duration; sp.played = (sp.played || 0) + data.length;
+  };
+  if (msg.c === 'u' && typeof msg.d === 'string'){ const u = vunb64(msg.d), f = new Float32Array(u.length); for (let i = 0; i < u.length; i++) f[i] = ulawDec(u[i]); play(f, 8000); }
+  else if (msg.c === 'o' && Array.isArray(msg.f) && window.AudioDecoder){
+    if (!sp.dec || sp.dec.state === 'closed'){
+      sp.dec = new AudioDecoder({ output: ad => { try { const f = new Float32Array(ad.numberOfFrames); ad.copyTo(f, { planeIndex:0, format:'f32-planar' }); play(f, ad.sampleRate); } catch (e) {} ad.close(); }, error: () => { sp.dec = null; } });
+      sp.dec.configure({ codec:'opus', sampleRate:+msg.sr || 48000, numberOfChannels:1 });
+    }
+    for (const fr of msg.f){ try { sp.dec.decode(new EncodedAudioChunk({ type:'key', timestamp:sp.ts, data:vunb64(fr) })); sp.ts += 20000; } catch (e) {} }
+  }
+}
+
 // ---- the Online screen ----
 function renderOnline(){
   const live = !!NET.role;
@@ -6364,6 +6524,8 @@ chatIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Ta
 chatIn.addEventListener('keyup', e => e.stopPropagation());
 netEl('chatto').addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); cycleChatTo(1); chatIn.focus(); });
 quickEl.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b){ sendChat(QUICK[+b.dataset.q]); closeChat(); } });
+window.addEventListener('keyup', e => { if (e.code === 'KeyV' && VOICE.keyHeld){ VOICE.keyHeld = false; voiceUpdate(); } });
+window.addEventListener('blur', () => { if (VOICE.keyHeld){ VOICE.keyHeld = false; voiceUpdate(); } });
 window.addEventListener('beforeunload', () => { if (NET.role === 'client') netSend(NET.host, { t:'pdat', d:netMyData() }); });
 
 // ---- skin screen ----
