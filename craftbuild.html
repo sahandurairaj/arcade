@@ -3,7 +3,7 @@
 <head>
 <script src="profile.js"></script>
 <script src="controller-remap.js"></script>
-<script>window.__peerSrc='peerjs.min.js';</script>
+<script>window.__peerSrc='peerjs.min.js';window.__mqttSrc='mqtt.min.js';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Craftbuild: survival</title>
@@ -308,6 +308,17 @@ body.menu-open #chat{display:none}
 .cover-panel .settings{margin-top:0;border-top:0;padding-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(8px,1.6vh,14px) 24px;font-size:15px}
 .cover-panel .settings #newworld{margin-left:0}
 .cover-btns .trio{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,10px)}
+.cover-btns .trio.three{grid-template-columns:1.2fr .8fr 1.2fr}
+.skinwrap{display:grid;grid-template-columns:auto 1fr;gap:clamp(10px,2vw,22px);align-items:start}
+.skinprev{display:flex;flex-direction:column;align-items:center;gap:8px}
+#skincv{height:clamp(150px,40vh,300px);image-rendering:pixelated;background:rgba(0,0,0,.18);border-radius:6px}
+.skintabs{display:flex;gap:6px}.skintabs button.on{outline:2px solid #fff}
+.skinrow{display:grid;grid-template-columns:clamp(56px,9vw,84px) 1fr;align-items:center;gap:6px;margin-bottom:clamp(3px,.8vh,7px)}
+.skinrow .sw{display:flex;flex-wrap:wrap;gap:4px}
+.skinrow .sw button{width:clamp(18px,3.4vh,26px);height:clamp(18px,3.4vh,26px);border-radius:4px;border:2px solid rgba(0,0,0,.35);padding:0;cursor:pointer}
+.skinrow .sw button.on{border-color:#fff;outline:2px solid #222}
+.skinrow .sw .txt{width:auto;height:auto;padding:2px 9px;background:#ddd;color:#222;font:inherit;font-size:clamp(11px,1.8vh,14px)}
+.skinrow .sw .txt.on{background:#fff}
 .cover-btns .trio button{padding-left:6px;padding-right:6px;font-size:clamp(14px,2.2vh,18px);white-space:nowrap}
 .cover-btns{width:min(380px,100%)}
 .wnew{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(8px,1.4vh,14px)}
@@ -461,12 +472,12 @@ body.menu-open #chat{display:none}
       <button id="play2" class="bbtn">2 Players</button>
       <button id="openonline" class="bbtn">Online</button>
       <button id="opensettings" class="bbtn">Settings</button>
-      <div class="trio"><button id="openach" class="bbtn">Achievements</button><button id="openhelp" class="bbtn">How to play</button></div>
+      <div class="trio three"><button id="openach" class="bbtn">Achievements</button><button id="openskin" class="bbtn">Skin</button><button id="openhelp" class="bbtn">How to play</button></div>
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver">Craftbuild 3.0</div>
-    <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span></p>
+    <div class="cover-ver" id="coverver">Craftbuild 3.4.0</div>
+    <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
     <div class="ph"><h2>How to play</h2><button class="ghost" data-back>Back</button></div>
@@ -487,10 +498,17 @@ body.menu-open #chat{display:none}
     <div class="pbody" id="wlist"></div>
     <div class="pfoot"><button class="ghost" id="wprev">Previous</button><span id="wpos"></span><button class="ghost" id="wnext">Next</button></div>
   </div>
+  <div class="card cover-panel" data-view="skin" role="dialog" aria-label="Skin" hidden>
+    <div class="ph"><h2>Skin</h2><button class="ghost" data-back>Back</button></div>
+    <div class="pbody skinwrap">
+      <div class="skinprev"><canvas id="skincv" width="48" height="96"></canvas><div class="skintabs"><button class="ghost on" data-sp="0">Player 1</button><button class="ghost" data-sp="1">Player 2</button></div></div>
+      <div id="skinopts"></div>
+    </div>
+  </div>
   <div class="card cover-panel" data-view="online" role="dialog" aria-label="Online" hidden>
     <div class="ph"><h2>Online</h2><button class="ghost" data-back>Back</button></div>
     <div class="pbody">
-      <label class="note">Your name <input id="netname" class="netin" maxlength="16" placeholder="Player"></label>
+      <label class="note">Your name <input id="netname" class="netin" maxlength="16" placeholder="Player"></label> <span class="note" id="netver"></span>
       <div id="netidle" class="netgrid">
         <div class="netbox"><h3>Host a server</h3><p class="note">Opens the world you're in to friends. They join with a code while your game stays open. Free, no accounts.</p><button class="bbtn" id="nethost">Host this world</button></div>
         <div class="netbox"><h3>Join a server</h3><p class="note">Type the 6-letter code from the host.</p><input id="netcode" class="netin" maxlength="6" placeholder="CODE"><button class="bbtn" id="netjoin">Join</button></div>
@@ -1959,6 +1977,38 @@ function withPlayer(pl, fn){
 const toastAll = msg => players.forEach(pl => withPlayer(pl, () => toast(msg)));
 
 const PCOLORS = [0xd8553a, 0x3f7fd0];
+// player skins: colors and a hair style, kept in this browser for each local player
+const SKIN_PAL = {
+  skin:[0xf1d3b8, 0xe8c39e, 0xe0b48a, 0xc98e62, 0xa8714a, 0x7d4e2f, 0x5a3520, 0x8fc46a],
+  hair:[0x1b1410, 0x3b2416, 0x6b4423, 0xa0703c, 0xd9b56c, 0xe8e2d0, 0xb03a2e, 0x3d6fd0, 0x9b4fd0],
+  eyes:[0x1a1a1a, 0x3b6fd8, 0x3f8f4a, 0x6b4423, 0x7a3fb0, 0xb03030],
+  shirt:[0xd8553a, 0x3f7fd0, 0x3f9a4a, 0xe8c33a, 0x8a4fc8, 0xe8e8e8, 0x2a2a2a, 0xe07fb0, 0x2fb0b0, 0x8a5a2a],
+  pants:[0x2c3550, 0x1f1f1f, 0x5a4632, 0x3a5a8a, 0x6b6b6b, 0x2f5a3a, 0x8a2a2a, 0xd9cfb8],
+  shoes:[0x3a2a20, 0x1a1a1a, 0xe8e8e8, 0x8a2a2a, 0x3a4a8a, 0x6b4423] };
+const SKIN_STYLES = ['short', 'long', 'bald', 'cap'];
+const SKIN_DEF = [{ skin:0xe0b48a, hair:0x6b4423, eyes:0x1a1a1a, shirt:0xd8553a, pants:0x2c3550, shoes:0x3a2a20, style:'short' },
+                  { skin:0xe0b48a, hair:0x2a1a10, eyes:0x1a1a1a, shirt:0x3f7fd0, pants:0x2c3550, shoes:0x3a2a20, style:'short' }];
+const SKIN_PRESETS = [
+  { name:'Explorer', skin:0xe0b48a, hair:0x6b4423, eyes:0x1a1a1a, shirt:0xd8553a, pants:0x2c3550, shoes:0x3a2a20, style:'short' },
+  { name:'Miner', skin:0xc98e62, hair:0x1b1410, eyes:0x6b4423, shirt:0x8a5a2a, pants:0x5a4632, shoes:0x1a1a1a, style:'cap' },
+  { name:'Ranger', skin:0xf1d3b8, hair:0xd9b56c, eyes:0x3f8f4a, shirt:0x3f9a4a, pants:0x2f5a3a, shoes:0x6b4423, style:'long' },
+  { name:'Night', skin:0x7d4e2f, hair:0xe8e2d0, eyes:0x7a3fb0, shirt:0x2a2a2a, pants:0x1f1f1f, shoes:0xe8e8e8, style:'bald' } ];
+const cleanSkin = (k, i) => { const d = SKIN_DEF[i % 2], o = {}; for (const f of ['skin', 'hair', 'eyes', 'shirt', 'pants', 'shoes']) o[f] = Number.isInteger(k && k[f]) && k[f] >= 0 && k[f] <= 0xffffff ? k[f] : d[f]; o.style = k && SKIN_STYLES.includes(k.style) ? k.style : d.style; return o; };
+let SKINS = [cleanSkin(null, 0), cleanSkin(null, 1)];
+try { const sv = JSON.parse(localStorage.getItem('cubeworks-skins') || 'null'); if (Array.isArray(sv)) SKINS = [cleanSkin(sv[0], 0), cleanSkin(sv[1], 1)]; } catch (e) {}
+const saveSkins = () => { try { localStorage.setItem('cubeworks-skins', JSON.stringify(SKINS)); } catch (e) {} };
+const skinCode = k => ['skin', 'hair', 'eyes', 'shirt', 'pants', 'shoes'].map(f => k[f].toString(16).padStart(6, '0')).join('') + SKIN_STYLES.indexOf(k.style);
+function skinFromCode(c){ if (typeof c !== 'string' || !/^[0-9a-f]{36}[0-3]$/.test(c)) return null; const o = {}; ['skin', 'hair', 'eyes', 'shirt', 'pants', 'shoes'].forEach((f, i) => o[f] = parseInt(c.slice(i * 6, i * 6 + 6), 16)); o.style = SKIN_STYLES[+c[36]]; return o; }
+function applySkin(a, k){
+  if (!a || !k) return;
+  a.g.traverse(o => { const p = o.userData && o.userData.part; if (!p || !o.material) return;
+    const col = p === 'hairLong' ? k.hair : p === 'cap' ? k.shirt : k[p];
+    if (col !== undefined){ o.material.color.setHex(col); o.material.userData.base = col; }
+    if (p === 'hair') o.visible = k.style === 'short' || k.style === 'long';
+    if (p === 'hairLong') o.visible = k.style === 'long';
+    if (p === 'cap') o.visible = k.style === 'cap'; });
+  a.skinKey = skinCode(k);
+}
 function newPlayerState(idx){
   const cam = new THREE.PerspectiveCamera(75, 1, .05, 420); cam.rotation.order = 'YXZ';
   cam.layers.enable(1); cam.layers.enable(2); cam.layers.disable(1 + idx); cam.layers.enable(3 + idx);
@@ -1990,14 +2040,19 @@ function nameTag(text, color){
 }
 function makeAvatar(idx){
   const g = new THREE.Group(), shirt = PCOLORS[idx], pants = 0x2c3550, skin = 0xe0b48a, hair = idx ? 0x2a1a10 : 0x6b4423;
+  const tagP = (m, p) => { m.userData.part = p; return m; };
   const legs = [limb(g, -.11, .75, 0, .2, .75, .22, pants), limb(g, .11, .75, 0, .2, .75, .22, pants)];
-  box(.5, .7, .28, shirt, 0, 1.1, 0, g);
+  legs.forEach(l => { tagP(l.children[0], 'pants'); tagP(box(.215, .14, .235, 0x3a2a20, 0, -.69, -.005, l), 'shoes'); });
+  tagP(box(.5, .7, .28, shirt, 0, 1.1, 0, g), 'shirt');
   const arms = [limb(g, -.34, 1.43, 0, .16, .68, .16, shirt), limb(g, .34, 1.43, 0, .16, .68, .16, shirt)];
+  arms.forEach(a => { tagP(a.children[0], 'shirt'); tagP(box(.17, .15, .17, skin, 0, -.6, 0, a), 'skin'); });
   const head = new THREE.Group(); head.position.set(0, 1.45, 0); g.add(head);
-  box(.44, .44, .44, skin, 0, .22, 0, head);
-  box(.47, .12, .47, hair, 0, .42, 0, head);
-  box(.08, .08, .02, 0x1a1a1a, -.1, .24, -.225, head, true);
-  box(.08, .08, .02, 0x1a1a1a, .1, .24, -.225, head, true);
+  tagP(box(.44, .44, .44, skin, 0, .22, 0, head), 'skin');
+  tagP(box(.47, .12, .47, hair, 0, .42, 0, head), 'hair');
+  tagP(box(.47, .34, .07, hair, 0, .25, .21, head), 'hairLong'); tagP(box(.07, .26, .4, hair, -.215, .29, .02, head), 'hairLong'); tagP(box(.07, .26, .4, hair, .215, .29, .02, head), 'hairLong');
+  tagP(box(.49, .13, .49, shirt, 0, .47, 0, head), 'cap'); tagP(box(.34, .04, .2, shirt, 0, .41, -.31, head), 'cap');
+  tagP(box(.08, .08, .02, 0x1a1a1a, -.1, .24, -.225, head, true), 'eyes');
+  tagP(box(.08, .08, .02, 0x1a1a1a, .1, .24, -.225, head, true), 'eyes');
   const wings = new THREE.Group(); wings.position.set(0, 1.42, .17); g.add(wings);
   const wl = box(.55, .95, .04, 0x8f86c9, -.3, -.42, 0, wings), wr = box(.55, .95, .04, 0x8f86c9, .3, -.42, 0, wings);
   wl.rotation.z = .25; wr.rotation.z = -.25; wings.visible = false;
@@ -2028,6 +2083,7 @@ function makePlayer(idx){
     document.body.insertBefore(root, document.getElementById('menu'));
   }
   const pl = { idx, ui: makeUI(root), s: newPlayerState(idx), avatar: makeAvatar(idx), pad: null };
+  applySkin(pl.avatar, SKINS[idx]);
   root.querySelector('.r-invclose').addEventListener('click', () => withPlayer(pl, closeInv));
   root.querySelector('.r-tradeclose').addEventListener('click', () => withPlayer(pl, closeTrade));
   root.querySelector('.r-respawn').addEventListener('click', () => withPlayer(pl, respawn));
@@ -2130,15 +2186,27 @@ function setHeld(holder, id, mats, size, layer, offhand, fp){
   if (id < 0) return;
   const inner = new THREE.Group(), cube = isCubeItem(id), mesh = new THREE.Mesh(itemGeo(id), cube ? mats.tex : mats.col);
   inner.add(mesh); holder.add(inner);
-  if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .42 : .55)); mesh.rotation.set(.15, .75, 0); }
-  else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = fp ? 0 : (offhand ? -Math.PI / 2 : Math.PI / 2); mesh.position.set(0, .05, 0); }
-  else { mesh.scale.setScalar(size); mesh.position.set(size * .3, size * .3, 0); inner.rotation.y = fp ? Math.PI / 2 - .85 : Math.PI / 2 - .6; }
+  const HP = window.__HP || {};
+  if (fp){   // first person: the item sits in your hand with its face turned toward you
+    if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .3 : (HP.cs || .4))); mesh.rotation.set(.18, .78, 0); inner.position.set(offhand ? .06 : -.06, .1, -.02); }
+    else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = 0; mesh.position.set(0, .05, 0); }
+    else {
+      const bow = id === I.BOW, flat = !TOOLS[id] && !DISC[id] && !bow;   // food and other flat items are held lower and smaller
+      mesh.scale.setScalar(size * (flat ? .8 : DISC[id] ? .66 : 1)); mesh.position.set(size * .31, size * .31, 0);
+      const r = HP.r || [-.2, -.5, .12];
+      inner.rotation.set(r[0], offhand ? -r[1] : r[1], (bow ? .62 : r[2]) * (offhand ? -1 : 1));
+      if (offhand) inner.scale.x = -1;   // mirror for the left hand
+      inner.position.set(0, flat ? -.05 : -.03, .02);
+    }
+  } else if (cube){ mesh.scale.setScalar(size * (id === B.BED ? .42 : .55)); mesh.rotation.set(.15, .75, 0); }
+  else if (id === I.SHIELD){ mesh.scale.setScalar(size); inner.rotation.y = offhand ? -Math.PI / 2 : Math.PI / 2; mesh.position.set(0, .05, 0); }
+  else { mesh.scale.setScalar(size); mesh.position.set(size * .3, size * .3, 0); inner.rotation.y = Math.PI / 2 - .6; }
   if (layer !== undefined) inner.traverse(o => o.layers.set(layer));
 }
 
 const vmScene = new THREE.Scene(), vmCam = new THREE.PerspectiveCamera(70, 1, .01, 10);
-function armGeo(sleeve){
-  const pos = [], col = [], c = new THREE.Color(sleeve), sk = new THREE.Color(0xe0b48a);
+function armGeo(sleeve, skinCol){
+  const pos = [], col = [], c = new THREE.Color(sleeve), sk = new THREE.Color(skinCol === undefined ? 0xe0b48a : skinCol);
   quadsInto(pos, col, null, -.075, -.075, -.66, .075, .075, -.28, sk.r, sk.g, sk.b, null);
   quadsInto(pos, col, null, -.085, -.085, -.28, .085, .085, .4, c.r, c.g, c.b, null);
   return geoFrom(pos, col, null);
@@ -2163,13 +2231,19 @@ function updateVM(dt){
   const v = pl.vm, main = inv[sel], offIt = armor[4], mid = main ? main.id : -1, oid = offIt ? offIt.id : -1;
   if (v.mainId !== mid){ v.mainId = mid; setHeld(v.hand, mid, v.mats, .62, undefined, false, true); }
   if (v.offId !== oid){ v.offId = oid; setHeld(v.off, oid, v.mats, oid === I.SHIELD ? .48 : .45, undefined, true, true); }
-  v.armMesh.visible = mid < 0;
-  const ch = armor[1] && ARMOR[armor[1].id] && ARMOR[armor[1].id].pts > 0 ? armorHex(armor[1].id) : PCOLORS[pl.idx];
-  if (v.sleeve !== ch){ v.sleeve = ch; v.armMesh.geometry.dispose(); v.armMesh.geometry = armGeo(ch); }
+  v.armMesh.visible = true;   // your hand holds whatever you carry
+  const sk = SKINS[pl.idx % 2], ch = armor[1] && ARMOR[armor[1].id] && ARMOR[armor[1].id].pts > 0 ? armorHex(armor[1].id) : sk.shirt, key = ch + '/' + sk.skin;
+  if (v.sleeve !== key){ v.sleeve = key; v.armMesh.geometry.dispose(); v.armMesh.geometry = armGeo(ch, sk.skin); }
   const st = P.swingT > 0 ? 1 - P.swingT / .3 : 0, sw = Math.sin(st * Math.PI), sw2 = Math.sin(Math.sqrt(st) * Math.PI);
   const hs = Math.hypot(P.vx, P.vz), walk = P.onGround && !P.riding ? Math.min(1, hs / 4.3) : 0; v.ph += hs * dt * 2.3;
   const tl = main && TOOLS[main.id], sword = tl && (tl.kind === 'sword' || tl.kind === 'axe' || tl.kind === 'mace');
-  let x = .46 + Math.sin(v.ph) * .02 * walk, y = -.42 - Math.abs(Math.cos(v.ph)) * .025 * walk - (P.equipT / .22) * .45, z = -.2, rx = .28, ry = .12, rz = 0;
+  // the hand lags a touch behind when you turn or look up and down
+  { let dyw = P.yaw - (v.ly === undefined ? P.yaw : v.ly); dyw = Math.atan2(Math.sin(dyw), Math.cos(dyw)); const dpt = P.pitch - (v.lp === undefined ? P.pitch : v.lp); v.ly = P.yaw; v.lp = P.pitch;
+    const k2 = Math.min(1, dt * 9), rd = dt > 0 ? 1 / dt : 0;
+    v.swx = (v.swx || 0) + (Math.max(-.07, Math.min(.07, dyw * rd * .012)) - (v.swx || 0)) * k2;
+    v.swy = (v.swy || 0) + (Math.max(-.06, Math.min(.06, dpt * rd * .012)) - (v.swy || 0)) * k2; }
+  const HPv = window.__HPv || {};
+  let x = (HPv.x !== undefined ? HPv.x : .4) + Math.sin(v.ph) * .02 * walk + v.swx, y = (HPv.y !== undefined ? HPv.y : -.44) - Math.abs(Math.cos(v.ph)) * .025 * walk - (P.equipT / .22) * .45 - v.swy, z = HPv.z !== undefined ? HPv.z : -.16, rx = .28, ry = .12, rz = 0;
   if (st > 0){
     // swing around the hand, not the shoulder, so the hand pushes forward toward the crosshair and never drops out of view
     VM_E.set(rx, ry, rz); VM_H.copy(VM_HAND).applyEuler(VM_E); VM_H.x += x; VM_H.y += y; VM_H.z += z;
@@ -2179,7 +2253,7 @@ function updateVM(dt){
     VM_E.set(rx, ry, rz); VM_O.copy(VM_HAND).applyEuler(VM_E); x = VM_H.x - VM_O.x; y = VM_H.y - VM_O.y; z = VM_H.z - VM_O.z;
   }
   if (P.eatT > 0){ x = .2; y = -.3 + Math.abs(Math.sin(P.eatT * 18)) * .035; z = -.08; rx = .65; ry = .7; rz = 0; }
-  if (P.bowT > 0){ const k = Math.min(1, P.bowT); x = .14; y = -.3; z = -.15 + k * .08; rx = .15; ry = .05; rz = -.25; }
+  if (P.bowT > 0){ const k = Math.min(1, P.bowT / BOW_FULL); x = .14; y = -.3; z = -.15 + k * .08; rx = .15; ry = .05; rz = -.25; }
   if (P.chargeT >= .4){ z = -.42; rx = .05; ry = 0; }
   v.arm.position.set(x, y, z); v.arm.rotation.set(rx, ry, rz);
   // off-hand: lifts to the middle while you block with a shield
@@ -3628,14 +3702,14 @@ function fillFrame(t){
 }
 const arrowGeo = new THREE.BoxGeometry(.06, .06, .65), arrowMat = new THREE.MeshBasicMaterial({ color: 0x9a7448 });
 /* ---- spear charge: hold LT to brace, run into enemies, release to lunge ---- */
-function spearCharge(it, tired){
+function spearCharge(it, tired, fromOff){
   if (!it || !TOOLS[it.id] || TOOLS[it.id].kind !== 'spear') return;
   const spd = Math.hypot(P.vx, P.vy, P.vz);
   if (spd < 4.6) return;                         // walking isn't fast enough: sprint, fall, glide or ride
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), now = performance.now();
   const dmg = tired ? 0 : (TOOLS[it.id].charge || TOOLS[it.id].dmg) + Math.round(spd * 1.6);
   const hit = (label) => {
-    wearItem(inv, sel, 1); rumble(curPad, .6, .5, 140);
+    if (fromOff) wearItem(armor, 4, 1); else wearItem(inv, sel, 1); rumble(curPad, .6, .5, 140);
     if (tired){ toast('Tired spear: knockback only'); return; }
     curPl.spearHitAt = performance.now(); curPl.spearBonus = Math.round(spd * 1.6);
     toast(`${P.gliding ? 'Spear elytra' : 'Spear charge'}! ${dmg} damage${label}. Switch to the mace and hit now for a combo`);
@@ -3688,8 +3762,9 @@ function spearLunge(){
   P.lungeT = .3; P.lungeCD = .3;
   burst(P.x + fx, P.y + 1, P.z + fz, 0xd8dde3, 8, .5); rumble(curPad, .4, .6, 120);
 }
+const BOW_FULL = .4;   // seconds of draw for a full-power shot
 function shootArrow(ch){
-  const pw = Math.min(1, ch); if (pw < .15) return;
+  const pw = Math.min(1, ch); if (pw < .1) return;
   const fromOff = armor[4] && armor[4].id === I.ARROW;
   if (!fromOff && countOf(I.ARROW) < 1 && !creative){ toast('You need arrows'); return; }
   const cp = Math.cos(P.pitch), d = [-Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp], spd = 40 + pw * 60;
@@ -4804,13 +4879,13 @@ function respawn(){
   deadEl.classList.add('hidden'); state = 'playing';
   relock();
 }
-const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with stone gear or better races you for it, and the best are in the End within half a minute: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
+const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\"row\"><span class=\"k\"><kbd>Left stick</kbd></span>Move, click to sprint</div><div class=\"row\"><span class=\"k\"><kbd>Right stick</kbd></span>Look around</div><div class=\"row\"><span class=\"k\"><kbd>A</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>B</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>X</kbd> / <kbd>\u25a1</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2191</kbd></span>Chat (quick messages)</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2190</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>D-pad \u2193</kbd></span>Drop item (hold to drop the whole stack)</div>"}, {"sec": "controls", "html": "<h3>Controller (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>RT</kbd></span>Hold to mine, tap to attack</div><div class=\"row\"><span class=\"k\"><kbd>LT</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>LB</kbd><kbd>RB</kbd></span>Switch item, D-pad \u2192 works too</div><div class=\"row\"><span class=\"k\"><kbd>Y</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>R3</kbd></span>Hold the block you're looking at</div><div class=\"row\"><span class=\"k\"><kbd>Start</kbd></span>Pause</div><p class=\"note\" style=\"margin-top:.8em\">If your controller isn't detected, open this page in its own browser tab and press a button on the controller.</p>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse</h3><div class=\"row\"><span class=\"k\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</div><div class=\"row\"><span class=\"k\"><kbd>Mouse</kbd></span>Look (arrow keys work too)</div><div class=\"row\"><span class=\"k\"><kbd>Space</kbd></span>Jump, press again in midair to glide</div><div class=\"row\"><span class=\"k\"><kbd>Shift</kbd></span>Crouch (press to toggle), won't walk off edges</div><div class=\"row\"><span class=\"k\"><kbd>F</kbd></span>Swap main hand and off-hand</div><div class=\"row\"><span class=\"k\"><kbd>F5</kbd></span>Switch camera: first person, behind, in front</div><div class=\"row\"><span class=\"k\"><kbd>Q</kbd></span>Drop item (Ctrl+Q drops the whole stack)</div>"}, {"sec": "keys", "html": "<h3>Keyboard and mouse (continued)</h3><div class=\"row\"><span class=\"k\"><kbd>Ctrl</kbd></span>Sprint</div><div class=\"row\"><span class=\"k\"><kbd>Left click</kbd></span>Hold to mine, click to attack</div><div class=\"row\"><span class=\"k\"><kbd>Right click</kbd></span>Place, eat, throw, use rockets, trade, or sleep</div><div class=\"row\"><span class=\"k\"><kbd>1\u20139</kbd><kbd>Wheel</kbd></span>Switch item</div><div class=\"row\"><span class=\"k\"><kbd>E</kbd></span>Backpack and crafting</div><div class=\"row\"><span class=\"k\"><kbd>Esc</kbd></span>Pause</div>"}, {"sec": "world", "html": "<h3>The world</h3><p class=\"note\">The overworld is about 131,000 by 131,000 blocks and 192 blocks tall, with the sea at height 64. It loads around you as you explore, so you can travel for a very long time without reaching the edge.</p><p class=\"note\">Your current biome shows under your coordinates. Underground it shows the cave type instead.</p>"}, {"sec": "world", "html": "<h3>124 biomes</h3><p class=\"note\">100 climate biomes run from Glacial Tundra and Ice Spires through taiga, Ancient Pines, Darkwood, Flowerwood, birch groves, swamps and Mangroves to savanna, jungle, Scorching Badlands, Hoodoos and Rainforest.</p><p class=\"note\">On top of those come terrain biomes: seas from Icebound to Coral and their Abyssal deep versions, rivers, Sandy, Frost and Rocky shores, Mushroom Isles, Blossom Groves, Gale Hills and Woods, Snowfields, Pine Groves, and the mountain tops: Razor Ridges, Icecap Summits and Bare Crags.</p>"}, {"sec": "world", "html": "<h3>Mountains and deep caves</h3><p class=\"note\">Mountain ranges climb as high as height 184, with snow above about 126.</p><p class=\"note\">Underground goes 60 blocks below sea level: winding tunnels, huge caverns, and vast caves near the bottom. Glowmoss Caverns sit under warm, wet land, Stalactite Caves under dry land, and the Deep Gloom of hard darkstone fills the lowest layer, where diamonds and lava pools are found.</p>"}, {"sec": "guide", "html": "<h3>Getting started</h3><p class=\"note\">mine a tree for logs, turn them into planks, then craft a stone pickaxe and a sword before dark. Hunger drains as you move; eat meat from tuskers or apples from leaves. Roasted meat fills you up the most. A bed takes 3 planks and 2 thatch, and thatch is made from leaves. Every village house has one already. Caves wind deep underground and they're dim, so bring torches, and Explodos lurk in the darkest corners. Torches (1 coal + 1 plank) add warm light if you want it. Dig for coal, iron, gold and diamonds. Smelt ore with a plank in the craft list, then make iron and diamond tools. An axe chops wood much faster. Craft stone, iron or diamond armor and wear it (hold it and press LT, or drop it in an armor slot in your backpack) to take less damage from Glooms. Defeat a Gloom and it drops a Gloom pearl: throw it with LT and you teleport to wherever it lands.</p>"}, {"sec": "guide", "html": "<h3>Fiery weapons</h3><p class=\"note\">The craft list shows a Fiery entry for each sword, spear, axe, mace or bow you carry, so you choose which one gets 1 Flare powder (works from the backpack). The weapon glows orange and its hits set targets on fire for 8 seconds, half a heart each second; a fiery bow shoots flaming arrows. Water puts fires out, Flares and Wisps don't burn, and tuskers killed while burning drop roasted meat.</p>"}, {"sec": "guide", "html": "<h3>Bows</h3><p class=\"note\">Craft a bow at a crafting table from 3 planks and 2 thatch, and arrows from 1 cobblestone and 1 plank (4 arrows), or trade villagers for them. Hold LT to draw (your view zooms in), release to shoot. A full draw flies farthest and lands a critical shot. Arrows come from your off-hand first, then your backpack. Shot arrows stick in blocks or drop beside whatever they hit, so walk over them to get them back.</p>"}, {"sec": "guide", "html": "<h3>Render distance</h3><p class=\"note\">Set it in this menu, from 4 to 24 chunks.</p>"}, {"sec": "guide", "html": "<h3>Bots SMP</h3><p class=\"note\">Pick <strong>Bots SMP (hardcore)</strong> when you create a world. You share it with <strong>32 bots</strong> that grind just like you: they spawn with nothing, then chop trees and mine ore, and their gear climbs from bare fists to wood, stone, iron and diamond over the first few days. Stone bots get a shield, and from iron they switch to an axe to break yours and eat golden apples. When one spots you it fights like a PvPer: it jumps for critical hits, circle-strafes, blocks with its shield, switches to an axe to knock your shield down, knocks you back with sprint hits and eats golden apples when it's low. Out of sight they fight each other too, and the chat tells you who fell. <strong>Make friends</strong>: each bot's name tag says what it needs. Hold that item and press LT on the bot to give it, and it fights by your side for good. On <strong>day 4</strong> every sanctum gate in the world opens by itself, so you can skip the hunt and focus on PvP. It's <strong>hardcore</strong>: you have one life, and after you die you can only spectate. <strong>Crouch to hide</strong>: your name tag dims and stops showing through walls, a bot only notices you within 6 blocks, and one already chasing you loses track once you're more than 10 blocks away. <strong>To win, be the first to grab the Voidwyrm egg.</strong> When the Voidwyrm dies it leaves an egg on a pillar in the middle of the island; break it and pick it up. Once the gates open, every bot with stone gear or better races you for it, and the best are in the End within half a minute: you'll see them run for the sanctums, the chat warns you when one jumps into the End, and in the End they fight the Voidwyrm when it lands and sprint for the egg once it falls. If a bot gets the egg first, you lose (you can keep playing).</p>"},
 {"sec": "guide", "html": "<h3>Achievements</h3><p class=\"note\">There are 36 achievements, from getting your first log to defeating the Voidwyrm, reaching an End city and pulling off tricks like clutches, pearl climbs, attribute swaps and spear-mace combos. A banner pops up in the corner when you unlock one. See them all under <strong>Achievements</strong> on the cover (LB on a controller). Each player earns their own, and they're saved with each world.</p>"},
 {"sec": "guide", "html": "<h3>Creative mode</h3><p class=\"note\">Pick <strong>Creative</strong> when you create a world, or tick <em>Creative mode</em> in Settings to switch the current world any time. In creative you take no damage (except falling out of the world), never get hungry, and mobs leave you alone. Blocks break instantly with no drops, and placing blocks or using items never uses them up or wears them down. Open the backpack (Y or E) for every block and item for free, one at a time (they never get used up, so one is all you need). <strong>Double-tap jump to fly</strong>: jump to rise, crouch to sink, sprint to fly twice as fast, and double-tap again or touch the ground to stop.</p>"},
 {"sec": "guide", "html": "<h3>Worlds</h3><p class=\"note\">Open <strong>Worlds</strong> on the cover (RB on a controller) to keep several separate worlds. Each one has its own land, backpack, armor and day count, and saves on its own. Type a name and an optional seed and pick Create world, or press Y for a quick new one. Pick Play to switch (D-pad to choose, A to play). To delete a world, press Delete (X) twice. You can't delete the world you're in, so switch away from it first.</p>"},
 {"sec": "guide", "html": "<h3>Explodos</h3><p class=\"note\"><strong>Explodos</strong> are walking powder kegs: red and charcoal barrels with a fizzing wick on top. They roam at night and lurk in dark caves. Hit one and its fuse lights: you have about 1 second to get away before it blows. They don't chase you, they just wander around, and one never goes off on its own: walking right up to one is safe, only a hit (or another blast) lights it. The blast hurts a lot up close (armor and a raised shield help), throws you back, tears a crater in the ground, and sets off any other Explodos nearby. Arrows are the safe way to deal with them. One killed before it blows drops coal, and half the time a <strong>Totem of Revival</strong>: hold it in either hand and the next hit that would kill you uses it up instead. You come back with 1 heart, your fire goes out, and you heal quickly for 10 seconds. It can't save you from falling out of the world. Turn off <em>Explodos break blocks</em> in Settings to keep your builds safe.</p>"},
 {"sec": "guide", "html": "<h3>Hell</h3><p class=\"note\">Is home to <strong>Flares</strong>, smouldering rock creatures. They leave you alone until you hit one or look straight at one, and then only that Flare comes after you, and each hit sets you on fire for 3 seconds (jump in water to put it out). Flares drop <strong>flare rods</strong>: turn a rod into 2 flare powder, then mix 1 flare powder with 1 Gloom pearl to make a <strong>Heart of End</strong>.</p>"}, {"sec": "guide", "html": "<h3>Crafting table</h3><p class=\"note\">Your backpack can only make planks, torches, thatch, flare powder, Hearts of End and the table itself (4 planks). Use a crafting table for everything else (LT on it; crouch to place blocks against it). Every village house has one.</p>"}, {"sec": "guide", "html": "<h3>Shield</h3><p class=\"note\">6 planks + 1 iron. Put it in your <strong>off-hand</strong> (the dashed slot left of your hotbar), then hold LT or right-click with a weapon, tool or empty main hand to block hits from the front, like in Java. The off-hand holds any item: when your main hand has nothing to use, LT places blocks or torches from it, eats food from it, or fires rockets and throws pearls from it. Swap hands with F, or X (\u25a1 on PlayStation). Any axe hit on a raised shield knocks it down for 5 seconds, yours included.</p>"}, {"sec": "guide", "html": "<h3>The End</h3><p class=\"note\">Use a Heart of End (LT) in the overworld and it flies toward the nearest hidden <strong>sanctum</strong>, an underground brick room (the game's strongholds). There's one for about every 10 villages, buried 70 to 130 blocks from its village. When it dives into the ground, dig down. Put a Heart of End into each of the 12 gate frames (some already have one) to open the End gate, then step in. The End is a floating island of pale voidstone with obsidian spires, peaceful Wisps that drop Gloom pearls (they leave you alone until you hit one, then that Wisp comes after you), and a treasure chest beside the return gate in the middle. A <strong>Void crystal</strong> floats over each of the 8 obsidian pillars: while the Voidwyrm flies near one, a pink beam heals it. Hit a crystal or shoot it with an arrow or disc and it explodes (stand back), and blowing up the one that is healing it hurts the Voidwyrm too. The return gate stays empty until the Voidwyrm is beaten, so the only way home before then is to win (or die). Guarding it all is the <strong>Voidwyrm</strong>, a huge horned dragon in violet-black scales. It circles the island, spits glowing orbs, dives at you and sometimes lands beside the gate to bite.</p>"}, {"sec": "guide", "html": "<h3>Durability</h3><p class=\"note\">Tools, weapons, armor, shields and fire starters wear out with use (glider wings never break), shown by a coloured bar under the item that goes from green to red. Mining and hitting wear tools, taking hits wears armor, blocking wears your shield. When the bar runs out the item breaks. A <strong>fire starter</strong> (1 iron + 1 cobblestone) works like flint and steel: light a fire on a block (it burns out after a while, but forever on hellrock), set a mob alight (a Tusker that dies burning drops roasted meat), light an Explodo's fuse, or open a Hell gate. Each use costs 1 durability. Stone tools last 132 uses, iron 251 and diamond 1,562.</p>"}, {"sec": "guide", "html": "<h3>Java tricks</h3><p class=\"note\"><strong>Sprint-jump</strong> for a burst of speed, and hold forward plus sideways in the air (the <strong>45\u00b0 strafe</strong>) to go even faster. Your speed shows under the coordinates. <strong>Bridging</strong> works like Bedrock: hold a block, look straight ahead (or a little down) off an edge and hold LT. Blocks keep appearing in front of your feet, so you can walk or even sprint across a gap without crouching or looking down. <strong>Corner clip</strong>: crouch and push diagonally into an inside corner for a moment to sink into the seam. <strong>Water bucket clutch</strong>: pour water on the ground just before you land from a big fall. <strong>Boat clutch</strong>: drop a boat under you while falling and land in it. Either one cancels the fall damage. <strong>Boats</strong> (5 planks) cruise on water and slide at up to 40 blocks a second on ice. <strong>Obsidian boats</strong> (5 obsidian, at a crafting table) also float on lava and keep you safe from it while you ride, so you can cross Hell's lava seas. A wooden boat burns up the moment it touches lava. Steer with the left stick or W A S D, and crouch to get out.</p>"},
-{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. Press <strong>T</strong> or tap <strong>D-pad up</strong> to chat (hold D-pad up to switch camera view). The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
+{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. If your networks block a direct link, the game switches to a free backup relay by itself. Everyone needs the same version (shown on the main menu and the Online screen). Press <strong>T</strong> or tap <strong>D-pad up</strong> to chat (D-pad left switches camera view). Your skin (main menu → Skin) shows to everyone. The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
 {"sec": "guide", "html": "<h3>PvP techniques</h3><p class=\"note\"><strong>Attribute swap</strong>: charge your weapon, then switch items and hit within 0.2 seconds. The hit keeps your old weapon\'s charge but deals the new one\'s damage, so you can charge a sword and land a full axe hit. <strong>W-tap</strong>: a fully charged sprinting hit knocks the target back much further, then stops your sprint. Let go of forward and press it again to sprint for the next one. Swap your off-hand with X (\u25a1) or F.</p>"},
 {"sec": "guide", "html": "<h3>PvP: knockback and spacing</h3><p class=\"note\"><strong>Cooldown pacing</strong>: swing when the bar under the crosshair is at least 80% full. <strong>Sprint reset</strong>: after a sprint hit, let go of forward (or tap back) and press it again so your next hit is a sprint hit too. <strong>Sweep</strong>: a full sword swing while standing still or walking also clips everything around the target for 1 damage, with little knockback. <strong>Strafing</strong>: circle your opponent so their swings miss. <strong>Jump reset</strong>: jump the moment you get hit and most of the knockback is cancelled. <strong>Hit-selecting</strong>: hold your first swing a moment so they hit you first, then counter. The best bots do all of these.</p>"},
 {"sec": "guide", "html": "<h3>PvP: crits and shields</h3><p class=\"note\"><strong>Jump crits</strong> do 1.5 times the damage: hit while falling, not sprinting. <strong>Punish crit</strong>: when a hit knocks you up, swing on the way down. <strong>Crit deflection</strong>: a grounded sprint hit on someone mid-jump knocks them extra far. <strong>Uppercut</strong>: hit just as you leave the ground to chase someone down. An <strong>axe</strong> hit on a raised shield knocks it down for 5 seconds, so open with an axe and swap to your sword. Raise your shield just before a hit to block all of it, then drop it to swing back.</p>"},
@@ -4830,6 +4905,7 @@ function showCover(v){
   if (v === 'worlds') renderWorlds();
   if (v === 'ach') renderAch();
   if (v === 'online') renderOnline();
+  if (v === 'skin') renderSkin();
   document.getElementById('play').textContent = everStarted ? 'Resume' : 'Play';
   document.getElementById('play2').textContent = everStarted && players.length === 2 ? 'Resume (2 Players)' : '2 Players';
   if (v === 'home'){ const sp = document.getElementById('splash'); if (sp) sp.textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)]; }
@@ -5179,6 +5255,7 @@ function handleInput(gp, dt){
       if (edge(1)) showCover('home');
       if (coverView === 'help'){ if (edge(4) || edge(14)) helpPage(-1); if (edge(5) || edge(15)) helpPage(1); }
       if (coverView === 'ach'){ if (edge(4) || edge(14)){ achPage--; renderAch(); } if (edge(5) || edge(15)){ achPage++; renderAch(); } }
+      if (coverView === 'skin'){ if (edge(4) || edge(5)){ skinFor = 1 - skinFor; renderSkin(); } if (edge(2)){ skinRandom(); } }
       if (coverView === 'online'){ if (edge(0) && !NET.role) netHost(); if (edge(3) && NET.role) netLeave(); }
       if (coverView === 'worlds'){ if (edge(12)) worldSel(-1); if (edge(13)) worldSel(1); if (edge(4) || edge(14)) worldPage(-1); if (edge(5) || edge(15)) worldPage(1); if (edge(0)) worldPlaySel(); if (edge(2)) worldDelSel(); if (edge(3)) createWorld('', ''); }
     } else {
@@ -5189,6 +5266,7 @@ function handleInput(gp, dt){
       else if (edge(5)) showCover('worlds');
       else if (edge(4)) showCover('ach');
       else if (edge(12)) showCover('online');
+      else if (edge(13)) showCover('skin');
     }
     done(); return;
   }
@@ -5265,13 +5343,12 @@ function handleInput(gp, dt){
   } else input.crouch = !!cur[1] || K('ShiftLeft') || K('ShiftRight');
   input.sprint = !input.crouch && !P.wtapLock && !P.riding && (sprintLatch || K('ControlLeft') || K('ControlRight'));
 
-  if (edge(4) || edge(14)) selectSlot(sel - 1);
+  if (edge(4)) selectSlot(sel - 1);
   if (edge(5) || edge(15)) selectSlot(sel + 1);
   if (edge(2)) swapHands();
   if (edge(11)) pickTarget();
-  // D-pad up: tap for chat, hold to switch camera view
-  if (cur[12]){ P.upHold = (P.upHold || 0) + dt; if (P.upHold > .45 && !P.upDone){ P.upDone = true; cycleView(); } }
-  else { if (P.upHold > 0 && !P.upDone){ if (isP1()) openChat(true); else cycleView(); } P.upHold = 0; P.upDone = false; }
+  if (edge(12) && isP1()) openChat(true);   // D-pad up: chat
+  if (edge(14)) cycleView();                 // D-pad left: camera view
   if (cur[13]){ P.dropHold = (P.dropHold || 0) + dt; if (P.dropHold > .6 && !P.dropAll){ P.dropAll = true; dropSlot(sel, true); } }
   else { if (P.dropHold > 0 && !P.dropAll) dropSlot(sel, false); P.dropHold = 0; P.dropAll = false; }
 
@@ -5327,20 +5404,22 @@ function handleInput(gp, dt){
   const it = selItem();
   if (it && it.id === I.BOW && !(mobTarget && mobTarget.d.villager) && !(target && (target.b === B.CHEST || target.b === B.CRAFT || target.b === B.BED || target.b === B.BEDHEAD))){
     if (sec) P.bowT = Math.min(1.5, (P.bowT || 0) + dt);
-    else if (P.bowT > 0){ shootArrow(P.bowT); P.bowT = 0; }
+    else if (P.bowT > 0){ shootArrow(P.bowT / BOW_FULL); P.bowT = 0; }
     input.use = sec; secPrev = sec && !secEdge; done(); return;
   }
   if (P.bowT) P.bowT = 0;
   P.lungeCD = (P.lungeCD || 0) - dt;
   if (P.lungeT > 0) P.lungeT -= dt;
   const isSpear = it && TOOLS[it.id] && TOOLS[it.id].kind === 'spear';
-  if (isSpear && !(mobTarget && mobTarget.d.villager) && !(target && (target.b === B.CHEST || target.b === B.CRAFT || target.b === B.BED || target.b === B.BEDHEAD))){
+  const offSpear = !isSpear && !mainHasUse(it) && armor[4] && TOOLS[armor[4].id] && TOOLS[armor[4].id].kind === 'spear';   // a spear in the off-hand charges too
+  const spearIt = isSpear ? it : offSpear ? armor[4] : null;
+  if (spearIt && !(mobTarget && mobTarget.d.villager) && !(target && (target.b === B.CHEST || target.b === B.CRAFT || target.b === B.BED || target.b === B.BEDHEAD))){
     if (sec){
       const was = P.chargeT || 0; P.chargeT = was + dt;
       if (was < .4 && P.chargeT >= .4) toast('Spear charge engaged: sprint or dive into enemies');
       if (was < 3.4 && P.chargeT >= 3.4) toast('Spear charge tired: knockback only');
       if (was < 5.4 && P.chargeT >= 5.4) toast('Spear charge disengaged: let go and hold again');
-      if (P.chargeT >= .4 && P.chargeT < 5.4) spearCharge(it, P.chargeT >= 3.4);
+      if (P.chargeT >= .4 && P.chargeT < 5.4) spearCharge(spearIt, P.chargeT >= 3.4, !isSpear);
     } else P.chargeT = 0;
     input.use = sec; secPrev = sec && !secEdge; done(); return;
   }
@@ -5724,10 +5803,11 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1;
+const NETV = 1, GAME_VER = '3.4.0';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
-  rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
+  rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
+netEl('coverver').textContent = 'Craftbuild ' + GAME_VER; netEl('netver').textContent = 'Version ' + GAME_VER;
 const netStatus = t => { netEl('netstatus').textContent = t; };
 const cleanName = v => String(v || '').replace(/[^\w \-]/g, '').trim().slice(0, 16);
 function netName(){ return cleanName(netEl('netname').value) || 'Player'; }
@@ -5749,6 +5829,56 @@ function netErr(e){
   if (t === 'webrtc') return "Couldn't connect straight to the other player. Some networks (school, work) block this.";
   return 'Something went wrong (' + (t || 'unknown') + ').';
 }
+// ---- backup relay: when two games can't link up directly, messages go through a free public MQTT broker ----
+const RELAYS = window.__mqttUrls || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const relayTopic = (code, k) => 'craftbuild3/' + code.toLowerCase() + '/' + k;
+function relayLib(){
+  return new Promise((res, rej) => {
+    if (window.mqtt) return res();
+    const sc = document.createElement('script'); sc.src = window.__mqttSrc || 'https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js';
+    sc.onload = () => window.mqtt ? res() : rej(new Error('missing')); sc.onerror = () => rej(new Error('load')); document.head.appendChild(sc);
+  });
+}
+function relayConnect(url, timeoutMs){
+  return new Promise(res => {
+    let done = false; const cl = mqtt.connect(url, { clientId:'cb' + Math.random().toString(36).slice(2, 12), clean:true, connectTimeout:timeoutMs, reconnectPeriod:3000 });
+    const fin = ok => { if (done) return; done = true; if (!ok){ try { cl.end(true); } catch (e) {} } res(ok ? cl : null); };
+    cl.on('connect', () => fin(true)); cl.on('error', () => fin(false)); setTimeout(() => fin(false), timeoutMs + 500);
+  });
+}
+const relayQos = m => m && (m.t === 'st' || m.t === 'sts') ? 0 : 1;
+// a stand-in for a PeerJS connection, so the rest of the server code doesn't care which route a player came by
+function makeVConn(id, sendFn, closeFn){
+  const vc = { peer:id, open:true, dataChannel:null, relay:true, h:{}, lastAt:performance.now(),
+    on(ev, fn){ (this.h[ev] = this.h[ev] || []).push(fn); }, emit(ev, a){ (this.h[ev] || []).forEach(f => { try { f(a); } catch (e) {} }); },
+    send(m){ if (this.open) sendFn(m); }, close(){ if (!this.open) return; this.open = false; if (closeFn) closeFn(); this.emit('close'); } };
+  return vc;
+}
+async function relayHost(code){   // the host listens on every broker it can reach, so joiners can use whichever works for them
+  try { await relayLib(); } catch (e) { return; }
+  NET.relays = [];
+  await Promise.all(RELAYS.map(async url => {
+    const cl = await relayConnect(url, 8000); if (!cl) return;
+    if (NET.role !== 'host' || NET.code !== code){ cl.end(true); return; }
+    NET.relays.push(cl); cl.subscribe(relayTopic(code, 'h'), { qos:1 });
+    cl.on('message', (topic, buf) => {
+      let pk; try { pk = JSON.parse(buf.toString()); } catch (e) { return; }
+      if (!pk || typeof pk.cid !== 'string' || !/^[a-z0-9]{6,16}$/.test(pk.cid) || !pk.m) return;
+      const id = 'r-' + pk.cid; let vc = NET.vconns.get(id);
+      if (!vc){
+        const gn = NET.gone.get(id); if (gn && pk.m.t === 'pdat' && pk.m.d && performance.now() - gn.at < 15000){ NET.saves[gn.name.toLowerCase()] = pk.m.d; return; }
+        if (pk.m.t !== 'hello') return;
+        vc = makeVConn(id, m => cl.publish(relayTopic(code, 'c/' + pk.cid), JSON.stringify(m), { qos:relayQos(m) }), () => NET.vconns.delete(id));
+        NET.vconns.set(id, vc); vc.on('data', msg => netHostData(vc, msg)); vc.on('close', () => netDrop(id));
+      }
+      vc.lastAt = performance.now();
+      if (pk.m.t === 'bye'){ vc.close(); return; }
+      vc.emit('data', pk.m);
+    });
+  }));
+  if (NET.role === 'host' && NET.relays.length) chatSys(`Backup relay ready (${NET.relays.length} of ${RELAYS.length}), for friends whose networks block direct links.`);
+}
+function relayStop(){ for (const cl of NET.relays || []) try { cl.end(true); } catch (e) {} NET.relays = []; for (const vc of [...NET.vconns.values()]) vc.open = false; NET.vconns.clear(); }
 function netSend(conn, msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
 function netAll(msg, except){ if (NET.role !== 'host') return; for (const [id, c] of NET.conns) if (id !== except) netSend(c.conn, msg); }
 function netNewCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
@@ -5764,7 +5894,7 @@ async function netHost(){
     const code = netNewCode(), peer = new Peer('craftbuild-' + code.toLowerCase(), netOpts());
     peer.on('open', () => { NET.busy = false; NET.role = 'host'; NET.peer = peer; NET.code = code; NET.myId = 'host';
       if (!NET.rules) NET.rules = { pvp:true, mobs:true }; NET.rules.mode = creative ? 'creative' : 'survival';
-      netStatus(''); renderOnline(); chatSys(`Your server is open. Friends join with code ${code}`); });
+      netStatus(''); renderOnline(); chatSys(`Your server is open. Friends join with code ${code}`); relayHost(code); });
     peer.on('error', err => { if (err.type === 'unavailable-id' && n < 4){ try { peer.destroy(); } catch (e) {} tryOpen(n + 1); } else if (NET.role !== 'host'){ NET.busy = false; netStatus(netErr(err)); try { peer.destroy(); } catch (e) {} } });
     peer.on('connection', conn => { conn.on('data', msg => netHostData(conn, msg)); conn.on('close', () => netDrop(conn.peer)); conn.on('error', () => netDrop(conn.peer)); });
     peer.on('disconnected', () => { if (NET.role === 'host' && NET.peer === peer) try { peer.reconnect(); } catch (e) {} });
@@ -5773,7 +5903,7 @@ async function netHost(){
 }
 function netDrop(id){
   const c = NET.conns.get(id); if (!c) return;
-  NET.conns.delete(id); NET.others.delete(id); netRemoveAv(id);
+  NET.conns.delete(id); NET.others.delete(id); netRemoveAv(id); NET.gone.set(id, { name:c.name, at:performance.now() });   // a last save can still arrive for a while
   netAll({ t:'gone', id }); netSys(`${c.name} left`); renderOnline();
 }
 function netHostData(conn, msg){
@@ -5781,6 +5911,7 @@ function netHostData(conn, msg){
   const id = conn.peer, c = NET.conns.get(id);
   if (msg.t === 'hello'){
     if (c) return;
+    if (msg.ver !== GAME_VER){ netSend(conn, { t:'deny', reason:`Version mismatch: you have ${msg.ver ? 'version ' + String(msg.ver).slice(0, 12) : 'an older version'}, the host has version ${GAME_VER}. You both need the same version of Craftbuild.` }); setTimeout(() => conn.close(), 400); return; }
     if (NET.conns.size >= 7){ netSend(conn, { t:'deny', reason:'The server is full (8 players).' }); setTimeout(() => conn.close(), 400); return; }
     let nm = cleanName(msg.name) || 'Player';
     const taken = n => n.toLowerCase() === NET.name.toLowerCase() || [...NET.conns.values()].some(q => q.name.toLowerCase() === n.toLowerCase());
@@ -5790,12 +5921,13 @@ function netHostData(conn, msg){
     try { const sv = buildSave(); meta = JSON.parse(JSON.stringify(Object.assign({}, sv.meta, { players:[], netPlayers:null }))); body = JSON.stringify(sv.packs); }
     catch (e) { netSend(conn, { t:'deny', reason:"The host's game couldn't send its world." }); NET.conns.delete(id); return; }
     const PIECE = 48000, n = Math.ceil(body.length / PIECE);
-    netSend(conn, { t:'welcome', v:NETV, id, name:nm, host:NET.name, meta, parts:n, me:NET.saves[nm.toLowerCase()] || null, rules:NET.rules });
+    netSend(conn, { t:'welcome', v:NETV, ver:GAME_VER, id, name:nm, host:NET.name, meta, parts:n, me:NET.saves[nm.toLowerCase()] || null, rules:NET.rules });
     chatSys(`${nm} is joining…`);
     (async () => {   // the world goes over in small pieces so big worlds don't choke the link
       for (let i = 0; i < n; i++){
         if (!conn.open || !NET.conns.has(id)) return;
         const dc = conn.dataChannel; while (dc && dc.bufferedAmount > 512 * 1024){ await new Promise(r => setTimeout(r, 30)); if (!conn.open) return; }
+        if (!dc) await new Promise(r => setTimeout(r, 60));   // the relay gets an even pace
         netSend(conn, { t:'part', i, s:body.slice(i * PIECE, (i + 1) * PIECE) });
       }
       netSys(`${nm} joined`, id); renderOnline();
@@ -5828,7 +5960,7 @@ function netKick(name){
   if (NET.role !== 'host') return false;
   for (const [id, c] of NET.conns) if (c.name.toLowerCase() === String(name).trim().toLowerCase()){
     netSend(c.conn, { t:'kick', reason:'The host kicked you from the server.' });
-    setTimeout(() => { try { c.conn.close(); } catch (e) {} netDrop(id); }, 1500);
+    setTimeout(() => { try { c.conn.close(); } catch (e) {} netDrop(id); }, 3000);
     return true;
   }
   return false;
@@ -5843,22 +5975,40 @@ async function netJoin(){
   try { await netLoadLib(); } catch (e) { NET.busy = false; netStatus("Couldn't load the connection code. Check your internet connection."); return; }
   NET.name = netName(); saveNetName();
   const peer = new Peer(netOpts()); NET.peer = peer;
-  const fail = t => { if (NET.role === 'client') return; NET.dl = null; NET.busy = false; netStatus(t); try { peer.destroy(); } catch (e) {} if (NET.peer === peer) NET.peer = null; NET.host = null; };
-  peer.on('error', err => { if (NET.role === 'client') chatSys(netErr(err)); else fail(netErr(err)); });
+  const fail = t => { if (NET.role === 'client') return; NET.dl = null; NET.busy = false; NET.via = ''; relayStop(); netStatus(t); try { peer.destroy(); } catch (e) {} if (NET.peer === peer) NET.peer = null; NET.host = null; };
+  peer.on('error', err => { if (NET.via === 'relay') return; if (NET.role === 'client') chatSys(netErr(err)); else if (err.type === 'peer-unavailable' || err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'browser-incompatible') fail(netErr(err)); else relayJoin(NET.code, fail); });
   peer.on('open', () => {
-    const conn = peer.connect('craftbuild-' + code.toLowerCase(), { reliable:true }); NET.host = conn; NET.code = code;
+    NET.code = code;
+    if (window.__forceRelay){ relayJoin(code, fail); return; }
+    const conn = peer.connect('craftbuild-' + code.toLowerCase(), { reliable:true }); NET.host = conn;
     netStatus('Found the matchmaking service. Linking up with the host…');
-    let to = setTimeout(() => fail("Couldn't link up with the host's game. Check the code and that their game is open. If it still fails, one of your networks may block direct connections (common on school or work Wi-Fi): try another network or a phone hotspot."), 25000);
-    conn.on('open', () => { clearTimeout(to); netStatus('Linked up! Asking to join…'); netSend(conn, { t:'hello', name:NET.name, v:NETV });
+    let to = setTimeout(() => { if (NET.via !== 'relay') relayJoin(code, fail); }, window.__forceRelay ? 300 : 9000);   // direct link blocked? use the backup relay
+    conn.on('open', () => { if (NET.via === 'relay'){ try { conn.close(); } catch (e) {} return; } clearTimeout(to); NET.via = 'direct'; netStatus('Linked up! Asking to join…'); netSend(conn, { t:'hello', name:NET.name, v:NETV, ver:GAME_VER });
       to = setTimeout(() => fail("Linked up, but the host's game didn't reply. Ask them to check their game is still open."), 20000); });
     conn.on('data', msg => { if (msg && (msg.t === 'welcome' || msg.t === 'deny')) clearTimeout(to); NET.dlAt = performance.now(); netClientData(msg); });
-    conn.on('close', () => { if (NET.role === 'client' && !NET.leaving) netLeave('The server closed.'); });
+    conn.on('close', () => { if (NET.via === 'direct' && NET.role === 'client' && !NET.leaving) netLeave('The server closed.'); });
   });
+}
+async function relayJoin(code, fail){
+  NET.via = 'relay'; netStatus("The direct link is blocked. Trying the backup relay…");
+  try { await relayLib(); } catch (e) { fail("The direct link is blocked, and the backup relay couldn't load. Check your internet connection."); return; }
+  let cl = null; for (const url of RELAYS){ cl = await relayConnect(url, 7000); if (cl) break; }
+  if (!cl){ fail("The direct link is blocked, and none of the backup relays could be reached from your network."); return; }
+  if (NET.via !== 'relay' || NET.role){ cl.end(true); return; }
+  const cid = Math.random().toString(36).slice(2, 12); NET.relays = [cl];
+  cl.subscribe(relayTopic(code, 'c/' + cid), { qos:1 });
+  const host = makeVConn('host', m => cl.publish(relayTopic(code, 'h'), JSON.stringify({ cid, m }), { qos:relayQos(m) }), null);
+  NET.host = host; NET.hostAt = performance.now();
+  const to = setTimeout(() => fail("Neither the direct link nor the backup relay reached the host. Check the code, and that the host's game is open and on version " + GAME_VER + '.'), 20000);
+  cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; } NET.hostAt = performance.now(); NET.dlAt = performance.now(); if (m && (m.t === 'welcome' || m.t === 'deny')) clearTimeout(to); netClientData(m); });
+  netStatus('Connected to the backup relay. Asking to join…');
+  host.send({ t:'hello', name:NET.name, v:NETV, ver:GAME_VER });
 }
 async function netClientData(msg){
   if (!msg || typeof msg !== 'object') return;
   if (msg.t === 'blk' && Array.isArray(msg.l) && (NET.dl || NET.joining) && NET.role !== 'client'){ (NET.pend = NET.pend || []).push(msg.l.slice(0, 600)); return; }   // edits made while the world is still downloading: keep them for later
-  if (msg.t === 'deny'){ NET.busy = false; netStatus(String(msg.reason || "Couldn't join.")); try { NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.host = null; return; }
+  if (msg.t === 'deny'){ NET.busy = false; netStatus(String(msg.reason || "Couldn't join.")); try { NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.host = null; NET.via = ''; relayStop(); return; }
+  if (msg.t === 'welcome' && msg.ver !== GAME_VER){ NET.busy = false; NET.via = ''; setTimeout(relayStop, 300); netStatus(`Version mismatch: the host has ${msg.ver ? 'version ' + String(msg.ver).slice(0, 12) : 'an older version'}, you have version ${GAME_VER}. You both need the same version of Craftbuild.`); try { NET.peer.destroy(); } catch (e) {} NET.peer = null; NET.host = null; return; }
   if (msg.t === 'welcome' && msg.parts !== undefined && !msg.packs){
     if (NET.role || NET.dl) return;
     NET.dl = { msg, parts:new Array(msg.parts), got:0 }; NET.dlAt = performance.now(); NET.pend = [];
@@ -5907,13 +6057,14 @@ async function netClientData(msg){
 function netMyData(){ try { return JSON.parse(JSON.stringify(playerSave(players[0]))); } catch (e) { return null; } }
 async function netLeave(reason){
   const role = NET.role; if (!role) return;
-  if (role === 'client') netSend(NET.host, { t:'pdat', d:netMyData() });
+  if (role === 'client'){ netSend(NET.host, { t:'pdat', d:netMyData() }); if (NET.via === 'relay') netSend(NET.host, { t:'bye' }); }
   if (role === 'host') netAll({ t:'kick', reason:'The host closed the server.' });
-  const peer = NET.peer; setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} }, 400);
+  const peer = NET.peer, rel = NET.relays; NET.relays = []; setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} for (const cl of rel || []) try { cl.end(); } catch (e) {} }, 2500);
   for (const id of [...NET.avs.keys()]) netRemoveAv(id);
-  NET.role = null; NET.peer = null; NET.host = null; NET.conns.clear(); NET.others.clear(); NET.q.length = 0; NET.busy = false; NET.dl = null; NET.joining = false; NET.pend = [];
+  NET.role = null; NET.peer = null; NET.host = null; NET.conns.clear(); NET.others.clear(); NET.q.length = 0; NET.busy = false; NET.dl = null; NET.via = ''; NET.joining = false; NET.pend = [];
   if (role === 'client'){
     NET.leaving = true;
+    await new Promise(r => setTimeout(r, 500));   // give your items and goodbye time to reach the host
     const prev = NET.prevWorld; NET.prevWorld = null;
     gs = 'menu'; menu.classList.remove('hidden'); mouseHeld[0] = mouseHeld[2] = false; unlock(); closeChat();
     try { await enterWorld(prev || curWorld, undefined, undefined, true); } catch (e) {}
@@ -5928,7 +6079,7 @@ function netMyState(){
   const pl = players[0], sv = pl.s, p = sv.P;
   const r1 = v => Math.round(v * 100) / 100;
   return { x:r1(p.x), y:r1(p.y), z:r1(p.z), yaw:r1(p.yaw), pitch:r1(p.pitch), d:sv.dim.name, vx:r1(p.vx), vz:r1(p.vz), sw:p.swingT > 0 ? 1 : 0, cr:sv.input && sv.input.crouch && p.onGround ? 1 : 0,
-    h:sv.inv[sv.sel] ? sv.inv[sv.sel].id : 0, o:sv.armor[4] ? sv.armor[4].id : 0, a:sv.armor.slice(0, 4).map(it => it ? it.id : 0), g:p.gliding ? 1 : 0, dead:sv.state === 'dead' || p.spectator || gs !== 'run' && !everStarted ? 1 : 0 };
+    h:sv.inv[sv.sel] ? sv.inv[sv.sel].id : 0, o:sv.armor[4] ? sv.armor[4].id : 0, a:sv.armor.slice(0, 4).map(it => it ? it.id : 0), sk:skinCode(SKINS[0]), g:p.gliding ? 1 : 0, dead:sv.state === 'dead' || p.spectator || gs !== 'run' && !everStarted ? 1 : 0 };
 }
 function netTick(dt){
   if (!NET.role) return;
@@ -5939,6 +6090,8 @@ function netTick(dt){
     if (NET.role === 'host'){ const list = [{ id:'host', name:NET.name, st }]; for (const [id, c] of NET.conns) if (c.st) list.push({ id, name:c.name, st:c.st }); netAll({ t:'sts', tod, day, list }); }
     else netSend(NET.host, { t:'st', s:st });
   }
+  if (NET.role === 'host') for (const vc of [...NET.vconns.values()]) if (performance.now() - vc.lastAt > 30000) vc.close();   // relay players who went quiet
+  if (NET.role === 'client' && NET.via === 'relay' && performance.now() - (NET.hostAt || 0) > 30000){ netLeave('Lost the connection to the server.'); return; }
   if (NET.role === 'client' && NET.pdT > 8){ NET.pdT = 0; netSend(NET.host, { t:'pdat', d:netMyData() }); }
   for (const [id, o] of NET.others) netSyncAv(id, o);
 }
@@ -5991,6 +6144,7 @@ function netAnimAv(m, dt){
       parts.forEach(q => { q.visible = on; q.traverse(x => { if (x.material && x.material.color){ x.material.userData.base = col; x.material.color.setHex(col); } }); }); });
     m.wings.visible = !!(ar[1] && ARMOR[ar[1]] && ARMOR[ar[1]].glider);
   }
+  if (st.sk && m.skinKey !== st.sk){ const k = skinFromCode(st.sk); if (k) applySkin(m, k); else m.skinKey = st.sk; }
   if (m.hurtT > 0) m.hurtT -= dt;
 }
 function netHit(m, dmg){
@@ -6027,14 +6181,14 @@ function renderOnline(){
   netEl('netidle').hidden = live; netEl('netlive').hidden = !live;
   netEl('openonline').textContent = NET.role === 'host' ? `Online · hosting ${NET.code}` : NET.role === 'client' ? `Online · on ${NET.hostName}'s server` : 'Online';
   if (!live) return;
-  netEl('netinfo').textContent = NET.role === 'host' ? 'Your server is open. Friends type this code under Online → Join:' : `You're on ${NET.hostName}'s server.`;
+  netEl('netinfo').textContent = NET.role === 'host' ? `Your server is open (version ${GAME_VER}). Friends type this code under Online → Join:` : `You're on ${NET.hostName}'s server (version ${GAME_VER}, ${NET.via === 'relay' ? 'through the backup relay' : 'direct link'}).`;
   netEl('netbig').textContent = NET.role === 'host' ? NET.code : '';
   netEl('netrules').hidden = NET.role !== 'host';
   netEl('netpvp').checked = NET.rules.pvp; netEl('netmobs').checked = NET.rules.mobs; netEl('netmode').value = NET.rules.mode;
   const box = netEl('netplayers'); box.textContent = '';
   const row = (name, tag, kick) => { const r = document.createElement('div'); r.className = 'netpl'; const s = document.createElement('span'); s.textContent = name + (tag ? '  (' + tag + ')' : ''); r.appendChild(s);
     if (kick){ const b = document.createElement('button'); b.className = 'ghost'; b.textContent = 'Kick'; b.addEventListener('click', kick); r.appendChild(b); } box.appendChild(r); };
-  if (NET.role === 'host'){ row(NET.name, 'you, host'); for (const c of NET.conns.values()) row(c.name, '', () => { netKick(c.name); }); }
+  if (NET.role === 'host'){ row(NET.name, 'you, host'); for (const c of NET.conns.values()) row(c.name, c.conn && c.conn.relay ? 'relay' : '', () => { netKick(c.name); }); }
   else { row(NET.name, 'you'); for (const [id, o] of NET.others) row(o.name, id === 'host' ? 'host' : ''); }
   netEl('netstop').textContent = NET.role === 'host' ? 'Stop hosting' : 'Leave server';
 }
@@ -6082,7 +6236,8 @@ function sendChat(text){
 function chatCommand(t){
   const [cmd, ...rest] = t.slice(1).split(/\s+/), arg = rest.join(' ').trim(), c = (cmd || '').toLowerCase();
   if (c === 'list' || c === 'players'){ if (!NET.role){ chatSys("You're not on a server."); return; } const names = NET.role === 'host' ? [NET.name, ...[...NET.conns.values()].map(q => q.name)] : [NET.name, ...[...NET.others.values()].map(o => o.name)]; chatSys(`Online (${names.length}): ${names.join(', ')}`); return; }
-  if (c === 'help'){ chatSys('Commands: /list' + (NET.role === 'host' ? ', /kick name, /pvp on|off, /mobs on|off, /mode survival|creative' : '') + '. Anything else is sent as chat.'); return; }
+  if (c === 'version'){ chatSys('Craftbuild version ' + GAME_VER); return; }
+  if (c === 'help'){ chatSys('Commands: /list, /version' + (NET.role === 'host' ? ', /kick name, /pvp on|off, /mobs on|off, /mode survival|creative' : '') + '. Anything else is sent as chat.'); return; }
   if (NET.role !== 'host'){ chatSys(NET.role ? 'Only the host can use that. Try /help' : 'Try /help'); return; }
   if (c === 'kick'){ chatSys(netKick(arg) ? `Kicked ${arg}` : `No player called ${arg}`); return; }
   if (c === 'pvp' || c === 'mobs'){ const on = /^(on|true|yes|1)$/i.test(arg), off = /^(off|false|no|0)$/i.test(arg); if (!on && !off){ chatSys(`Use /${c} on or /${c} off`); return; } netSetRule(c, on); return; }
@@ -6093,6 +6248,41 @@ chatIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'En
 chatIn.addEventListener('keyup', e => e.stopPropagation());
 quickEl.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b){ sendChat(QUICK[+b.dataset.q]); closeChat(); } });
 window.addEventListener('beforeunload', () => { if (NET.role === 'client') netSend(NET.host, { t:'pdat', d:netMyData() }); });
+
+// ---- skin screen ----
+let skinFor = 0;
+function drawSkinPreview(k){
+  const cv = netEl('skincv'), c = cv.getContext('2d'), hx = v => '#' + v.toString(16).padStart(6, '0');
+  c.clearRect(0, 0, 48, 96); const r = (x, y, w, h, col) => { c.fillStyle = hx(col); c.fillRect(x, y, w, h); };
+  r(12, 4, 24, 24, k.skin);                                                    // head
+  if (k.style === 'short' || k.style === 'long') r(11, 2, 26, 7, k.hair);
+  if (k.style === 'long'){ r(10, 6, 4, 22, k.hair); r(34, 6, 4, 22, k.hair); }
+  if (k.style === 'cap'){ r(11, 1, 26, 8, k.shirt); r(15, 8, 18, 3, k.shirt); }
+  r(17, 14, 4, 4, k.eyes); r(27, 14, 4, 4, k.eyes);
+  r(12, 28, 24, 32, k.shirt); r(4, 28, 8, 28, k.shirt); r(36, 28, 8, 28, k.shirt);   // body, arms
+  r(4, 52, 8, 8, k.skin); r(36, 52, 8, 8, k.skin);                                    // hands
+  r(12, 60, 11, 30, k.pants); r(25, 60, 11, 30, k.pants);
+  r(12, 86, 11, 8, k.shoes); r(25, 86, 11, 8, k.shoes);
+}
+function skinChanged(){
+  saveSkins(); drawSkinPreview(SKINS[skinFor]);
+  const pl = players[skinFor]; if (pl) applySkin(pl.avatar, SKINS[skinFor]);
+  netEl('skinopts').querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', String(SKINS[skinFor][b.dataset.f]) === b.dataset.v));
+}
+function skinRandom(){ const k = SKINS[skinFor], pick = a => a[Math.floor(Math.random() * a.length)]; for (const f in SKIN_PAL) k[f] = pick(SKIN_PAL[f]); k.style = pick(SKIN_STYLES); skinChanged(); }
+function renderSkin(){
+  document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === skinFor));
+  const box = netEl('skinopts'); box.textContent = '';
+  const row = label => { const r = document.createElement('div'); r.className = 'skinrow'; const l = document.createElement('span'); l.className = 'note'; l.textContent = label; const w = document.createElement('div'); w.className = 'sw'; r.append(l, w); box.appendChild(r); return w; };
+  const names = { skin:'Skin', hair:'Hair', eyes:'Eyes', shirt:'Shirt', pants:'Pants', shoes:'Shoes' };
+  for (const f in SKIN_PAL){ const w = row(names[f]); for (const col of SKIN_PAL[f]){ const b = document.createElement('button'); b.style.background = '#' + col.toString(16).padStart(6, '0'); b.dataset.f = f; b.dataset.v = String(col); b.setAttribute('aria-label', names[f]); b.addEventListener('click', () => { SKINS[skinFor][f] = col; skinChanged(); }); w.appendChild(b); } }
+  const ws = row('Hair style'); for (const st of SKIN_STYLES){ const b = document.createElement('button'); b.className = 'txt'; b.textContent = st[0].toUpperCase() + st.slice(1); b.dataset.f = 'style'; b.dataset.v = st; b.addEventListener('click', () => { SKINS[skinFor].style = st; skinChanged(); }); ws.appendChild(b); }
+  const wp = row('Presets'); for (const p of SKIN_PRESETS){ const b = document.createElement('button'); b.className = 'txt'; b.textContent = p.name; b.addEventListener('click', () => { SKINS[skinFor] = cleanSkin(p, skinFor); skinChanged(); }); wp.appendChild(b); }
+  { const b = document.createElement('button'); b.className = 'txt'; b.textContent = 'Random (X)'; b.addEventListener('click', skinRandom); wp.appendChild(b); }
+  skinChanged();
+}
+netEl('openskin').addEventListener('click', () => showCover('skin'));
+document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { skinFor = +b.dataset.sp; renderSkin(); }));
 
 function frame(now){
   requestAnimationFrame(frame);
@@ -6150,7 +6340,7 @@ function frame(now){
     if (pano){ const sy = Math.max(P.y + 8, surfaceY(Math.floor(P.x), Math.floor(P.z)) + 14); camera.position.set(P.x, sy, P.z); camera.rotation.set(-.2, P.yaw, 0); }
     if (P.view > 0 && !pano) camera.layers.enable(1 + curPl.idx); else camera.layers.disable(1 + curPl.idx);
     const spd = Math.hypot(P.vx, P.vy, P.vz);
-    const fov = P.bowT > 0 ? 75 - 14 * Math.min(1, P.bowT) : P.chargeT >= .4 ? 72 + Math.min(16, Math.hypot(P.vx, P.vz) * 2) : P.lungeT > 0 ? 90 : P.gliding ? 75 + Math.min(22, spd * .6) : (P.sprinting && live ? 83 : 75);
+    const fov = P.bowT > 0 ? 75 - 14 * Math.min(1, P.bowT / BOW_FULL) : P.chargeT >= .4 ? 72 + Math.min(16, Math.hypot(P.vx, P.vz) * 2) : P.lungeT > 0 ? 90 : P.gliding ? 75 + Math.min(22, spd * .6) : (P.sprinting && live ? 83 : 75);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 8);
     camera.aspect = vw / H; camera.updateProjectionMatrix();
     updateTarget();

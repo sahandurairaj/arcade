@@ -19,7 +19,7 @@
     return /^spacebot-/.test(k) ||                                   // Spacebot: 3 slots + progress
       /^arcade-(fav|stats|ach|recent)-v1$/.test(k) ||                // favourites, XP/stats, achievements, Continue playing
       /^arcade-controller-v1(:[a-z]+)?$/.test(k) ||                  // controller settings
-      /^cubeworks-(worlds|settings|name)$/.test(k) ||                      // Craftbuild: world list, settings
+      /^cubeworks-(worlds|settings|name|skins)$/.test(k) ||                      // Craftbuild: world list, settings
       /^bowl-/.test(k) ||                                            // Holiday bowling: best scores, level, theme
       /^ninjabop\./.test(k) ||
       /^bbf-/.test(k) ||
