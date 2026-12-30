@@ -6078,7 +6078,8 @@ async function netLeave(reason){
 function netMyState(){
   const pl = players[0], sv = pl.s, p = sv.P;
   const r1 = v => Math.round(v * 100) / 100;
-  return { x:r1(p.x), y:r1(p.y), z:r1(p.z), yaw:r1(p.yaw), pitch:r1(p.pitch), d:sv.dim.name, vx:r1(p.vx), vz:r1(p.vz), sw:p.swingT > 0 ? 1 : 0, cr:sv.input && sv.input.crouch && p.onGround ? 1 : 0,
+  NET.seq = ((NET.seq || 0) + 1) % 1e9;
+  return { q:NET.seq, tm:Math.round(performance.now()), x:r1(p.x), y:r1(p.y), z:r1(p.z), yaw:r1(p.yaw), pitch:r1(p.pitch), d:sv.dim.name, vx:r1(p.vx), vz:r1(p.vz), sw:p.swingT > 0 ? 1 : 0, cr:sv.input && sv.input.crouch && p.onGround ? 1 : 0,
     h:sv.inv[sv.sel] ? sv.inv[sv.sel].id : 0, o:sv.armor[4] ? sv.armor[4].id : 0, a:sv.armor.slice(0, 4).map(it => it ? it.id : 0), sk:skinCode(SKINS[0]), g:p.gliding ? 1 : 0, dead:sv.state === 'dead' || p.spectator || gs !== 'run' && !everStarted ? 1 : 0 };
 }
 function netTick(dt){
@@ -6116,14 +6117,42 @@ function netSyncAv(id, o){
   if (!m){ withDim(d, () => spawnMob('netp', st.x, st.y, st.z)); m = mobs[mobs.length - 1]; m.netId = id; m.netName = ''; m.yaw = st.yaw || 0; NET.avs.set(id, m); }
   if (m.netName !== o.name){ m.netName = o.name; setTag(m, o.name, '#ffffff'); }
   m.nst = st;
+  const key = st.q !== undefined ? st.q : st.x + ',' + st.y + ',' + st.z + ',' + st.yaw;
+  if (m.lastQ !== key){   // a fresh update: remember where they were and when it arrived
+    m.lastQ = key; const now = performance.now(), b = m.buf || (m.buf = []);
+    // time each update by when it was SENT (their clock, matched to ours), not when it arrived: the internet delivers unevenly
+    let t = now;
+    if (typeof st.tm === 'number' && isFinite(st.tm)){
+      const off = now - st.tm; m.off = m.off === undefined || off < m.off ? off : m.off + (off - m.off) * .002;
+      t = st.tm + m.off; m.late = Math.max((m.late || 0) * .995, now - t);   // how late updates can turn up on this link
+      if (b.length && t <= b[b.length - 1].t) t = b[b.length - 1].t + 1;
+    }
+    b.push({ t, x:st.x, y:st.y, z:st.z, yaw:st.yaw || 0 }); if (b.length > 24) b.shift();
+    if (b.length > 1){ const gap = t - b[b.length - 2].t; m.gapAvg = m.gapAvg ? m.gapAvg * .9 + gap * .1 : gap; }
+  }
 }
 function netRemoveAv(id){ const m = NET.avs.get(id); if (m && !m.dead) removeMob(m); NET.avs.delete(id); }
 function netAnimAv(m, dt){
   const st = m.nst; if (!st) return;
-  const k = Math.min(1, dt * 14);
-  if (Math.hypot(st.x - m.x, st.y - m.y, st.z - m.z) > 8){ m.x = st.x; m.y = st.y; m.z = st.z; }
-  m.x += (st.x - m.x) * k; m.y += (st.y - m.y) * k; m.z += (st.z - m.z) * k;
-  let dy = (st.yaw || 0) - m.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.yaw += dy * k;
+  // smooth movement: show them about two updates behind and slide between updates, so uneven internet timing doesn't make them stutter
+  const b = m.buf || [], now = performance.now(), delay = Math.max(110, Math.min(450, m.late !== undefined ? m.late + (m.gapAvg || 100) * .6 + 30 : (m.gapAvg || 100) * 2.2)), rt = now - delay;
+  let tx = st.x, ty = st.y, tz = st.z, tyaw = st.yaw || 0;
+  if (b.length){
+    const last = b[b.length - 1];
+    if (rt <= b[0].t){ tx = b[0].x; ty = b[0].y; tz = b[0].z; tyaw = b[0].yaw; }
+    else if (rt >= last.t){   // ran past the newest update: keep going the way they were moving, briefly
+      const ex = Math.min(.2, (rt - last.t) / 1000); tx = last.x + (st.vx || 0) * ex; ty = last.y; tz = last.z + (st.vz || 0) * ex; tyaw = last.yaw;
+    } else {
+      let i = b.length - 2; while (i > 0 && b[i].t > rt) i--;
+      const a = b[i], c = b[i + 1], f = (rt - a.t) / Math.max(1, c.t - a.t);
+      if (Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z) > 8){ tx = c.x; ty = c.y; tz = c.z; }   // a teleport, not a walk
+      else { tx = a.x + (c.x - a.x) * f; ty = a.y + (c.y - a.y) * f; tz = a.z + (c.z - a.z) * f; }
+      let da = c.yaw - a.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); tyaw = a.yaw + da * f;
+    }
+  }
+  if (Math.hypot(tx - m.x, ty - m.y, tz - m.z) > 8){ m.x = tx; m.y = ty; m.z = tz; }
+  const k = Math.min(1, dt * 30); m.x += (tx - m.x) * k; m.y += (ty - m.y) * k; m.z += (tz - m.z) * k;
+  let dy = tyaw - m.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.yaw += dy * Math.min(1, dt * 20);
   m.vx = m.vy = m.vz = 0; m.onGround = true;
   m.g.visible = m.g.visible && !st.dead;
   m.g.position.set(m.x, m.y - (st.cr ? .12 : 0), m.z); m.g.rotation.order = 'YXZ'; m.g.rotation.y = m.yaw; m.g.rotation.x = st.g ? -1.25 : 0;
