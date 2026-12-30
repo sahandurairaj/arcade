@@ -270,6 +270,9 @@ body.menu-open .pview .bottom,body.menu-open .pview .status,body.menu-open .pvie
 #chat{position:fixed;left:12px;bottom:clamp(96px,17vh,140px);width:min(440px,62vw);z-index:40;pointer-events:none;font:clamp(12px,1.9vh,15px)/1.35 'Rubik',sans-serif}
 #chatlog div{background:rgba(0,0,0,.5);color:#fff;padding:2px 8px;margin-top:2px;border-radius:3px;transition:opacity .8s;word-wrap:break-word}
 #chatlog div.sys{color:#ffe28a}
+#chatlog div.pm{color:#e7b6ff}
+#chatto{pointer-events:auto;font:inherit;padding:6px 10px;margin-right:4px;background:rgba(60,20,90,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:3px;cursor:pointer;white-space:nowrap}
+#chatto.all{background:rgba(0,0,0,.7)}
 #chatlog div.old{opacity:0}
 #chat.open #chatlog div.old{opacity:1}
 #chatbox{display:none;pointer-events:auto;margin-top:4px}
@@ -463,7 +466,7 @@ body.menu-open #chat{display:none}
   </div>
 </div>
 
-<div id="chat"><div id="chatlog"></div><div id="chatbox"><input id="chatin" maxlength="140" placeholder="Say something, or /help" autocomplete="off"></div><div id="quick"></div></div>
+<div id="chat"><div id="chatlog"></div><div id="chatbox"><button id="chatto" class="all" title="Who gets your message (Tab to change)">To: Everyone</button><input id="chatin" maxlength="140" placeholder="Say something, or /help" autocomplete="off"></div><div id="quick"></div></div>
 <div id="menu" class="overlay">
   <div class="cover-home" data-view="home">
     <div class="logo"><h1 id="ttl">Craftbuild<small>SURVIVAL</small></h1><span class="splash" id="splash" aria-hidden="true"></span></div>
@@ -476,7 +479,7 @@ body.menu-open #chat{display:none}
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver" id="coverver">Craftbuild 3.5.0</div>
+    <div class="cover-ver" id="coverver">Craftbuild 3.6.0</div>
     <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
   </div>
   <div class="card cover-panel" data-view="help" role="dialog" aria-label="How to play" hidden>
@@ -517,7 +520,7 @@ body.menu-open #chat{display:none}
         <p class="note" id="netinfo"></p><div class="netbig" id="netbig"></div>
         <div class="netrules" id="netrules"><label><input type="checkbox" id="netpvp"> PvP</label><label><input type="checkbox" id="netmobs"> Mobs</label><label>Mode <select id="netmode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label></div>
         <div id="netplayers"></div>
-        <div class="netsayrow"><input id="netsay" class="netin" maxlength="140" placeholder="Chat with everyone…"><button class="ghost" id="netsaybtn">Send</button></div>
+        <div class="netsayrow"><select id="netsayto" class="netin"><option value="">To: Everyone</option></select><input id="netsay" class="netin" maxlength="140" placeholder="Type a message…"><button class="ghost" id="netsaybtn">Send</button></div>
         <div class="setfoot"><button class="ghost" id="netstop">Leave</button></div>
       </div>
       <p class="note" id="netstatus"></p>
@@ -4921,7 +4924,7 @@ const HELP_PAGES = [{"sec": "controls", "html": "<h3>Controller</h3><div class=\
 {"sec": "guide", "html": "<h3>Worlds</h3><p class=\"note\">Open <strong>Worlds</strong> on the cover (RB on a controller) to keep several separate worlds. Each one has its own land, backpack, armor and day count, and saves on its own. Type a name and an optional seed and pick Create world, or press Y for a quick new one. Pick Play to switch (D-pad to choose, A to play). To delete a world, press Delete (X) twice. You can't delete the world you're in, so switch away from it first.</p>"},
 {"sec": "guide", "html": "<h3>Explodos</h3><p class=\"note\"><strong>Explodos</strong> are walking powder kegs: red and charcoal barrels with a fizzing wick on top. They roam at night and lurk in dark caves. Hit one and its fuse lights: you have about 1 second to get away before it blows. They don't chase you, they just wander around, and one never goes off on its own: walking right up to one is safe, only a hit (or another blast) lights it. The blast hurts a lot up close (armor and a raised shield help), throws you back, tears a crater in the ground, and sets off any other Explodos nearby. Arrows are the safe way to deal with them. One killed before it blows drops coal, and half the time a <strong>Totem of Revival</strong>: hold it in either hand and the next hit that would kill you uses it up instead. You come back with 1 heart, your fire goes out, and you heal quickly for 10 seconds. It can't save you from falling out of the world. Turn off <em>Explodos break blocks</em> in Settings to keep your builds safe.</p>"},
 {"sec": "guide", "html": "<h3>Hell</h3><p class=\"note\">Is home to <strong>Flares</strong>, smouldering rock creatures. They leave you alone until you hit one or look straight at one, and then only that Flare comes after you, and each hit sets you on fire for 3 seconds (jump in water to put it out). Flares drop <strong>flare rods</strong>: turn a rod into 2 flare powder, then mix 1 flare powder with 1 Gloom pearl to make a <strong>Heart of End</strong>.</p>"}, {"sec": "guide", "html": "<h3>Crafting table</h3><p class=\"note\">Your backpack can only make planks, torches, thatch, flare powder, Hearts of End and the table itself (4 planks). Use a crafting table for everything else (LT on it; crouch to place blocks against it). Every village house has one.</p>"}, {"sec": "guide", "html": "<h3>Shield</h3><p class=\"note\">6 planks + 1 iron. Put it in your <strong>off-hand</strong> (the dashed slot left of your hotbar), then hold LT or right-click with a weapon, tool or empty main hand to block hits from the front, like in Java. The off-hand holds any item: when your main hand has nothing to use, LT places blocks or torches from it, eats food from it, or fires rockets and throws pearls from it. Swap hands with F, or X (\u25a1 on PlayStation). Any axe hit on a raised shield knocks it down for 5 seconds, yours included.</p>"}, {"sec": "guide", "html": "<h3>The End</h3><p class=\"note\">Use a Heart of End (LT) in the overworld and it flies toward the nearest hidden <strong>sanctum</strong>, an underground brick room (the game's strongholds). There's one for about every 10 villages, buried 70 to 130 blocks from its village. When it dives into the ground, dig down. Put a Heart of End into each of the 12 gate frames (some already have one) to open the End gate, then step in. The End is a floating island of pale voidstone with obsidian spires, peaceful Wisps that drop Gloom pearls (they leave you alone until you hit one, then that Wisp comes after you), and a treasure chest beside the return gate in the middle. A <strong>Void crystal</strong> floats over each of the 8 obsidian pillars: while the Voidwyrm flies near one, a pink beam heals it. Hit a crystal or shoot it with an arrow or disc and it explodes (stand back), and blowing up the one that is healing it hurts the Voidwyrm too. The return gate stays empty until the Voidwyrm is beaten, so the only way home before then is to win (or die). Guarding it all is the <strong>Voidwyrm</strong>, a huge horned dragon in violet-black scales. It circles the island, spits glowing orbs, dives at you and sometimes lands beside the gate to bite.</p>"}, {"sec": "guide", "html": "<h3>Durability</h3><p class=\"note\">Tools, weapons, armor, shields and fire starters wear out with use (glider wings never break), shown by a coloured bar under the item that goes from green to red. Mining and hitting wear tools, taking hits wears armor, blocking wears your shield. When the bar runs out the item breaks. A <strong>fire starter</strong> (1 iron + 1 cobblestone) works like flint and steel: light a fire on a block (it burns out after a while, but forever on hellrock), set a mob alight (a Tusker that dies burning drops roasted meat), light an Explodo's fuse, or open a Hell gate. Each use costs 1 durability. Stone tools last 132 uses, iron 251 and diamond 1,562.</p>"}, {"sec": "guide", "html": "<h3>Java tricks</h3><p class=\"note\"><strong>Sprint-jump</strong> for a burst of speed, and hold forward plus sideways in the air (the <strong>45\u00b0 strafe</strong>) to go even faster. Your speed shows under the coordinates. <strong>Bridging</strong> works like Bedrock: hold a block, look straight ahead (or a little down) off an edge and hold LT. Blocks keep appearing in front of your feet, so you can walk or even sprint across a gap without crouching or looking down. <strong>Corner clip</strong>: crouch and push diagonally into an inside corner for a moment to sink into the seam. <strong>Water bucket clutch</strong>: pour water on the ground just before you land from a big fall. <strong>Boat clutch</strong>: drop a boat under you while falling and land in it. Either one cancels the fall damage. <strong>Boats</strong> (5 planks) cruise on water and slide at up to 40 blocks a second on ice. <strong>Obsidian boats</strong> (5 obsidian, at a crafting table) also float on lava and keep you safe from it while you ride, so you can cross Hell's lava seas. A wooden boat burns up the moment it touches lava. Steer with the left stick or W A S D, and crouch to get out.</p>"},
-{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. If your networks block a direct link, the game switches to a free backup relay by itself. Everyone needs the same version (shown on the main menu and the Online screen). Press <strong>T</strong> or tap <strong>D-pad up</strong> to chat (D-pad left switches camera view). Your skin (main menu → Skin) shows to everyone. The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
+{"sec": "guide", "html": "<h3>Online servers</h3><p class=\"note\">Play together over the internet, free, with no accounts. <strong>Host</strong>: open a world, go to <strong>Online</strong> and choose Host this world. You get a 6-letter code. <strong>Join</strong>: type the code under Online and choose Join. The host's game is the server, so it has to stay open. Edits save in the host's world. Your items come back when you rejoin. If your networks block a direct link, the game switches to a free backup relay by itself. To message one person, press Tab in the chat box (or LB/RB with a controller) to pick them, or type <strong>/msg name message</strong>; <strong>/r</strong> replies. Everyone needs the same version (shown on the main menu and the Online screen). Press <strong>T</strong> or tap <strong>D-pad up</strong> to chat (D-pad left switches camera view). Your skin (main menu → Skin) shows to everyone. The host can set PvP, mobs and game mode, kick players, or type <strong>/help</strong> in chat. Up to 8 players.</p>"},
 {"sec": "guide", "html": "<h3>PvP techniques</h3><p class=\"note\"><strong>Attribute swap</strong>: charge your weapon, then switch items and hit within 0.2 seconds. The hit keeps your old weapon\'s charge but deals the new one\'s damage, so you can charge a sword and land a full axe hit. <strong>W-tap</strong>: a fully charged sprinting hit knocks the target back much further, then stops your sprint. Let go of forward and press it again to sprint for the next one. Swap your off-hand with X (\u25a1) or F.</p>"},
 {"sec": "guide", "html": "<h3>PvP: knockback and spacing</h3><p class=\"note\"><strong>Cooldown pacing</strong>: swing when the bar under the crosshair is at least 80% full. <strong>Sprint reset</strong>: after a sprint hit, let go of forward (or tap back) and press it again so your next hit is a sprint hit too. <strong>Sweep</strong>: a full sword swing while standing still or walking also clips everything around the target for 1 damage, with little knockback. <strong>Strafing</strong>: circle your opponent so their swings miss. <strong>Jump reset</strong>: jump the moment you get hit and most of the knockback is cancelled. <strong>Hit-selecting</strong>: hold your first swing a moment so they hit you first, then counter. The best bots do all of these.</p>"},
 {"sec": "guide", "html": "<h3>PvP: crits and shields</h3><p class=\"note\"><strong>Jump crits</strong> do 1.5 times the damage: hit while falling, not sprinting. <strong>Punish crit</strong>: when a hit knocks you up, swing on the way down. <strong>Crit deflection</strong>: a grounded sprint hit on someone mid-jump knocks them extra far. <strong>Uppercut</strong>: hit just as you leave the ground to chase someone down. An <strong>axe</strong> hit on a raised shield knocks it down for 5 seconds, so open with an axe and swap to your sword. Raise your shield just before a hit to block all of it, then drop it to swing back.</p>"},
@@ -5312,6 +5315,7 @@ function handleInput(gp, dt){
     zeroInput();
     if (edge(14) || edge(12)){ quickSel = (quickSel + QUICK.length - 1) % QUICK.length; drawQuick(); }
     if (edge(15) || edge(13)){ quickSel = (quickSel + 1) % QUICK.length; drawQuick(); }
+    if (edge(4)) cycleChatTo(-1); if (edge(5)) cycleChatTo(1);   // LB/RB: who gets it
     if (edge(0)){ sendChat(QUICK[quickSel]); closeChat(); }
     if (edge(1) || edge(9)) closeChat();
     done(); return;
@@ -5840,7 +5844,7 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1, GAME_VER = '3.5.0';   // bump GAME_VER with every update: players on a server must match
+const NETV = 1, GAME_VER = '3.6.0';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
   rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
@@ -5976,7 +5980,13 @@ function netHostData(conn, msg){
   else if (msg.t === 'blk' && Array.isArray(msg.l)){ const l = msg.l.slice(0, 600); netApplyBlocks(l); netAll({ t:'blk', l }, id); }
   else if (msg.t === 'hit'){ const h = { t:'hit', to:msg.to, dmg:msg.dmg, fx:msg.fx, fz:msg.fz, axe:!!msg.axe, stun:Math.min(1, +msg.stun || 0), from:c.name }; if (msg.to === 'host') netGotHit(h); else { const tc = NET.conns.get(msg.to); if (tc) netSend(tc.conn, h); } }
   else if (msg.t === 'chat'){ const text = String(msg.text || '').slice(0, 140); if (!text) return;
-    if (msg.sys){ chatSys(text); netAll({ t:'chat', sys:true, text }, id); } else { chatLine(c.name, text); netAll({ t:'chat', from:c.name, text }, id); } }
+    if (msg.sys){ chatSys(text); netAll({ t:'chat', sys:true, text }, id); }
+    else if (msg.to){   // a private message: only the one person sees it
+      const to = String(msg.to).toLowerCase();
+      if (to === NET.name.toLowerCase()) chatPM(c.name, NET.name, text, false);
+      else { const tc = [...NET.conns.values()].find(q => q.name.toLowerCase() === to); if (tc) netSend(tc.conn, { t:'chat', from:c.name, text, pm:true }); else netSend(c.conn, { t:'chat', sys:true, text:`No player called ${String(msg.to).slice(0, 16)} is online.` }); }
+    }
+    else { chatLine(c.name, text); netAll({ t:'chat', from:c.name, text }, id); } }
   else if (msg.t === 'pdat' && msg.d && typeof msg.d === 'object') NET.saves[c.name.toLowerCase()] = msg.d;
 }
 // a line everyone sees (and the host)
@@ -6086,7 +6096,7 @@ async function netClientData(msg){
   }
   else if (msg.t === 'blk' && Array.isArray(msg.l)) netApplyBlocks(msg.l);
   else if (msg.t === 'hit') netGotHit(msg);
-  else if (msg.t === 'chat'){ if (msg.sys) chatSys(String(msg.text || '').slice(0, 140)); else chatLine(cleanName(msg.from) || 'Player', msg.text); }
+  else if (msg.t === 'chat'){ if (msg.sys) chatSys(String(msg.text || '').slice(0, 140)); else if (msg.pm) chatPM(cleanName(msg.from) || 'Player', NET.name, msg.text, false); else chatLine(cleanName(msg.from) || 'Player', msg.text); }
   else if (msg.t === 'rules') netApplyRules(msg.rules);
   else if (msg.t === 'kick') netLeave(String(msg.reason || 'You were kicked from the server.'));
   else if (msg.t === 'gone'){ NET.others.delete(msg.id); netRemoveAv(msg.id); }
@@ -6260,6 +6270,8 @@ function renderOnline(){
   if (NET.role === 'host'){ row(NET.name, 'you, host'); for (const c of NET.conns.values()) row(c.name, c.conn && c.conn.relay ? 'relay' : '', () => { netKick(c.name); }); }
   else { row(NET.name, 'you'); for (const [id, o] of NET.others) row(o.name, id === 'host' ? 'host' : ''); }
   netEl('netstop').textContent = NET.role === 'host' ? 'Stop hosting' : 'Leave server';
+  const sel = netEl('netsayto'), keep = sel.value; sel.textContent = ''; for (const n of ['', ...netNames()]){ const o = document.createElement('option'); o.value = n; o.textContent = 'To: ' + (n || 'Everyone'); sel.appendChild(o); } sel.value = netNames().includes(keep) ? keep : '';
+  if (chatTo && !netNames().some(n => n.toLowerCase() === chatTo.toLowerCase())) setChatTo('');
 }
 netEl('openonline').addEventListener('click', () => showCover('online'));
 netEl('nethost').addEventListener('click', netHost);
@@ -6268,9 +6280,9 @@ netEl('netstop').addEventListener('click', () => netLeave());
 netEl('netpvp').addEventListener('change', e => netSetRule('pvp', e.target.checked));
 netEl('netmobs').addEventListener('change', e => netSetRule('mobs', e.target.checked));
 netEl('netmode').addEventListener('change', e => netSetRule('mode', e.target.value));
-netEl('netsaybtn').addEventListener('click', () => { sendChat(netEl('netsay').value); netEl('netsay').value = ''; });
+netEl('netsaybtn').addEventListener('click', () => { sendChat(netEl('netsay').value, netEl('netsayto').value); netEl('netsay').value = ''; });
 ['netname', 'netcode', 'netsay'].forEach(i => netEl(i).addEventListener('keydown', e => { e.stopPropagation();
-  if (e.key === 'Enter'){ if (i === 'netcode') netJoin(); if (i === 'netsay'){ sendChat(netEl('netsay').value); netEl('netsay').value = ''; } } }));
+  if (e.key === 'Enter'){ if (i === 'netcode') netJoin(); if (i === 'netsay'){ sendChat(netEl('netsay').value, netEl('netsayto').value); netEl('netsay').value = ''; } } }));
 netEl('netname').addEventListener('change', saveNetName);
 
 // ---- chat ----
@@ -6290,31 +6302,67 @@ const chatSys = t => chatAdd(null, String(t || '').slice(0, 160), true);
 function drawQuick(){ quickEl.querySelectorAll('[data-q]').forEach((b, i) => b.classList.toggle('on', i === quickSel)); }
 function openChat(pad){
   if (chatOpen || gs !== 'run') return;
+  if (chatTo && !netNames().some(n => n.toLowerCase() === chatTo.toLowerCase())) setChatTo(''); else setChatTo(chatTo);
   chatOpen = true; chatEl.classList.add('open'); chatEl.classList.toggle('pad', !!pad); quickSel = 0; drawQuick();
   keys.clear(); mouseHeld[0] = mouseHeld[2] = false;
   if (!pad){ chatIn.value = ''; setTimeout(() => chatIn.focus(), 0); }
 }
 function closeChat(){ chatOpen = false; chatEl.classList.remove('open', 'pad'); chatIn.blur(); keys.clear(); }
-function sendChat(text){
+// everyone online but you, by name
+function netNames(){ if (!NET.role) return []; return NET.role === 'host' ? [...NET.conns.values()].map(q => q.name) : [...NET.others.values()].map(o => o.name); }
+function sendChat(text, to){
   text = String(text || '').trim().slice(0, 140); if (!text) return;
   if (text[0] === '/'){ chatCommand(text); return; }
+  if (to === undefined) to = chatTo;
+  if (!NET.role){ chatLine(NET.name || netName(), text); chatSys("You're not on a server, so only you can see this. Host or join one under Online."); return; }
+  if (to){ sendPM(to, text); return; }
   chatLine(NET.name || netName(), text);
-  if (!NET.role){ chatSys("You're not on a server, so only you can see this. Host or join one under Online."); return; }
   if (NET.role === 'host') netAll({ t:'chat', from:NET.name, text }); else netSend(NET.host, { t:'chat', text });
+}
+function sendPM(to, text){
+  const who = netNames().find(n => n.toLowerCase() === String(to).toLowerCase());
+  if (!who){ chatSys(`No player called ${String(to).slice(0, 16)} is online.`); return; }
+  chatPM(NET.name, who, text, true);
+  if (NET.role === 'host'){ const tc = [...NET.conns.values()].find(q => q.name === who); if (tc) netSend(tc.conn, { t:'chat', from:NET.name, text, pm:true }); }
+  else netSend(NET.host, { t:'chat', text, to:who });
+}
+let lastPMFrom = '';
+function chatPM(from, to, text, mine){   // shown only to the two of you, in purple
+  const div = document.createElement('div'); div.className = 'pm';
+  const b = document.createElement('b'); b.textContent = mine ? `You → ${to} (private): ` : `${from} → you (private): `; div.appendChild(b);
+  const sp = document.createElement('span'); sp.textContent = String(text || '').slice(0, 140); div.appendChild(sp);
+  chatLog.appendChild(div); while (chatLog.children.length > 9) chatLog.firstChild.remove(); setTimeout(() => div.classList.add('old'), 12000);
+  if (!mine){ lastPMFrom = from; const now = performance.now(); if (!(NET.pmToast > now) && !chatOpen){ NET.pmToast = now + 4000; toast(`Private message from ${from}. Press T, then type /r to reply`); } }
+}
+// who the chat box sends to: Everyone, or one player (Tab, or click the button, to change)
+let chatTo = '';
+function setChatTo(name){
+  chatTo = name || ''; const b = netEl('chatto'); b.textContent = 'To: ' + (chatTo || 'Everyone'); b.classList.toggle('all', !chatTo);
+  chatIn.placeholder = chatTo ? `Private message to ${chatTo}…` : 'Say something, or /help';
+  const qh = quickEl.querySelector('.qh'); if (qh) qh.textContent = `To: ${chatTo || 'Everyone'} (LB/RB to change). D-pad to pick, A to send, B to close`;
+}
+function cycleChatTo(dir){
+  const list = ['', ...netNames()]; let i = list.findIndex(n => n.toLowerCase() === chatTo.toLowerCase()); if (i < 0) i = 0;
+  setChatTo(list[(i + dir + list.length) % list.length]);
 }
 function chatCommand(t){
   const [cmd, ...rest] = t.slice(1).split(/\s+/), arg = rest.join(' ').trim(), c = (cmd || '').toLowerCase();
+  if (c === 'to'){ if (!arg){ setChatTo(''); chatSys('Your chat now goes to everyone.'); return; } const who = netNames().find(n => n.toLowerCase() === arg.toLowerCase()); if (!who){ chatSys(`No player called ${arg} is online.`); return; } setChatTo(who); chatSys(`Your chat now goes only to ${who}. Type /all to talk to everyone again.`); return; }
   if (c === 'list' || c === 'players'){ if (!NET.role){ chatSys("You're not on a server."); return; } const names = NET.role === 'host' ? [NET.name, ...[...NET.conns.values()].map(q => q.name)] : [NET.name, ...[...NET.others.values()].map(o => o.name)]; chatSys(`Online (${names.length}): ${names.join(', ')}`); return; }
   if (c === 'version'){ chatSys('Craftbuild version ' + GAME_VER); return; }
-  if (c === 'help'){ chatSys('Commands: /list, /version' + (NET.role === 'host' ? ', /kick name, /pvp on|off, /mobs on|off, /mode survival|creative' : '') + '. Anything else is sent as chat.'); return; }
+  if (c === 'msg' || c === 'tell' || c === 'w' || c === 'whisper' || c === 'pm'){ const [who, ...words] = rest; if (!who || !words.length){ chatSys(`Use /${c} name message`); return; } sendPM(who, words.join(' ')); return; }
+  if (c === 'r' || c === 'reply'){ if (!lastPMFrom){ chatSys('Nobody has sent you a private message yet.'); return; } if (!arg){ chatSys('Use /r message'); return; } sendPM(lastPMFrom, arg); return; }
+  if (c === 'all'){ if (!arg){ setChatTo(''); chatSys('Your chat now goes to everyone.'); return; } sendChat(arg, ''); return; }
+  if (c === 'help'){ chatSys('Commands: /list, /version, /msg name message, /r message, /to name, /all'  + (NET.role === 'host' ? ', /kick name, /pvp on|off, /mobs on|off, /mode survival|creative' : '') + '. Anything else is sent as chat.'); return; }
   if (NET.role !== 'host'){ chatSys(NET.role ? 'Only the host can use that. Try /help' : 'Try /help'); return; }
   if (c === 'kick'){ chatSys(netKick(arg) ? `Kicked ${arg}` : `No player called ${arg}`); return; }
   if (c === 'pvp' || c === 'mobs'){ const on = /^(on|true|yes|1)$/i.test(arg), off = /^(off|false|no|0)$/i.test(arg); if (!on && !off){ chatSys(`Use /${c} on or /${c} off`); return; } netSetRule(c, on); return; }
   if (c === 'mode'){ const md = arg.toLowerCase(); if (md !== 'survival' && md !== 'creative'){ chatSys('Use /mode survival or /mode creative'); return; } netSetRule('mode', md); return; }
   chatSys('Unknown command. Try /help');
 }
-chatIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); sendChat(chatIn.value); chatIn.value = ''; closeChat(); } else if (e.key === 'Escape'){ e.preventDefault(); closeChat(); } });
+chatIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Tab'){ e.preventDefault(); cycleChatTo(e.shiftKey ? -1 : 1); return; } if (e.key === 'Enter'){ e.preventDefault(); sendChat(chatIn.value); chatIn.value = ''; closeChat(); } else if (e.key === 'Escape'){ e.preventDefault(); closeChat(); } });
 chatIn.addEventListener('keyup', e => e.stopPropagation());
+netEl('chatto').addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); cycleChatTo(1); chatIn.focus(); });
 quickEl.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b){ sendChat(QUICK[+b.dataset.q]); closeChat(); } });
 window.addEventListener('beforeunload', () => { if (NET.role === 'client') netSend(NET.host, { t:'pdat', d:netMyData() }); });
 
