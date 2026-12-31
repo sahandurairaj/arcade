@@ -509,7 +509,7 @@ body.menu-open #voiceme{display:none}
       <button id="openworlds" class="bbtn" hidden>Worlds</button>
     </div>
     <div class="cover-status"><span class="padstate" id="padstate">No controller found yet. Press any button on it to wake it up.</span><span id="worldstate"></span><span id="savestate"></span></div>
-    <div class="cover-ver" id="coverver">Craftbuild 3.8.0</div>
+    <div class="cover-ver" id="coverver">Craftbuild 3.8.1</div>
     <p class="cover-hint"><span><b>A</b> Play</span><span><b>Y</b> 2 Players</span><span><b>LB</b> Achievements</span><span><b>X</b> How to play</span><span><b>Back</b> Settings</span><span><b>D-pad up</b> Online</span><span><b>D-pad down</b> Skin</span></p>
   </div>
   <div class="pausev" data-view="pause" role="dialog" aria-label="Game paused" hidden>
@@ -869,6 +869,7 @@ const TRADES = [
 ];
 ARMOR_MATS.forEach(([m, pts, mat], mi) => [5, 8, 7, 4].forEach((n, k) => RECIPES.push({ out:[118 + mi * 4 + k, 1], inp:[[mat, n]] })));
 RECIPES.push({ out:[I.BUCKET,1], inp:[[I.IRON,3]] }, { out:[I.FIRE,1], inp:[[I.IRON,1],[B.COBBLE,1]] });
+RECIPES.push({ out:[B.STONE,8], inp:[[B.COBBLE,8],[I.COAL,1]] });   // cobblestone baked back into stone
 RECIPES.push({ out:[B.PARKOUR,1], inp:[[B.STONE,9]] });
 RECIPES.push({ out:[B.LADDER,3], inp:[[B.PLANKS,4]] }, { out:[B.WEB,1], inp:[[B.LEAVES,5]] }, { out:[I.VCRYS,1], inp:[[B.GLASS,7],[I.PEARL,1],[I.FROD,1]] });
 RECIPES.push({ out:[I.IDISC,1], inp:[[I.IRON,4]] }, { out:[I.GDISC,1], inp:[[I.GOLD,4]] }, { out:[I.DDISC,1], inp:[[I.DIAMOND,3],[I.IRON,1]] });
@@ -5909,7 +5910,7 @@ const WATER_FOG = new THREE.Color(0x1d3f7a), LAVA_FOG = new THREE.Color(0xff5a00
 /* ================= Online server: peer to peer, free, no accounts =================
    The host's own game is the server. Friends connect straight to it with a 6-letter code,
    found through the free PeerJS matchmaking service. */
-const NETV = 1, GAME_VER = '3.8.0';   // bump GAME_VER with every update: players on a server must match
+const NETV = 1, GAME_VER = '3.8.1';   // bump GAME_VER with every update: players on a server must match
 const NET = { role:null, peer:null, host:null, conns:new Map(), others:new Map(), avs:new Map(), myId:'host', name:'', hostName:'', code:'',
   rules:{ pvp:true, mobs:true, mode:'survival' }, saves:{}, relays:[], vconns:new Map(), gone:new Map(), via:'', q:[], applying:false, ruling:false, leaving:false, stT:0, pdT:0, prevWorld:null, lastHitBy:'' };
 const netEl = id => document.getElementById(id);
