@@ -493,6 +493,12 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .padsvg #svL,.padsvg #svR{fill:#5a5690}
 .rng{display:grid;gap:6px;font-weight:600;margin-top:14px}
 .rng input{width:100%;accent-color:#4f8cff;min-height:30px}
+#blind{background:#0c0a1f;border:2px solid #ffffff22;border-radius:16px;padding:20px 16px;text-align:center;transition:border-color .15s}
+#blPrompt{font:700 clamp(30px,6vw,52px)/1.15 Rubik,sans-serif;min-height:1.2em}
+#blInfo{color:var(--dim);margin-top:6px;min-height:1.4em}
+#blBar{height:6px;background:#ffffff14;border-radius:9px;margin-top:12px;overflow:hidden}#blBar i{display:block;height:100%;width:0;background:#4f8cff;transition:width .2s}
+#blind.ok{border-color:#5fe08a}#blind.ok #blPrompt{color:#5fe08a}#blind.bad{border-color:#ff5a6a}#blind.bad #blPrompt{color:#ff5a6a}
+.padsvg.blindhide{visibility:hidden}
 .rng small{font-weight:400;color:var(--dim);font-size:13px}
 @media(max-width:520px){.mr,.mhead{grid-template-columns:minmax(0,1fr) auto}.mr .src{grid-column:1;grid-row:2}.mr button{grid-row:1/3;grid-column:2}.mhead span:nth-child(2){display:none}}
 </style>
@@ -518,6 +524,12 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
     <circle cx="250" cy="170" r="26" fill="#0e0c24" stroke="#ffffff30"/><circle id="svR" data-b="11" cx="250" cy="170" r="13"/>
    </svg>
    <p class="note" style="text-align:center">Shows what the game receives, after your settings below.</p>
+  </section>
+  <section>
+   <h3>Blind mode</h3>
+   <p class="note" style="margin:0 0 12px">Do your fingers know where the buttons are? A button's name appears and you press it without looking. 20 buttons, as fast as you can. The drawing above hides while you play. It doesn't use the PS button, touchpad, Options or Share.</p>
+   <div id="blind" aria-live="polite"><div id="blPrompt">Ready when you are</div><div id="blInfo"></div><div id="blBar"><i></i></div></div>
+   <div class="pfoot"><button id="blStart" class="btn main">Start Blind mode</button></div>
   </section>
   <section>
    <h3>Connected</h3>
@@ -1161,7 +1173,7 @@ function loop(t){
   const B=i=>!!(p.buttons[i]&&p.buttons[i].pressed), ax=p.axes||[];
   const dirs={l:B(14)||ax[0]<-.55,r:B(15)||ax[0]>.55,u:B(12)||ax[1]<-.55,d:B(13)||ax[1]>.55};
   const mv={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
-  for(const k of['l','r','u','d']){if(dirs[k]){if(!held[k]){held[k]={t0:t,next:t+380};move(...mv[k])}else if(t>=held[k].next){held[k].next=t+130;move(...mv[k])}}else held[k]=null}
+  if(!(c==='pads'&&window.Pads?.capturing()))for(const k of['l','r','u','d']){if(dirs[k]){if(!held[k]){held[k]={t0:t,next:t+380};move(...mv[k])}else if(t>=held[k].next){held[k].next=t+130;move(...mv[k])}}else held[k]=null}
   const BB=[0,1,2,3,4,5,8,9],now=BB.map(B);
   if(c!=='pads'||!window.Pads?.capturing()) BB.forEach((b,i)=>{if(now[i]&&!prevB[i])press(b)});
   prevB=now;
@@ -1272,6 +1284,7 @@ function tick(){
   const ps=pads();
   if(ps.length!==list.querySelectorAll('.dots').length) drawList();
   for(const p of ps){const d=list.querySelector(`.dots[data-pad="${p.index}"]`); if(d) [...d.children].forEach((el,i)=>el.classList.toggle('on',!!(p.buttons[i]&&p.buttons[i].pressed)));}
+  if(bl){if(ps[0])blTick(ps[0],performance.now());else blStop('Controller disconnected')}
   if(waiting>=0){
     for(const p of ps){const was=prevRaw[p.index]||[];
       for(let i=0;i<p.buttons.length;i++) if(p.buttons[i].pressed&&!was[i]){finish(i);break;}
@@ -1286,6 +1299,40 @@ function tick(){
   document.querySelectorAll('.padsvg [data-b]').forEach(el=>el.classList.toggle('on',!!(v&&v.buttons[+el.dataset.b]&&v.buttons[+el.dataset.b].pressed)));
   $('svL').setAttribute('transform',`translate(${(ax[0]||0)*13} ${(ax[1]||0)*13})`); $('svR').setAttribute('transform',`translate(${(ax[2]||0)*13} ${(ax[3]||0)*13})`);
 }
+/* Blind mode: name a button, time the press. Reads the real buttons (before any remapping), because it tests your fingers. */
+const BL_BTNS=[0,1,2,3,4,5,6,7,10,11,12,13,14,15], BL_N=20, BL_KEY='arcade-blind-best';   // no Share 8, Options 9, PS 16, touchpad 17
+let bl=null;
+const blEl=$('blind'), blP=$('blPrompt'), blI=$('blInfo'), blBar=$('blBar').firstElementChild;
+function blBest(){try{return JSON.parse(localStorage.getItem(BL_KEY)||'null')}catch(e){return null}}
+function blShowBest(){const b=blBest();blI.textContent=b?`Your best: ${b.ok}/${BL_N} right, ${(b.avg/1000).toFixed(2)} s a button`:''}
+function blBuzz(p,strong){try{p&&p.vibrationActuator&&p.vibrationActuator.playEffect('dual-rumble',{duration:strong?120:35,strongMagnitude:strong?.6:0,weakMagnitude:strong?.6:.4})}catch(e){}}
+function blStart(){
+  if(!pads().length){blP.textContent='Connect a controller first';blI.textContent='Then press Start Blind mode again.';return}
+  bl={n:0,ok:0,miss:0,times:[],cur:-1,last:-1,shown:0,state:'count',t0:performance.now(),flash:0,prev:null};
+  document.querySelector('.padsvg').classList.add('blindhide');$('blStart').textContent='Stop';blEl.className='';blBar.style.width='0';
+}
+function blStop(msg){bl=null;document.querySelector('.padsvg').classList.remove('blindhide');$('blStart').textContent='Start Blind mode';blEl.className='';if(msg!==undefined){blP.textContent=msg;blShowBest()}}
+function blNext(t){let c;do{c=BL_BTNS[Math.random()*BL_BTNS.length|0]}while(c===bl.last);bl.cur=bl.last=c;bl.shown=t;bl.state='go';blEl.className='';blP.textContent='Press '+label(c);blI.textContent=(bl.n+1)+' of '+BL_N}
+function blTick(p,t){
+  const down=p.buttons.map(b=>!!(b&&b.pressed)), prev=bl.prev||down.map(()=>true), any=BL_BTNS.some(i=>down[i]); bl.prev=down;
+  if(bl.state==='count'){const left=3-Math.floor((t-bl.t0)/700);if(left>0){blP.textContent=left;blI.textContent='Hands on the controller, eyes on the screen';return}if(!any)blNext(t);return}
+  if(bl.state==='wait'){if(!any&&t-bl.flash>260){bl.n++;blBar.style.width=(bl.n/BL_N*100)+'%';if(bl.n>=BL_N)blEnd();else blNext(t)}return}
+  let hit=-1;for(const i of BL_BTNS)if(down[i]&&!prev[i]){hit=i;break}
+  if(hit<0&&t-bl.shown>3000){bl.miss++;blEl.className='bad';blP.textContent='Too slow!';blI.textContent='It was '+label(bl.cur);bl.state='wait';bl.flash=t;blBuzz(p,true);return}
+  if(hit<0)return;
+  if(hit===bl.cur){bl.ok++;bl.times.push(t-bl.shown);blEl.className='ok';blP.textContent=label(bl.cur)+' ✓';blBuzz(p,false)}
+  else{bl.miss++;blEl.className='bad';blP.textContent='That was '+label(hit);blI.textContent='You needed '+label(bl.cur);blBuzz(p,true)}
+  bl.state='wait';bl.flash=t;
+}
+function blEnd(){
+  const ok=bl.ok, avg=bl.times.length?Math.round(bl.times.reduce((a,b)=>a+b,0)/bl.times.length):0, old=blBest();
+  const better=ok>0&&(!old||ok>old.ok||(ok===old.ok&&avg<old.avg));
+  if(better)try{localStorage.setItem(BL_KEY,JSON.stringify({ok,avg}))}catch(e){}
+  const rank=ok>=19&&avg&&avg<650?'Pro fingers!':ok>=17?'Great memory!':ok>=12?'Getting there':'Keep practising';
+  blStop();blP.textContent=`${rank} ${ok}/${BL_N}`;blI.textContent=(avg?`${(avg/1000).toFixed(2)} s a button`:'')+(better?' · New best!':old?` · Best: ${old.ok}/${BL_N}, ${(old.avg/1000).toFixed(2)} s`:'');
+}
+$('blStart').addEventListener('click',()=>{if(bl)blStop('Stopped');else blStart()});
+blShowBest();
 function finish(phys){
   const i=waiting; waiting=-1;
   if(phys>=AP.BUTTONS.length){cap.textContent='That button can\'t be used. Try another one.';drawMap();return;}
@@ -1318,14 +1365,14 @@ $('shareApply').addEventListener('click',()=>{let d=null;try{d=JSON.parse($('sha
   set=AP.parse(JSON.stringify(d));save();$('shareMsg').textContent='Settings loaded'+(scope?' for this game.':'.');});
 let lastFocus=null;
 function openP(){if(!AP)return;lastFocus=document.activeElement;scope='';set=AP.loadFor('');$('shareBox').hidden=true;waiting=-1;cap.textContent='';drawList();drawMap();panel.classList.add('on');document.body.style.overflow='hidden';$('padsClose').focus();cancelAnimationFrame(raf);tick();}
-function closeP(){panel.classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(raf);waiting=-1;lastFocus?.focus?.();}
+function closeP(){if(bl)blStop('');panel.classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(raf);waiting=-1;lastFocus?.focus?.();}
 $('padsBtn').addEventListener('click',openP); $('padsClose').addEventListener('click',closeP);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){e.stopImmediatePropagation();if(waiting>=0){waiting=-1;cap.textContent='';drawMap();}else closeP();}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){e.stopImmediatePropagation();if(bl){blStop('Stopped')}else if(waiting>=0){waiting=-1;cap.textContent='';drawMap();}else closeP();}},true);
 addEventListener('gamepadconnected',()=>{status();if(panel.classList.contains('on'))drawList();});
 addEventListener('gamepaddisconnected',()=>{status();if(panel.classList.contains('on'))drawList();});
 setInterval(status,1500); status();
 if(!AP){$('padsBtn').hidden=true;line.textContent='This browser doesn\'t support controllers';}
-window.Pads={open:openP,close:closeP,capturing:()=>waiting>=0};
+window.Pads={open:openP,close:closeP,capturing:()=>waiting>=0||!!bl};
 }
 </script>
 <script>
