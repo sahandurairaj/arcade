@@ -4,7 +4,7 @@
 <script src="controller-remap.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Holiday bowling</title>
-<meta name="claude:search" content="A ten-pin bowling game played in the browser. Pick a spot, lock the aim, lock the power and knock down pins over ten frames, by keyboard or game controller only, with a cover screen, a game mode menu and a pause menu, with real strike and spare scoring. A Pro level has a fast power bar and a small green zone, a Max level has pins that wander around at random, and a perfect game sets off fireworks. Solo, against the computer, or two to four players. The look changes by itself for festivals such as New Year, Pongal, Diwali, Eid, Easter, Vesak, Halloween, Karthigai Deepam and Christmas.">
+<meta name="claude:search" content="A ten-pin bowling game played in the browser. Pick a spot, lock the aim, lock the power and knock down pins over ten frames, by keyboard or game controller only, with a cover screen, a game mode menu and a pause menu, with real strike and spare scoring. A Pro level has a fast power bar and a small green zone, a Max level has pins that wander around at random, and a perfect game sets off fireworks. Solo, against the computer, two to four players on one screen, or online with friends using a six-letter code. The look changes by itself for festivals such as New Year, Pongal, Diwali, Eid, Easter, Vesak, Halloween, Karthigai Deepam and Christmas.">
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:dark;--bg:#6d0f25;--deep:#430816;--ink:#fff4e6;--maple:#f0bd74;--ice:#a5ecdf;--hot:#d3203f;--hotd:#7d1128;--sky:#143f56;--ball:#35b8a5;--s1:#ffcf5c;--s2:#d3203f;--s3:#35b8a5}
@@ -58,11 +58,11 @@ button:disabled{opacity:.55;cursor:default}
 #modes{background:var(--bg) var(--strip,none) repeat-x center bottom/auto min(17vh,150px);padding:clamp(20px,6vh,64px) 20px 28px;gap:22px}
 #modes .menu{grid-template-columns:1fr 1fr;width:min(620px,100%)}#modes .menu button{font-size:17px;padding:0 10px;line-height:1.2}
 #modes h2,#pause h2{font-size:clamp(36px,7vw,56px)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(900px,100%)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(1040px,100%)}
 .cards button{display:grid;gap:4px;padding:18px 14px;justify-items:center;align-content:start;font-weight:600;line-height:1.35;border-radius:18px}
 .cards svg{width:100%;height:clamp(84px,18vh,150px)}
-.cards b{font:400 26px/1.1 "Lilita One",Nunito,sans-serif}
-@media(max-width:600px){.cards{grid-template-columns:1fr;gap:12px}.cards button{grid-template-columns:96px 1fr;justify-items:start;text-align:left;column-gap:14px}.cards svg{height:72px;grid-row:1/3}.cards b{align-self:end}}
+.cards b{font:400 clamp(20px,2.6vw,26px)/1.1 "Lilita One",Nunito,sans-serif}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:12px}}
 #count{justify-content:center;padding:20px;gap:22px}#count h2{font-size:clamp(32px,7vw,56px);text-align:center}#count [data-n]{background:var(--maple);color:var(--deep);font:400 26px "Lilita One",Nunito,sans-serif}
 #pause{background:color-mix(in srgb,var(--deep) 88%,transparent);justify-content:center;padding:24px 20px;gap:22px}
 </style>
@@ -70,12 +70,40 @@ button:disabled{opacity:.55;cursor:default}
 <div class="cards">
 <button id="m1" data-m="1"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="80" cy="60" r="42" style="fill:var(--ball)"/><circle cx="67" cy="45" r="9" fill="#c9fbf2"/><g fill="#062c2e"><circle cx="82" cy="38" r="5"/><circle cx="98" cy="40" r="5"/><circle cx="88" cy="52" r="5"/></g></svg><b>Solo</b><span>Ten frames to beat your best score</span></button>
 <button id="mc" data-m="c"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="46" cy="66" r="36" style="fill:var(--ball)"/><circle cx="33" cy="51" r="9" fill="#c9fbf2"/><path d="M114 30V14" stroke="#f0bd74" stroke-width="5"/><circle cx="114" cy="12" r="7" fill="#d3203f"/><rect x="84" y="30" width="62" height="50" rx="12" fill="#f0bd74"/><rect x="92" y="40" width="46" height="24" rx="8" fill="#24060e"/><circle cx="105" cy="52" r="6" fill="#a5ecdf"/><circle cx="125" cy="52" r="6" fill="#a5ecdf"/><rect x="96" y="84" width="38" height="18" rx="5" fill="#c98744"/></svg><b>Vs computer</b><span>Take turns against the computer</span></button>
-<button id="m2" data-m="2"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="50" cy="32" r="25" style="fill:var(--ball)"/><circle cx="110" cy="32" r="25" fill="#d9304a"/><circle cx="50" cy="82" r="25" fill="#8a55d9"/><circle cx="110" cy="82" r="25" fill="#2f7fd6"/><g fill="#fff" opacity=".6"><circle cx="42" cy="23" r="6"/><circle cx="102" cy="23" r="6"/><circle cx="42" cy="73" r="6"/><circle cx="102" cy="73" r="6"/></g></svg><b>2 to 4 players</b><span>Take turns with friends and family</span></button></div>
+<button id="m2" data-m="2"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="50" cy="32" r="25" style="fill:var(--ball)"/><circle cx="110" cy="32" r="25" fill="#d9304a"/><circle cx="50" cy="82" r="25" fill="#8a55d9"/><circle cx="110" cy="82" r="25" fill="#2f7fd6"/><g fill="#fff" opacity=".6"><circle cx="42" cy="23" r="6"/><circle cx="102" cy="23" r="6"/><circle cx="42" cy="73" r="6"/><circle cx="102" cy="73" r="6"/></g></svg><b>2 to 4 players</b><span>Take turns on one screen</span></button>
+<button id="mo"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="80" cy="55" r="44" fill="#2f7fd6"/><path fill="none" stroke="#fff" stroke-width="4" d="M36 55h88M80 11v88M80 11q-40 44 0 88M80 11q40 44 0 88M44 32q36 14 72 0M44 78q36-14 72 0"/><circle cx="30" cy="84" r="18" style="fill:var(--ball)"/><circle cx="130" cy="84" r="18" fill="#d9304a"/></svg><b>Play online</b><span>Friends join with a code</span></button></div>
 <div class="menu"><button id="level"></button><button id="skill"></button><button id="theme"></button><button id="mback">Back</button></div></section>
 <section id="count" class="screen" aria-label="How many players"><h2 class="big">How many players?</h2>
 <div class="menu"><button data-n="2">2 players</button><button data-n="3">3 players</button><button data-n="4">4 players</button><button id="cback">Back</button></div></section>
+<style>
+#online,#join,#lobby{justify-content:center;padding:14px 20px;gap:min(18px,2.4vh)}
+#online h2,#join h2,#lobby h2{font-size:clamp(28px,min(7vw,8vh),52px);text-align:center}
+#online label{font-weight:800;display:grid;gap:4px}
+.screen input{font:800 18px Nunito,system-ui,sans-serif;min-height:48px;width:100%;border:0;border-radius:12px;padding:0 14px;background:var(--ink);color:var(--deep)}
+.screen input:focus{outline:4px solid var(--ice);outline-offset:3px}
+.nstat{min-height:1.4em;margin:0;text-align:center;font-size:16px;font-weight:800;color:var(--maple);max-width:34em}
+#slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:min(460px,100%)}
+#slots button{font:400 clamp(28px,8vw,44px) "Lilita One",Nunito,sans-serif;padding:0;min-height:min(76px,18vh);background:var(--ink);color:var(--deep)}
+#lcode{font:400 clamp(40px,min(12vw,15vh),84px)/1 "Lilita One",Nunito,sans-serif;letter-spacing:.08em;margin-right:-.08em;color:var(--maple)}
+#llist{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(460px,100%)}
+#llist div{background:var(--deep);border-radius:10px;padding:8px 12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#llist .empty{opacity:.6;font-weight:600}#llist i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+#lobby .menu{grid-template-columns:1fr 1fr;width:min(460px,100%)}#lgo{grid-column:1/-1}
+#note{position:absolute;top:12px;left:12px;right:12px;text-align:center;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 6px #000,0 0 2px #000;pointer-events:none}
+@media(max-height:560px){#lobby .menu{grid-template-columns:1.6fr 1fr 1fr .7fr 1fr;width:min(660px,100%);gap:8px}#lgo{grid-column:auto}#ver{display:none}#lobby .menu button{padding:0 8px;font-size:15px}#llist{grid-template-columns:repeat(4,minmax(0,1fr));width:min(640px,100%)}#llist div{font-size:14px;padding:6px 8px}#online .menu{gap:8px}#lobby,#join,#online{gap:8px}#lobby .tip{font-size:14px}}
+</style>
+<section id="online" class="screen" aria-label="Play online"><h2 class="big">Play online</h2>
+<p class="tip" id="ohere">Up to 4 players, each on their own device. Free, no accounts.</p>
+<p class="tip" id="oclaude" hidden style="max-width:30em;font-size:17px">Online games need direct internet links, which aren’t allowed inside Claude. Open Holiday bowling in Sahan’s arcade to play online.</p>
+<div class="menu"><label for="nname">Your name<input id="nname" maxlength="14" autocomplete="off" spellcheck="false"></label><button id="ohost" class="main">Host a game</button><button id="ojoin" class="main">Join with a code</button><button id="oback">Back</button></div><p class="tip" id="ver"></p><p class="nstat" role="status"></p></section>
+<section id="join" class="screen" aria-label="Join a game"><h2 class="big">Enter the code</h2>
+<div id="slots"><button></button><button></button><button></button><button></button><button></button><button></button></div>
+<p class="tip">Type the code, or press up and down to change a letter.</p>
+<div class="menu"><button id="jgo" class="main">Join</button><button id="jback">Back</button></div><p class="nstat" role="status"></p></section>
+<section id="lobby" class="screen" aria-label="Online lobby"><h2 class="big">Game code</h2><div id="lcode"></div><p class="tip" id="lhint"></p><div id="llist"></div>
+<div class="menu"><button id="lgo" class="main">Start game</button><button id="llevel"></button><button id="lcopy">Copy code</button><button id="lchat">Chat</button><button id="lback">Leave</button></div><p class="nstat" role="status"></p><p class="tip" id="lvia"></p></section>
 <section id="pause" class="screen" aria-label="Pause menu"><h2 class="big" id="ptitle">Paused</h2>
-<div class="menu"><button id="resume" class="main">Resume</button><button id="new">Restart game</button><button id="pmodes">Change mode</button><button id="snd" aria-pressed="false">Sound: on</button><button id="vib">Vibration: on</button><button id="quit">Back to cover</button></div><p class="tip" id="phint"></p></section>
+<div class="menu"><button id="resume" class="main">Resume</button><button id="new">Restart game</button><button id="pmodes">Change mode</button><button id="pinvite" hidden></button><button id="voice" hidden></button><button id="snd" aria-pressed="false">Sound: on</button><button id="vib">Vibration: on</button><button id="quit">Back to cover</button></div><p class="tip" id="phint"></p></section>
 <main id="game">
 <style>
 header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -103,12 +131,27 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #go{background:var(--maple);color:var(--deep);font:400 24px "Lilita One",Nunito,sans-serif;min-height:58px;flex:1 1 220px}
 #help{margin:10px 0 0}
 </style>
-<div id="stage"><canvas id="c" role="img" aria-label="Bowling lane with ten pins"></canvas><div id="msg" class="big" aria-live="polite"></div></div>
+<div id="stage"><canvas id="c" role="img" aria-label="Bowling lane with ten pins"></canvas><div id="note" role="status"></div><div id="msg" class="big" aria-live="polite"></div></div>
 <div class="row ctl">
 <div class="row" role="group" aria-label="Spin"><span id="s-1" data-s="-1">Curve left</span><span id="s0" data-s="0">Straight</span><span id="s1" data-s="1">Curve right</span></div>
 <div id="go" tabindex="-1" role="status">Set power</div></div>
 <p id="help"></p>
-</main><canvas id="fw" aria-hidden="true"></canvas>
+</main><div id="chat" hidden><div id="chatlog" role="log"></div><div id="chatbox"><button id="chatto" tabindex="-1">To: Everyone</button><input id="chatin" maxlength="140" autocomplete="off" aria-label="Message"></div><div id="quick"></div></div><div id="talk" role="status" hidden></div>
+<style>
+#chat{position:fixed;left:14px;bottom:clamp(70px,20vh,150px);width:min(440px,calc(100vw - 28px));z-index:9;pointer-events:none;font-size:15px;line-height:1.35}
+.screen.open~#chat{bottom:10px}.screen.open~#chat:not(.open) #chatlog div:nth-last-child(n+3){display:none}
+#chatlog{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#chatlog div{background:rgba(0,0,0,.72);color:#fff;padding:3px 10px;border-radius:8px;transition:opacity .8s;overflow-wrap:anywhere}
+#chatlog .sys{color:#ffe28a}#chatlog .pm{color:#e7b6ff}#chatlog .old{opacity:0}#chat.open .old{opacity:1}
+#chatbox,#quick{display:none;pointer-events:auto;margin-top:6px;gap:6px}
+#chat.open:not(.pad) #chatbox{display:flex}#chat.pad #quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(0,0,0,.8);border-radius:12px;padding:8px}
+#chatto{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;padding:0 12px}
+#chatin{flex:1;font:600 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--ink);color:var(--deep)}#chatin:focus{outline:3px solid var(--ice)}
+#quick button{font-size:14px;padding:0 4px;min-height:38px}#quick .on{background:var(--ink);color:var(--deep)}#qh{grid-column:1/-1;color:#fff;font-size:13px}
+#talk{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;background:#a51d2d;color:#fff;font-weight:800;font-size:15px;padding:5px 16px;border-radius:16px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}#talk[hidden]{display:none}
+#llist div{overflow:visible;display:flex;align-items:center;min-height:42px;padding-block:3px}#llist i{flex:none}#llist span{flex:1;overflow:hidden;text-overflow:ellipsis}#llist button{flex:none;min-height:34px;padding:0 10px;font-size:14px;background:var(--bg)}
+@media(max-height:560px){#llist div{min-height:38px}}
+</style><canvas id="fw" aria-hidden="true"></canvas>
 <style>
 #fw{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
 main header{flex-wrap:nowrap}#game h1{white-space:nowrap}
@@ -133,11 +176,11 @@ main{padding:10px 12px;gap:8px}
 .ctl .row{flex:1 1 100%;flex-wrap:nowrap}.ctl [data-s]{flex:1;padding:0 4px;font-size:15px}
 #go{flex-basis:100%;min-height:52px}
 #modes .menu{gap:8px}#modes .menu button{font-size:15px;padding:0 6px;min-height:46px}
-.cards b{font-size:22px}.cards svg{height:min(72px,9vh)}.cards button{padding:min(18px,1.6vh) 12px}}
+.cards b{font-size:20px}.cards button{font-size:14px;line-height:1.25}.cards svg{height:min(84px,11vh)}.cards button{padding:min(18px,1.6vh) 12px}}
 @media(max-height:560px){.menu button,.menu .main{min-height:44px;font-size:17px}.menu .main{font-size:22px}
 #pause .menu{grid-template-columns:1fr 1fr;width:min(480px,100%)}#modes .menu{gap:8px}#pause .menu{grid-template-columns:1fr 1fr}
 #pause{gap:12px;padding-block:10px}#modes h2,#pause h2{font-size:30px}#modes{padding-block:10px}
-.cards button{padding:8px;line-height:1.25;font-size:14px}.cards b{font-size:20px}}
+.cards button{padding:8px;line-height:1.25;font-size:14px}.cards b{font-size:18px}}
 @media(max-height:560px) and (min-aspect-ratio:12/10){
 main{display:grid;max-width:none;grid-template-columns:minmax(0,1fr) minmax(250px,34%);grid-template-rows:auto auto 1fr auto;gap:6px 12px;padding:8px 12px}
 #stage{grid-area:1/1/5/2}main header{grid-area:1/2;justify-content:flex-end}#game h1{display:none}#scores{grid-area:2/2;gap:6px}
@@ -340,22 +383,23 @@ function fwStep(dt){if(!fw||calm)return;const H=innerHeight;fw.t+=dt;fw.next-=dt
   fw.p=fw.p.filter(p=>p.l>0);fwDraw();if(fw.t>11&&!fw.p.length&&!fw.r.length)fwStop()}
 
 /* game flow */
-function start(m){mode=m;gpro=level>0;gmax=level===2;bx=0;fwStop();const n=m==='1'?['You']:m==='c'?['You','Computer']:Array.from({length:np},(_,i)=>'Player '+(i+1));
+function start(m,names){mode=m;gpro=level>0;gmax=level===2;bx=0;fwStop();const n=names||(m==='1'?['You']:m==='c'?['You','Computer']:Array.from({length:np},(_,i)=>'Player '+(i+1)));
   players=n.map(name=>({name,frames:[[]]}));cur=0;say('');freshPins();ready();draw()}
 function freshPins(){pins=rack()}
 function say(t,s){$('msg').textContent=t;if(s){const e=document.createElement('small');e.textContent=s;$('msg').append(e)}}
 function ready(){state='place';ball=null;cam=0;aim=0;power=0;after=null;bx=Math.max(-16,Math.min(16,bx));cpu=null;
-  if(isCpu()){bx=Math.random()*10-5;cpu={p:gpro?.76+Math.random()*.13:.6+Math.random()*.28,t:.9}}
+  if(mode==='c'&&cur===1){bx=Math.random()*10-5;cpu={p:gpro?.76+Math.random()*.13:.6+Math.random()*.28,t:.9}}
   board();buttons()}
-const isCpu=()=>mode==='c'&&cur===1;
-function buttons(){const me=!isCpu();$('go').textContent=state==='over'?'Play again':!me&&state!=='roll'?'Computer’s turn':{place:'Set power',power:'Bowl!',roll:'Rolling…',settle:'Rolling…'}[state];
-  if(state==='over'||me&&(state==='place'||state==='power'))$('go').textContent=(pad?pad.n[0]:'Space')+': '+$('go').textContent;
-  $('help').textContent=state==='over'||!me?'':pad?{place:`Left stick: aim. D-pad: move. ${pad.n[2]}/${pad.n[3]}: curve`,power:`Stop in the green. ${pad.n[1]}: aim again`}[state]||'':{place:'A/D: aim. Arrows: move. Q/E: curve',power:'Stop in the green. S: aim again'}[state]||'';
+const isCpu=()=>mode==='c'&&cur===1||remote();   /* true when this player isn't the one throwing */
+function buttons(){const me=!isCpu();$('go').textContent=state==='over'?online()&&!NET.host?'Waiting for the host':'Play again':remote()?players[cur].name+(state==='roll'||state==='settle'?' bowled':' is aiming'):!me&&state!=='roll'?'Computer’s turn':{place:'Set power',power:'Bowl!',roll:'Rolling…',settle:'Rolling…'}[state];
+  if(state==='over'&&!(online()&&!NET.host)||me&&state!=='over'&&(state==='place'||state==='power'))$('go').textContent=(pad?pad.n[0]:'Space')+': '+$('go').textContent;
+  const talk=online()?pad?'D-pad up: chat. Hold D-pad down: talk':'T: chat. Hold V: talk':'';
+  $('help').textContent=state==='over'||!me?talk:pad?{place:`Left stick: aim. D-pad: move. ${pad.n[2]}/${pad.n[3]}: curve`,power:`Stop in the green. ${pad.n[1]}: aim again`}[state]||'':{place:'A/D: aim. Arrows: move. Q/E: curve',power:'Stop in the green. S: aim again'}[state]||'';
   $('go').classList.toggle('idle',state!=='over'&&(!me||state==='roll'||state==='settle'));
   for(const b of document.querySelectorAll('[data-s]')){b.setAttribute('aria-current',+b.dataset.s===spin)}
   for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===mode);
   $('best').textContent=(t=>t&&'Best score: '+t)(bests.map((b,i)=>b&&LEVELS[i]+' '+b).filter(Boolean).join(', '));$('gtitle').textContent='Holiday bowling'+(gmax?' Max':gpro?' Pro':'');$('pbtn').textContent=state==='over'?'Menu':'Pause';labels()}
-function press(){audio();if(state==='over'){nav();return start(mode)}if(isCpu()||state==='roll'||state==='settle')return;nav();
+function press(){audio();if(state==='over'){nav();if(online())return NET.host?NET.lobby.length>1?netStart():show('lobby'):0;return start(mode)}if(isCpu()||state==='roll'||state==='settle')return;nav();
   if(state==='place'){state='power';clock=0}else if(state==='power')launch(aim,power,spin);buttons()}
 function launch(a,p,s){ball=throwBall(bx,a,p,s,gpro);before=pins.filter(q=>!q.down).length;state='roll';clock=0;roll=noise(4.4,170,.3);whizzOn();buttons()}
 function finish(){
@@ -367,6 +411,7 @@ function finish(){
   pins=pins.filter(p=>!p.down);
   const end=frameDone(f,i);
   board();buttons();
+  if(online()){if(!remote())sendRoll(false);after=afterOnline;return}
   after=()=>{say('');
     if(end){bx=0;
       if(i<9||players.length>1){cur=(cur+1)%players.length}
@@ -376,15 +421,15 @@ function finish(){
       freshPins()
     }else if(!left)freshPins();
     ready()}}
-function over(){state='over';event('over');const t=players.map(p=>totals(p.frames).at(-1));
-  const mine=mode==='2'?Math.max(...t):t[0],gl=gmax?2:gpro?1:0,rec=mine>bests[gl];if(rec){bests[gl]=mine;try{localStorage.setItem(KEYS[gl],mine)}catch{}}
-  const top=Math.max(...t),w=players.filter((p,i)=>t[i]===top);if(t.length>2)cur=t.indexOf(top);
+function over(){state='over';event('over');const t=players.map(p=>totals(p.frames).at(-1)||0);
+  const mine=online()?t[NET.me]||0:mode==='2'?Math.max(...t):t[0],gl=gmax?2:gpro?1:0,rec=mine>bests[gl];if(rec){bests[gl]=mine;try{localStorage.setItem(KEYS[gl],mine)}catch{}}
+  const top=Math.max(...t),w=players.filter((p,i)=>t[i]===top);if(t.length>2||online())cur=t.indexOf(top);
   say(t.length<2?'You scored '+t[0]:w.length>1?'It’s a tie!':w[0].name+(w[0].name==='You'?' win!':' wins!'),t.length<2?rec?'New best score':'':t.length<3?t.join(' to '):players.map((p,i)=>[p.name,t[i]]).sort((a,b)=>b[1]-a[1]).map(q=>q.join(': ')).join(', '));
-  if(mine===300){const m=$('msg').firstChild.textContent,$sub=$('msg').querySelector('small')?.textContent||'';say('Perfect game!',t.length>1?m+' '+$sub:'300! Twelve strikes in a row');event('perfect');tune([523,659,784,1047,784,1047,1319,1568,2093]);fwStart()}
+  if(mine===300||online()&&top===300){const m=$('msg').firstChild.textContent,$sub=$('msg').querySelector('small')?.textContent||'';say('Perfect game!',t.length>1?m+' '+$sub:'300! Twelve strikes in a row');event('perfect');tune([523,659,784,1047,784,1047,1319,1568,2093]);fwStart()}
   else tune([523,659,784,1047]);freshPins();ball=null;cam=0;board();buttons()}
 function board(){const many=players.length>2,el=$('scores');el.classList.toggle('many',many);el.style.setProperty('--k',players.length-1);
   const card=(p,k,full)=>{const t=totals(p.frames),on=k===cur&&state!=='over';
-    return `<div class="card ${full?'full':'chip'} ${on?'on':''}"><div class="name"><span>${players.length>1?`<i style="background:${ballOf(k)}"></i>`:''}${full?p.name:p.name.replace('Player ','P')}</span><span>${t.at(-1)||0}</span></div>`+(full?'<div class="frames">'+
+    return `<div class="card ${full?'full':'chip'} ${on?'on':''}"><div class="name"><span>${players.length>1?`<i style="background:${ballOf(k)}"></i>`:''}${full?p.name+(online()&&k===NET.me?' (you)':''):p.name.replace('Player ','P')}</span><span>${t.at(-1)||0}</span></div>`+(full?'<div class="frames">'+
     Array.from({length:10},(_,i)=>{const f=p.frames[i]||[];return `<div class="f ${on&&i===p.frames.length-1?'now':''}" aria-label="Frame ${i+1}"><b>${marks(f).join(' ')}</b><span>${t[i]??''}</span></div>`}).join('')+'</div>':'')+'</div>'};
   el.innerHTML=many?card(players[cur],cur,true)+players.map((p,k)=>k===cur?'':card(p,k,false)).join(''):players.map((p,k)=>card(p,k,true)).join('')}
 
@@ -447,13 +492,15 @@ function draw(now=0){
   if(ball){if(ball.y<E)items.push([ball.y,()=>drawBall(ball.x,ball.y,ball.rot,ball.gutter)])}
   else if(state!=='over')items.push([0,()=>drawBall(bx,0,0,0)]);
   items.sort((a,b)=>b[0]-a[0]).forEach(i=>i[1]());
-  if(state==='power'||state==='place'&&!isCpu()){g.strokeStyle=T.hotd;g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();
+  if(state==='power'||state==='place'&&(!isCpu()||remote())){g.strokeStyle=T.hotd;g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();
     for(let y=10;y<=340;y+=10){const x=bx+Math.tan(aim)*y;y===10?g.moveTo(X(x,y),Y(y)):g.lineTo(X(x,y),Y(y))}g.stroke();g.setLineDash([])}
   if(state==='power'){const h=H*.46,w=26,x=W-w-14,y=H*.44;g.fillStyle='#2b0510';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#f0bd74';g.fillRect(x,y,w,h);g.fillStyle='#d3203f';g.fillRect(x,y,w,h*.1);g.fillStyle='#2fae8f';g.fillRect(x,y+h*.1,w,h*(gpro?.16:.3));g.fillStyle='#fff';g.fillRect(x-8,y+h*(1-power)-3,w+16,6)}
   g.restore()}
 
 let last=0;
 function tick(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;readPad(dt);readKeys(dt);if(screen){if(screen==='pause')draw(now);requestAnimationFrame(tick);return}clock+=dt;shake=Math.max(0,shake-dt*30);
+  if(online())netTick(dt);
+  if(remote()&&state!=='settle'&&state!=='over')watch(dt);else{
   if(cpu&&state==='place'&&(cpu.t-=dt)<0){launch(cpuAim(pins.filter(p=>!p.down),bx,[.05,.014,.0035][skill]),cpu.p,0);cpu=null}
   if(state==='power')power=.5-Math.cos(clock*(gpro?4.2:2.6))*.5;
   if(gmax&&(state==='place'||state==='power'||state==='roll'&&ball.y<HEAD-12))wander(pins,dt);
@@ -462,7 +509,7 @@ function tick(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;readPad(dt
     cam+=(Math.min(HEAD-145,ball.y*.72)-cam)*Math.min(1,dt*6);
     const still=pins.every(p=>p.gone||Math.hypot(p.vx,p.vy)<1&&(!p.down||p.t===1));
     if(ball.y>=END&&(still||clock>11))finish()}
-  else if(state==='settle'&&(wait-=dt)<0&&after){const f=after;after=null;f()}
+  else if(state==='settle'&&(wait-=dt)<0&&after){const f=after;after=null;f()}}
   feel(dt);fwStep(dt);draw(now);requestAnimationFrame(tick)}
 
 /* screens: cover, modes, pause, or null while playing */
@@ -471,22 +518,24 @@ function labels(){const n=pad?.n;$('level').textContent='Level: '+LEVELS[level]+
   $('vib').textContent='Vibration: '+(vib?'on':'off');
   $('cvhint').textContent=n?`Press ${n[0]} to play`:matchMedia('(any-hover:none)').matches?'Connect a controller or keyboard to play':'Keyboard or controller only';
   $('phint').textContent=n?`${n[0]}: choose. ${n[1]}: back.`:'Arrows or WASD: move. Enter: choose. Escape: back.';
-  $('cont').hidden=!playing||state==='over';$('resume').hidden=state==='over';$('ptitle').textContent=state==='over'?'Game over':'Paused'}
+  $('cont').hidden=!playing||state==='over';const onl=online();$('pinvite').hidden=$('voice').hidden=!onl;$('voice').textContent='Voice chat: '+(VOICE.on?'on':'off');$('new').hidden=$('pmodes').hidden=onl;$('quit').textContent=onl?'Leave online game':'Back to cover';$('resume').hidden=state==='over';$('ptitle').textContent=state==='over'?'Game over':'Paused'}
 function show(name){
-  if(name==='modes'&&screen!=='modes'&&screen!=='count')from=screen||'cover';
-  const was=screen;dress();screen=name;keys.clear();if(!name)playing=true;labels();
+  if(name==='modes'&&!['modes','count','online','join','lobby'].includes(screen))from=screen||'cover';
+  const was=screen;if(name==='lobby')from2=was;if(chatOpen)closeChat();dress();screen=name;keys.clear();if(!name)playing=true;labels();renderNet();
   for(const e of document.querySelectorAll('.screen'))e.classList.toggle('open',e.id===name);
   $('game').inert=!!name;
-  if(name){fwStop();ac?.suspend().catch(()=>{});const o=opts();(name==='modes'?$(was==='count'?'m2':'m'+mode):name==='count'?document.querySelector(`[data-n="${np}"]`):name==='cover'&&!$('cont').hidden?$('cont'):o[0]).focus()}
+  if(name){fwStop();ac?.suspend().catch(()=>{});const o=opts();(name==='modes'?$(was==='count'?'m2':was==='online'?'mo':'m'+mode):name==='count'?document.querySelector(`[data-n="${np}"]`):name==='cover'&&!$('cont').hidden?$('cont'):name==='online'&&!inClaude?$('ohost'):name==='online'?$('oback'):o[0]).focus()}
   else{audio();$('go').focus({preventScroll:true})}}
 function pauseGame(){if(!screen){show('pause');nav()}}
-const opts=()=>[...$(screen).querySelectorAll('button')].filter(b=>!b.hidden);
-function move(dx,dy){const a=document.activeElement,o=opts();if(!o.includes(a)){nav(1);return o[0].focus()}
+const opts=()=>[...$(screen).querySelectorAll('button,input')].filter(b=>!b.hidden&&!b.disabled&&b.offsetParent!==null);
+function move(dx,dy){const a=document.activeElement,o=opts();if(screen==='join'&&dy&&a.parentElement===$('slots'))return spinSlot(slotEls().indexOf(a),-dy);
+  if(screen==='join'&&dx>0&&a===slotEls()[5]&&!$('jgo').disabled){nav(1);return $('jgo').focus()}if(!o.includes(a)){nav(1);return o[0].focus()}
   const c=a.getBoundingClientRect(),cx=c.x+c.width/2,cy=c.y+c.height/2;let b=null,bs=1e9;
   for(const e of o){if(e===a)continue;const q=e.getBoundingClientRect(),x=q.x+q.width/2-cx,y=q.y+q.height/2-cy,m=x*dx+y*dy;if(m<8)continue;const v=m+2*Math.abs(dx?y:x)*(dx?4:.2);if(v<bs&&(!dx||Math.abs(y)<20)){bs=v;b=e}}
   if(!b&&dy)b=dy>0?o[0]:o.at(-1);if(b){b.focus();nav(1)}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&b.id!=='go'&&b.id!=='vib')nav()});
-function back(){if(screen!=='cover')nav();if(screen==='count')return show('modes');if(screen==='modes')show(from);else if(screen==='pause')show(state==='over'?'cover':null)}
+function back(){if(screen!=='cover')nav();if(screen==='count')return show('modes');
+  if(screen==='join'){if(NET.busy){netReset();netSay('')}return show('online')}if(screen==='online'){if(NET.busy){netReset();netSay('')}return show('modes')}if(screen==='lobby'){netSay('');if(online()&&!NET.G.over||online()&&from2==='pause')return show('pause');netLeave();return show('online')}if(screen==='modes')show(from);else if(screen==='pause')show(state==='over'&&!online()?'cover':null)}
 
 /* input */
 /* controller: left stick aims, D-pad or right stick moves the ball */
@@ -513,6 +562,8 @@ function readPad(dt){
   if(live(p))usePad(true,p.id);
   const now=p.buttons.map(b=>b.pressed),hit=i=>now[i]&&!held[i];
   if(pad){pad.i=p.index;
+    if(chatOpen){const x=p.axes[0]||0,big=Math.abs(x)>.6;quickPad(hit,big&&!latch?Math.sign(x):0);latch=big;held=now;return}
+    if(online()&&!screen){if(hit(12)){openChat(true);held=now;return}if(!!now[13]!==VOICE.pad){VOICE.pad=!!now[13];voiceUpdate()}}else if(VOICE.pad){VOICE.pad=false;voiceUpdate()}
     if(screen){const x=p.axes[0]||0,y=p.axes[1]||0,big=Math.max(Math.abs(x),Math.abs(y))>.6;
       if(big&&!latch)Math.abs(x)>Math.abs(y)?move(Math.sign(x),0):move(0,Math.sign(y));
       latch=big||latch&&Math.max(Math.abs(x),Math.abs(y))>.35;
@@ -533,7 +584,12 @@ const nudge=d=>{if(state==='place'&&!isCpu())bx=Math.max(-16,Math.min(16,bx+d))}
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const c=e.code,wasd=/^Key[WASD]$/.test(c),arrow=c.startsWith('Arrow');
-  if(wasd||arrow||c==='KeyQ'||c==='KeyE'||e.key===' '||e.key==='Enter'){usePad(false);useKeys(true)}
+  if(e.target.id!=='nname'&&screen!=='join'&&wasd||arrow||c==='KeyQ'||c==='KeyE'||e.key===' '||e.key==='Enter'){usePad(false);useKeys(true)}
+  if(chatOpen){if(e.key==='Escape'){e.preventDefault();closeChat()}return}
+  if(NET.on&&(!screen||screen==='lobby')&&!e.repeat){if(e.code==='KeyV'){VOICE.key=true;voiceUpdate();return}if(e.code==='KeyT'||e.key==='/'){e.preventDefault();openChat(false);if(e.key==='/')chatIn.value='/';return}}
+  if(e.target.id==='nname'&&!['Escape','ArrowUp','ArrowDown'].includes(e.key)){if(e.key==='Enter'){e.preventDefault();$('ohost').focus()}return}
+  if(screen==='join'&&e.key==='Backspace'){e.preventDefault();const k=slotEls().indexOf(document.activeElement),i=k<0?5:slots[k]?k:Math.max(0,k-1);slots[i]='';drawSlots();slotEls()[i].focus();return}
+  if(screen==='join'&&/^[a-z0-9]$/i.test(e.key)){e.preventDefault();return typeSlot(e.key)}
   if(e.key==='Escape'){screen?back():pauseGame();e.preventDefault();return}
   if(screen){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[c];if(d){move(...d);e.preventDefault()}return}
   if(wasd||arrow){keys.add(c);e.preventDefault();if(c==='KeyS'&&state==='power'&&!isCpu()){state='place';buttons()}}
@@ -553,14 +609,303 @@ $('pbtn').onclick=()=>show('pause');
 $('resume').onclick=()=>show(null);
 $('new').onclick=()=>{hush();start(mode);show(null)};
 $('pmodes').onclick=()=>show('modes');
-$('quit').onclick=()=>show('cover');
+$('quit').onclick=()=>{if(online()){netLeave();netSay('');return show('online')}show('cover')};
 $('vib').onclick=()=>{vib=!vib;if(vib)buzz(200,.12,.5,32);labels()};
 $('snd').onclick=()=>{sound=!sound;labels()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 const ro=new ResizeObserver(()=>{size();if(players)draw()});ro.observe(cv);
 
+/* ============ online play: PeerJS direct link first, then free MQTT backup relays ============
+   The host keeps the official score sheet (G). Whoever's turn it is throws on their own device,
+   streams what it looks like, and sends the result; the host checks it and tells everyone. */
+const NET_VER=1,GAME_VER='2026.12.31',   /* bump GAME_VER with every update: everyone in a game must match */
+  NET_PREFIX='holidaybowling',TURN_SECS=60;
+const RELAYS=window.__mqttUrls||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const CODE_AZ='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let from2='';
+const NET={on:false,host:false,me:0,code:'',name:'',lobby:[],links:new Map(),up:null,via:'',busy:false,peer:null,relays:[],run:0,level:1,
+  G:null,vs:0,vframe:'',roll:null,sent:null,snaps:[],view:0,sentAt:0,turnAt:0,lastHost:0,retry:null,snapSt:0};
+const pid=Math.random().toString(36).slice(2,12).padEnd(10,'0');
+const inClaude=!!window.claude||/claude/i.test(location.hostname);
+const cleanName=v=>String(v||'').replace(/[^\p{L}\p{M}\p{N} _\-]/gu,'').trim().slice(0,14);
+const relayTopic=(code,k)=>NET_PREFIX+NET_VER+'/'+code.toLowerCase()+'/'+k;
+const newCode=()=>{const a=crypto.getRandomValues(new Uint8Array(6));return [...a].map(v=>CODE_AZ[v%32]).join('')};
+const online=()=>NET.on&&!!NET.G;
+const remote=()=>online()&&cur!==NET.me;
+const netSay=t=>{for(const e of document.querySelectorAll('.nstat'))e.textContent=t||''};
+function loadScript(srcs){return new Promise((ok,no)=>{let i=0;const next=()=>{if(i>=srcs.length)return no(new Error('load'));const s=document.createElement('script');s.src=srcs[i++];let d=false;const end=f=>{if(d)return;d=true;clearTimeout(to);f()},to=setTimeout(()=>end(()=>{s.remove();next()}),9000);s.onload=()=>end(ok);s.onerror=()=>end(()=>{s.remove();next()});document.head.appendChild(s)};next()})}
+const peerLib=()=>window.Peer?Promise.resolve():loadScript(['peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']).then(()=>{if(!window.Peer)throw 0});
+const relayLib=()=>window.mqtt?Promise.resolve():loadScript(['mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js']).then(()=>{if(!window.mqtt)throw 0});
+const peerOpts=()=>Object.assign({debug:0},window.__peerOpts||{});
+function relayConnect(url,ms){return new Promise(res=>{let done=false,cl;try{cl=mqtt.connect(url,{clientId:'hb'+Math.random().toString(36).slice(2,12),clean:true,connectTimeout:ms,reconnectPeriod:3000})}catch{return res(null)}
+  const fin=ok=>{if(done)return;done=true;if(!ok)try{cl.end(true)}catch{}res(ok?cl:null)};cl.on('connect',()=>fin(true));cl.on('error',()=>fin(false));setTimeout(()=>fin(false),ms+300)})}
+const qos=m=>m.t==='s'||m.t==='ping'||m.t==='vo'?0:1;
+
+/* the official score sheet: plain data, changed only by these */
+function newSheet(names,lv){return{fr:names.map((_,i)=>i?[]:[[]]),names,cur:0,seq:0,up:null,over:false,gone:names.map(()=>false),level:lv,run:NET.match=(NET.match||0)+1}}
+function nextTurn(G){const N=G.fr.length;G.up=null;for(let k=1;k<=N;k++){const c=(G.cur+k)%N,F=G.fr[c];if(G.gone[c]||F.length===10&&frameDone(F[9],9))continue;
+  if(!F.length||frameDone(F.at(-1),F.length-1))F.push([]);G.cur=c;return}G.over=true}
+function scoreRoll(G,n,left){const F=G.fr[G.cur],i=F.length-1,f=F[i];f.push(n);G.seq++;if(frameDone(f,i))nextTurn(G);else G.up=left.length?left:null}
+
+/* ---- host ---- */
+function addLink(key,send,kind,close){const L={key,send,kind,close:close||(()=>{}),at:Date.now()};NET.links.set(key,L);return L}
+function sendTo(key,m){const L=NET.links.get(key);if(L)try{L.send(m)}catch{}}
+function bcast(m,except){for(const p of NET.lobby)if(p.key&&p.key!==except)sendTo(p.key,m)}
+function dropLink(key){const L=NET.links.get(key);if(L){NET.links.delete(key);try{L.close()}catch{}}}
+async function netHost(){if(NET.on||NET.busy)return;NET.busy=true;const go=++NET.run;NET.name=myName();netSay('Opening your game…');
+  let ok=true;try{await peerLib()}catch{ok=false}if(go!==NET.run)return;
+  if(!ok||!window.RTCPeerConnection||window.__forceRelay)return openHost(newCode(),null);
+  const open=n=>{const code=newCode(),peer=new Peer(NET_PREFIX+'-'+code.toLowerCase(),peerOpts());let settled=false;
+    const fail=()=>{if(settled)return;settled=true;try{peer.destroy()}catch{}if(go===NET.run)openHost(code,null)},to=setTimeout(fail,10000);
+    peer.on('open',()=>{if(settled)return;settled=true;clearTimeout(to);if(go!==NET.run)return peer.destroy();openHost(code,peer)});
+    peer.on('error',e=>{if(settled)return;clearTimeout(to);if(e.type==='unavailable-id'&&n<4){settled=true;try{peer.destroy()}catch{}return open(n+1)}fail()});
+    peer.on('connection',c=>{const key='p-'+c.connectionId;c.on('open',()=>addLink(key,m=>c.send(m),'direct',()=>c.close()));
+      c.on('data',m=>{const L=NET.links.get(key);if(L){L.at=Date.now();hostRecv(key,m)}});c.on('close',()=>linkLost(key));c.on('error',()=>linkLost(key))});
+    peer.on('disconnected',()=>{if(NET.host&&NET.peer===peer)setTimeout(()=>{if(NET.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch{}},2000)})};
+  open(0)}
+function openHost(code,peer){Object.assign(NET,{busy:false,on:true,host:true,me:0,peer,code,G:null,level,tried:false,lobby:[{id:0,name:NET.name,pid,key:null,at:0}]});
+  netSay(peer?'':'Direct links are blocked here, so friends will join through the backup relay.');show('lobby');relayHost(code)}
+async function relayHost(code){const go=NET.run;try{await relayLib()}catch{NET.tried=true;return renderNet()}
+  await Promise.all(RELAYS.map(async(url,ri)=>{const cl=await relayConnect(url,8000);if(!cl)return;if(go!==NET.run||!NET.host)return cl.end(true);
+    NET.relays.push(cl);cl.subscribe(relayTopic(code,'h'),{qos:1});
+    cl.on('message',(_,buf)=>{let k;try{k=JSON.parse(buf.toString())}catch{return}if(go!==NET.run||!k||!/^[a-z0-9]{6,16}$/.test(k.cid)||!k.m)return;
+      const key='r'+ri+'-'+k.cid;let L=NET.links.get(key);if(!L){if(k.m.t!=='hello')return;L=addLink(key,m=>cl.publish(relayTopic(code,'c/'+k.cid),JSON.stringify(m),{qos:qos(m)}),'relay')}
+      L.at=Date.now();hostRecv(key,k.m)})}));
+  if(go!==NET.run)return;NET.tried=true;renderNet();if(!NET.peer&&!NET.relays.length)netSay('Couldn’t reach the internet services. Check your connection, then try again.')}
+function hostRecv(key,m){if(!NET.host||!m||typeof m!=='object')return;
+  const e=NET.lobby.find(p=>p.key===key);
+  if(m.t==='hello'){
+    if(m.v!==NET_VER||m.ver!==GAME_VER){sendTo(key,{t:'no',why:`Version mismatch: you have ${m.ver?'version '+String(m.ver).slice(0,12):'an older version'}, the host has version ${GAME_VER}. Refresh the page on both and try again.`});return}
+    const id=String(m.pid||'').slice(0,16),old=NET.lobby.find(p=>p.pid===id&&p.id);
+    if(old){if(old.key!==key){if(old.key)dropLink(old.key);old.key=key}old.away=0;sendTo(key,{t:'welcome',id:old.id,lobby:pubLobby(),level:NET.level});if(NET.G)sendTo(key,{t:'g',G:NET.G});lobbyChanged();netSys(old.name+' is back');return}
+    if(NET.lobby.length>=4){sendTo(key,{t:'no',why:'That game is full. Up to 4 people can play.'});return}
+    let nm=cleanName(m.name)||'Player',b=nm.slice(0,12),k=2;while(NET.lobby.some(p=>p.name.toLowerCase()===nm.toLowerCase()))nm=b+' '+k++;
+    let i=1;while(NET.lobby.some(p=>p.id===i))i++;NET.lobby.push({id:i,name:nm,pid:id,key});NET.lobby.sort((a,b)=>a.id-b.id);
+    sendTo(key,{t:'welcome',id:i,lobby:pubLobby(),level:NET.level});lobbyChanged();netSys(nm+(NET.G&&!NET.G.over?' joined and will play in the next game':' joined'));return}
+  if(!e)return;
+  if(m.t==='bye')return playerGone(e);
+  if(m.t==='ping')return sendTo(key,{t:'pong'});
+  if(m.t==='chat')return hostChat(e,key,m);
+  if(m.t==='vo'){const o={t:'vo',from:e.name,d:String(m.d||'').slice(0,12000)};bcast(o,key);return voicePlay(o)}
+  const G=NET.G;if(!G||G.over)return;const slot=NET.slots.indexOf(e.pid);
+  if(m.t==='s'&&slot===G.cur&&m.k===G.seq&&m.r===G.run){bcast(m,key);onSnap(m)}
+  if(m.t==='roll')takeRoll(slot,m)}
+function takeRoll(slot,m){const G=NET.G;if(!G||G.over||slot!==G.cur||m.k!==G.seq||m.r!==G.run)return;
+  const left=(Array.isArray(m.left)?m.left:[]).slice(0,10).map(p=>[Math.max(-21,Math.min(21,+p[0]||0)),Math.max(HEAD-6,Math.min(HEAD+36,+p[1]||HEAD))]);
+  const was=G.up?G.up.length:10,n=was-left.length;if(n<0)return;
+  scoreRoll(G,n,left);const o={t:'roll',k:m.k,r:G.run,left,g:!!m.g,late:!!m.late,G};bcast(o);gotRoll(o)}
+const pubLobby=()=>NET.lobby.map(p=>({id:p.id,name:p.name,away:p.away?1:0}));
+function lobbyChanged(){bcast({t:'lobby',lobby:pubLobby(),level:NET.level,live:!!NET.G&&!NET.G.over});renderNet()}
+function linkLost(key){dropLink(key);const e=NET.lobby.find(p=>p.key===key);if(!e||!NET.host)return;e.key=null;e.away=Date.now();if(!NET.G||NET.G.over)e.away-=12000;lobbyChanged();netSys(e.name+' lost connection')}
+function playerGone(e,why){if(e.key)dropLink(e.key);NET.lobby=NET.lobby.filter(p=>p!==e);const G=NET.G;
+  if(G&&!G.over){const s=NET.slots.indexOf(e.pid);if(s>0&&!G.gone[s]){G.gone[s]=true;if(G.cur===s){G.seq++;nextTurn(G)}bcast({t:'g',G});gotSheet(G)}}
+  lobbyChanged();netSys(why||e.name+' left')}
+function netStart(){if(!NET.host||NET.lobby.length<2)return;NET.level=level;const ps=[...NET.lobby];NET.slots=ps.map(p=>p.pid);NET.G=newSheet(ps.map(p=>p.name),level);
+  for(const p of ps)if(p.key)sendTo(p.key,{t:'start',G:NET.G,me:ps.indexOf(p)});beginOnline(NET.G,0)}
+
+/* ---- joining ---- */
+const toHost=m=>{if(NET.up)try{NET.up(m)}catch{}};
+const hello=()=>toHost({t:'hello',v:NET_VER,ver:GAME_VER,name:NET.name,pid});
+function closeUp(){NET.up=null;try{NET.upClose?.()}catch{}NET.upClose=null}
+/* one try at reaching the host: direct link, then each relay. Resolves true once the host says welcome */
+async function reach(code,go){
+  const live=()=>go===NET.run;let no=false;
+  const ask=(send,close,ms)=>new Promise(res=>{closeUp();NET.up=send;NET.upClose=close;const to=setTimeout(()=>{NET.answer=null;res('')},ms);NET.answer=v=>{clearTimeout(to);NET.answer=null;res(v)};hello()});
+  if(!window.__forceRelay&&window.RTCPeerConnection){
+    netSay(NET.on?'Reconnecting…':'Looking for the game…');
+    try{await peerLib()}catch{}
+    if(!live())return 'stop';
+    if(window.Peer){const r=await new Promise(res=>{const peer=new Peer(NET_PREFIX+'-g'+Math.random().toString(36).slice(2,14),peerOpts());let d=false;const kill=()=>{try{peer.destroy()}catch{}},end=v=>{if(d)return;d=true;clearTimeout(to);if(!v)kill();res(v)},to=setTimeout(()=>end(''),11000);
+        peer.on('error',e=>end(''));
+        peer.on('open',()=>{const c=peer.connect(NET_PREFIX+'-'+code.toLowerCase(),{reliable:true});
+          c.on('open',async()=>{if(d)return c.close();c.on('data',m=>{if(NET.upClose===kill)guestRecv(m)});c.on('close',()=>{if(NET.upClose===kill&&!NET.answer)hostLost()});clearTimeout(to);const v=await ask(m=>c.send(m),kill,6000);if(v==='yes')NET.via='direct';end(v)})})});
+      if(!live()){return 'stop'}if(r)return r}}
+  netSay('Trying the backup relay…');
+  try{await relayLib()}catch{return ''}
+  for(const url of RELAYS){if(!live())return 'stop';const cl=await relayConnect(url,6000);if(!cl)continue;if(!live()){cl.end(true);return 'stop'}
+    const cid=Math.random().toString(36).slice(2,12).padEnd(8,'0'),close=()=>cl.end(true);
+    const sub=await new Promise(r=>{cl.subscribe(relayTopic(code,'c/'+cid),{qos:1},e=>r(!e));setTimeout(()=>r(false),4000)});if(!sub){close();continue}
+    cl.on('message',(_,b)=>{if(NET.upClose===close)try{guestRecv(JSON.parse(b.toString()))}catch{}});
+    const v=await ask(m=>cl.publish(relayTopic(code,'h'),JSON.stringify({cid,m}),{qos:qos(m)}),close,5000);
+    if(v){if(v==='yes')NET.via='relay';return v}close()}
+  return ''}
+async function netJoin(code){if(NET.on||NET.busy)return;NET.busy=true;const go=++NET.run;NET.name=myName();NET.code=code;
+  const r=await reach(code,go);if(go!==NET.run)return;NET.busy=false;
+  if(r==='yes'){NET.on=true;NET.host=false;NET.lastHost=Date.now();netSay('');if(!NET.G)show('lobby')}
+  else{closeUp();if(!r)netSay('No open game found with that code. Check the code, and that the host still has the game open.')}
+  renderNet()}
+function guestRecv(m){if(!m||typeof m!=='object'||NET.host)return;NET.lastHost=Date.now();
+  if(m.t==='welcome'){NET.lobby=cleanLobby(m.lobby);NET.level=m.level|0;NET.id=m.id;NET.answer?.('yes');renderNet()}
+  else if(m.t==='no'){netSay(String(m.why).slice(0,160));NET.answer?.('no')}
+  else if(m.t==='lobby'){NET.lobby=cleanLobby(m.lobby);NET.level=m.level|0;NET.live=!!m.live;renderNet()}
+  else if(m.t==='chat')gotChat(m);
+  else if(m.t==='vo')voicePlay(m);
+  else if(m.t==='kick')endOnline('The host removed you from the game.');
+  else if(m.t==='start'&&okSheet(m.G)){NET.on=true;beginOnline(m.G,Math.max(0,Math.min(3,m.me|0)))}
+  else if(m.t==='s'&&NET.G)onSnap(m)
+  else if(m.t==='roll'&&okSheet(m.G))gotRoll(m);
+  else if(m.t==='g'&&okSheet(m.G))gotSheet(m.G,m.note);
+  else if(m.t==='bye')endOnline('The host closed the game.')}
+const cleanLobby=l=>(Array.isArray(l)?l:[]).slice(0,4).map(p=>({id:p.id|0,name:cleanName(p.name)||'Player',away:!!p.away}));
+function okSheet(G){if(!G||!Array.isArray(G.fr)||G.fr.length<1||G.fr.length>4||!Array.isArray(G.names)||!(G.cur>=0&&G.cur<G.fr.length)||!G.fr.every(F=>Array.isArray(F)&&F.length<=10&&F.every(f=>Array.isArray(f)&&f.length<=3&&f.every(n=>n>=0&&n<=10))))return false;
+  G.cur|=0;G.names=G.fr.map((_,i)=>cleanName(G.names[i])||'Player');G.fr=G.fr.map(F=>F.map(f=>f.map(n=>n|0)));G.up=Array.isArray(G.up)?G.up.slice(0,10).map(p=>[+p[0]||0,+p[1]||HEAD]):null;G.level=Math.max(0,Math.min(2,G.level|0));G.gone=Array.isArray(G.gone)?G.gone:[];return true}
+async function hostLost(){if(!NET.on||NET.host||NET.retry)return;const go=NET.run;NET.retry=true;closeUp();netNote('Connection lost. Reconnecting…');
+  for(let i=0;i<3&&go===NET.run;i++){const r=await reach(NET.code,go);if(go!==NET.run)return;if(r==='yes'){NET.retry=null;NET.lastHost=Date.now();netSay('');netNote('Back online');if(NET.sent)toHost(NET.sent);return}if(r==='no')break;await new Promise(r=>setTimeout(r,1500))}
+  if(go===NET.run){NET.retry=null;endOnline('Lost the connection to the host.')}}
+
+/* ---- playing ---- */
+function beginOnline(G,me){if(chatOpen)closeChat();Object.assign(NET,{G,me,vs:G.seq,roll:null,sent:null,snaps:[],turnAt:Date.now(),snapSt:0});hush();level=G.level;start('2',G.names);show(null);syncView()}
+function syncView(){const G=NET.G;NET.vs=G.seq;NET.roll=null;NET.sent=null;NET.view=0;NET.turnAt=Date.now();NET.snapSt=0;NET.snaps=NET.snaps.filter(s=>s.k===G.seq);
+  G.names.forEach((n,i)=>{if(players[i]){players[i].name=n;players[i].frames=G.fr[i].map(f=>[...f])}});
+  if(state!=='over'||!G.over)say('');
+  if(G.over){for(const p of players)if(!p.frames.length)p.frames.push([]);return over()}
+  const fk=G.cur+':'+G.fr[G.cur].length;if(fk!==NET.vframe||!G.up)bx=0;NET.vframe=fk;cur=G.cur;
+  if(G.up)pins=G.up.map(p=>({x:p[0],y:p[1],vx:0,vy:0,down:false,t:0,dir:1}));else freshPins();ready();
+  if(cur===NET.me){if(NET.toldTurn!==G.seq){NET.toldTurn=G.seq;if(!G.fr[cur].at(-1).length){say('Your turn!');NET.sayT=1.3;tune([659,880]);nav()}}}}
+function gotSheet(G,note){if(!NET.G)return;const fresh=G.run===NET.G.run&&G.seq<NET.G.seq;if(fresh)return;const was=NET.G;NET.G=G;
+  if(note)netNote(String(note).slice(0,60));if(G.run===was.run&&G.seq===NET.vs){return renderNet()}if(G.run!==was.run||G.seq>NET.vs+1||G.over)syncView();else{const t=G.names.map((_,i)=>G.gone[i]);NET.gone=t;if(G.seq>NET.vs&&!NET.roll)NET.lag=1.2}renderNet()}
+function gotRoll(m){if(!NET.G||m.r!==NET.G.run||m.G.seq<=NET.vs&&!NET.host)return;NET.G=m.G;NET.sent=null;NET.roll=m.k===NET.vs&&cur!==NET.me&&!screen?m:null;NET.rollT=0;if(m.late)netNote('Time’s up!')}
+function onSnap(m){if(m.r!==NET.G.run||typeof m.ts!=='number'||!Array.isArray(m.p))return;NET.snapSt=m.st;NET.snapAt=Date.now();if(m.k<NET.vs)return;NET.snaps.push(m);if(NET.snaps.length>90)NET.snaps.splice(0,45)}
+const r2=v=>Math.round(v*100)/100;
+function stream(){const now=performance.now(),direct=NET.host?![...NET.links.values()].some(l=>l.kind==='relay'):NET.via==='direct';
+  if(now-NET.sentAt<(state==='roll'?direct?50:110:direct?90:200))return;NET.sentAt=now;
+  const m={t:'s',r:NET.G.run,k:NET.vs,ts:Math.round(now),st:state==='roll'?2:state==='power'?1:0,x:r2(bx),a:Math.round(aim*1e4)/1e4,w:r2(power),sp:spin,b:ball?[r2(ball.x),r2(ball.y),r2(ball.rot),ball.gutter,Math.round(ball.vy)]:0,
+    p:pins.map(p=>[r2(p.x),r2(p.y),p.down?1:0,r2(p.t),p.dir,p.gone?1:0])};
+  NET.host?bcast(m):toHost(m)}
+/* show another player's throw a moment behind, moving smoothly between the updates that arrive */
+function watch(dt){const S=NET.snaps;NET.rollT=(NET.rollT||0)+dt;
+  while(S.length&&S[0].k<NET.vs)S.shift();
+  const mine=S.filter(s=>s.k===NET.vs);
+  if(mine.length){const end=mine.at(-1).ts;if(!NET.view||end-NET.view>1500)NET.view=mine[0].ts>end-160?mine[0].ts:end-160;
+    const lag=end-NET.view;NET.view=Math.min(end,NET.view+dt*1000*(lag>420?1.6:lag<60?.75:1));
+    let i=mine.findIndex(s=>s.ts>=NET.view);if(i<0)i=mine.length-1;const B=mine[i],A=mine[Math.max(0,i-1)],u=B.ts>A.ts?Math.max(0,Math.min(1,(NET.view-A.ts)/(B.ts-A.ts))):1,L=(a,b)=>a+(b-a)*u;
+    bx=L(+A.x||0,+B.x||0);aim=L(+A.a||0,+B.a||0);power=L(+A.w||0,+B.w||0);spin=Math.sign(B.sp)||0;
+    const ns=['place','power','roll'][B.st]||'place';if(ns!==state){if(ns==='roll'){before=pins.length;roll=noise(4.4,170,.3);whizzOn()}state=ns;buttons()}
+    if(Array.isArray(B.b)){const a=Array.isArray(A.b)?A.b:[bx,0,0,0,200];ball=ball||{};const was=ball.y||0;Object.assign(ball,{x:L(a[0],B.b[0]),y:L(a[1],B.b[1]),rot:L(a[2],B.b[2]),gutter:Math.sign(B.b[3]),vy:+B.b[4]||200});cam+=(Math.min(HEAD-145,ball.y*.72)-cam)*Math.min(1,dt*6)}
+    if(B.p.length===pins.length)B.p.forEach((q,j)=>{const a=A.p.length===B.p.length?A.p[j]:q,p=pins[j],d=!!q[2];p.walk=gmax?(p.walk||0)+dt*9:0;p.x=L(+a[0],+q[0]);p.y=L(+a[1],+q[1]);if(d&&!p.down){noise(.22,1100+Math.random()*900,.35);shake=Math.max(shake,3)}p.down=d;p.t=L(+a[3],+q[3]);p.dir=q[4]<0?-1:1;p.gone=!!q[5]});
+    while(mine.length>2&&S[0].ts<NET.view-1000)S.shift(),mine.shift()}
+  const R=NET.roll;if(R&&(!mine.length||NET.view>=mine.at(-1).ts-1||NET.rollT>2)){NET.roll=null;before=NET.G&&pins.length;ball=ball||{x:0,y:END,rot:0,gutter:R.g?1:0,vy:0,felt:true};
+    pins=[...Array.from({length:Math.max(0,before-R.left.length)},()=>({x:0,y:0,down:true,gone:true,felt:true,vx:0,vy:0,t:1})),...R.left.map(p=>({x:p[0],y:p[1],vx:0,vy:0,down:false,t:0,dir:1}))];before=pins.length;finish()}}
+/* after a throw: tell the host, and move on only when the official sheet has */
+function sendRoll(late){const m={t:'roll',r:NET.G.run,k:NET.vs,left:(late?pins.filter(p=>!p.down):pins).map(p=>[r2(p.x),r2(p.y)]),g:!!ball?.gutter,late};if(NET.host)takeRoll(NET.me,m);else{NET.sent=m;toHost(m)}}
+function afterOnline(){if(NET.G.seq>NET.vs)syncView();else{after=afterOnline;wait=.15}}
+function netTick(dt){if(NET.sayT>0&&(NET.sayT-=dt)<=0&&(state==='place'||state==='power'))say('');
+  if(!remote()&&(state==='place'||state==='power'||state==='roll'))stream();
+  if(NET.G.seq>NET.vs&&!NET.roll&&state!=='settle'&&state!=='over'){NET.lag=(NET.lag||0)-dt;if(NET.lag<=0){NET.lag=.6;syncView()}}
+  if(NET.noteT>0&&(NET.noteT-=dt)<=0)$('note').textContent='';
+  const s=Math.ceil(TURN_SECS-(Date.now()-NET.turnAt)/1000);if(s!==NET.shown&&state!=='over'){NET.shown=s;if(s<=20&&s>=0&&(state==='place'||state==='power'))$('help').textContent=remote()?`${players[cur].name} has ${s} seconds left`:`Throw in ${s} seconds`}}
+function netNote(t){$('note').textContent=t;NET.noteT=3.5;if(screen==='lobby'||screen==='pause')netSay(t)}
+/* runs even while a menu is open */
+setInterval(()=>{if(!NET.on)return;const now=Date.now();
+  if(NET.host){for(const L of [...NET.links.values()])if(now-L.at>16000)linkLost(L.key);
+    for(const p of [...NET.lobby])if(p.away&&now-p.away>25000)playerGone(p);
+    const G=NET.G;if(G&&(NET.beat=(NET.beat||0)+1)%3===0)bcast({t:'g',G});if(G&&!G.over){
+      if(NET.clockSeq!==G.seq+'/'+G.run){NET.clockSeq=G.seq+'/'+G.run;NET.clockAt=now}
+      const rolling=G.cur===NET.me?state==='roll'||state==='settle':NET.snapSt===2&&now-(NET.snapAt||0)<3000;
+      if(now-NET.clockAt>(TURN_SECS+4)*1000&&!rolling||now-NET.clockAt>(TURN_SECS+25)*1000)takeRoll(G.cur,{k:G.seq,r:G.run,left:G.up||rack().map(p=>[p.x,p.y]),late:true})}}
+  else{toHost({t:'ping'});if(NET.sent&&!NET.retry)toHost(NET.sent);if(now-NET.lastHost>14000&&!NET.retry)hostLost()}},1000);
+function netReset(){NET.run++;closeChat();voiceStop();chatLog.replaceChildren();chatEl.hidden=true;closeUp();for(const L of NET.links.values())try{L.close()}catch{}const pe=NET.peer,rs=NET.relays;setTimeout(()=>{try{pe?.destroy()}catch{}for(const c of rs)try{c.end()}catch{}},400);
+  Object.assign(NET,{on:false,host:false,busy:false,G:null,peer:null,relays:[],lobby:[],links:new Map(),via:'',roll:null,sent:null,snaps:[],retry:null,code:'',answer:null})}
+function netLeave(){voiceMute();if(NET.on){NET.host?bcast({t:'bye'}):toHost({t:'bye'})}const go=NET.G;const u=NET.upClose;NET.upClose=null;if(u)setTimeout(()=>{try{u()}catch{}},400);const L=[...NET.links.values()];NET.links=new Map();setTimeout(()=>L.forEach(l=>{try{l.close()}catch{}}),400);netReset();if(go){hush();start('1')}playing=false}
+function endOnline(why){netLeave();show('online');netSay(why)}
+addEventListener('pagehide',()=>{if(NET.on)NET.host?bcast({t:'bye'}):toHost({t:'bye'})});
+
+
+/* ---- chat, like Craftbuild: T to type, D-pad up for quick messages, Tab or LB/RB to pick who gets it ---- */
+const QUICK=['Hi!','Good luck!','Nice shot!','Strike!','So close!','Your turn','GG','Bye!'];
+let chatOpen=false,chatPad=false,quickSel=0,chatTo='',lastPM='';
+const chatEl=$('chat'),chatLog=$('chatlog'),chatIn=$('chatin');
+$('quick').innerHTML='<span id="qh"></span>'+QUICK.map((q,i)=>`<button data-q="${i}" tabindex="-1">${q}</button>`).join('');
+const others=()=>NET.lobby.filter(p=>p.id!==(NET.host?0:NET.id)).map(p=>p.name);
+const mine=()=>NET.lobby.find(p=>p.id===(NET.host?0:NET.id))?.name||NET.name;
+const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+function chatAdd(from,text,cls){const d=document.createElement('div');if(cls)d.className=cls;if(from){const b=document.createElement('b');b.textContent=from+': ';d.append(b)}d.append(String(text||'').slice(0,160));chatLog.append(d);while(chatLog.children.length>6)chatLog.firstChild.remove();setTimeout(()=>d.classList.add('old'),10000)}
+const chatSys=t=>chatAdd('',t,'sys');
+function netSys(t){chatSys(t);bcast({t:'chat',sys:true,text:t})}
+function setChatTo(n){chatTo=n||'';$('chatto').textContent='To: '+(chatTo||'Everyone');chatIn.placeholder=chatTo?`Private message to ${chatTo}…`:'Say something, or /help';$('qh').textContent=`To: ${chatTo||'Everyone'}. ${pad?`${pad.n[2]}/${pad.n[3]}: change. ${pad.n[0]}: send. ${pad.n[1]}: close`:'Pick a message'}`}
+function cycleTo(d){const l=['',...others()],i=Math.max(0,l.findIndex(n=>same(n,chatTo)));setChatTo(l[(i+d+l.length)%l.length])}
+function drawQuick(){$('quick').querySelectorAll('[data-q]').forEach((b,i)=>b.classList.toggle('on',i===quickSel))}
+function openChat(p){if(chatOpen||!NET.on||screen&&screen!=='lobby')return;chatOpen=true;chatPad=!!p;keys.clear();setChatTo(others().some(n=>same(n,chatTo))?chatTo:'');chatEl.classList.add('open');chatEl.classList.toggle('pad',chatPad);quickSel=0;drawQuick();nav(1);if(!p){chatIn.value='';setTimeout(()=>chatIn.focus(),0)}}
+function closeChat(){if(!chatOpen)return;chatOpen=false;chatEl.classList.remove('open','pad');chatIn.blur();keys.clear();if(screen)$('lchat').focus();else $('go').focus({preventScroll:true})}
+function sendChat(text,to){text=String(text||'').trim().slice(0,140);if(!text||!NET.on)return;if(text[0]==='/')return chatCommand(text);if(to===undefined)to=chatTo;if(to)return sendPM(to,text);
+  chatAdd(mine(),text);NET.host?bcast({t:'chat',from:mine(),text}):toHost({t:'chat',text})}
+function sendPM(to,text){const who=others().find(n=>same(n,to));if(!who)return chatSys(`No player called ${String(to).slice(0,16)} is here.`);chatAdd(`You to ${who} (private)`,text,'pm');
+  if(NET.host){const p=NET.lobby.find(q=>q.name===who);if(p?.key)sendTo(p.key,{t:'chat',from:mine(),text,pm:true})}else toHost({t:'chat',text,to:who})}
+function gotChat(m){const text=String(m.text||'').slice(0,160);if(m.sys)return chatSys(text);const from=cleanName(m.from)||'Player';if(m.pm){lastPM=from;chatAdd(from+' to you (private)',text,'pm')}else chatAdd(from,text);nav(1)}
+function hostChat(e,key,m){const now=Date.now();if(now-(e.said||0)<350)return;e.said=now;const text=String(m.text||'').trim().slice(0,140);if(!text)return;
+  if(m.to){const p=NET.lobby.find(q=>same(q.name,m.to));if(!p)return sendTo(key,{t:'chat',sys:true,text:'That player isn’t here any more.'});const o={t:'chat',from:e.name,text,pm:true};return p.id===0?gotChat(o):p.key&&sendTo(p.key,o)}
+  const o={t:'chat',from:e.name,text};bcast(o,key);gotChat(o)}
+function kick(name){const p=NET.lobby.find(q=>q.id&&same(q.name,name));if(!NET.host||!p)return false;if(p.key)sendTo(p.key,{t:'kick'});const k=p.key;p.key=null;setTimeout(()=>k&&dropLink(k),600);playerGone(p,p.name+' was removed by the host');return true}
+function setLevel(i){level=i;try{localStorage.setItem('bowl-level',LEVELS[i].toLowerCase())}catch{}NET.level=i;labels();lobbyChanged();netSys(`Level is now ${LEVELS[i]}`+(NET.G&&!NET.G.over?' for the next game':''))}
+function chatCommand(t){const [c0,...rest]=t.slice(1).split(/\s+/),arg=rest.join(' ').trim(),c=c0.toLowerCase();
+  if(c==='help')return chatSys('/list, /version, /msg name message, /r message, /to name, /all'+(NET.host?', /kick name, /level normal, pro or max':''));
+  if(c==='list'||c==='players')return chatSys(`Online (${NET.lobby.length}): ${NET.lobby.map(p=>p.name).join(', ')}`);
+  if(c==='version')return chatSys('Holiday bowling version '+GAME_VER);
+  if(['msg','tell','w','whisper','pm'].includes(c)){const who=[...others()].sort((a,b)=>b.length-a.length).find(n=>same(arg.slice(0,n.length),n)&&/^\s/.test(arg.slice(n.length)));return who?sendPM(who,arg.slice(who.length).trim()):chatSys(`Use /${c} name message`)}
+  if(c==='r'||c==='reply')return !lastPM?chatSys('Nobody has sent you a private message yet.'):arg?sendPM(lastPM,arg):chatSys('Use /r message');
+  if(c==='to'){const who=others().find(n=>same(n,arg));setChatTo(who||'');return chatSys(who?`Your chat now goes only to ${who}. Type /all to talk to everyone.`:arg?`No player called ${arg} is here.`:'Your chat now goes to everyone.')}
+  if(c==='all'){if(arg)return sendChat(arg,'');setChatTo('');return chatSys('Your chat now goes to everyone.')}
+  if(c==='kick'||c==='level'){if(!NET.host)return chatSys('Only the host can use that.');if(c==='kick')return kick(arg)||chatSys(`No player called ${arg||'that'} is here.`);const i=LEVELS.findIndex(l=>same(l,arg));return i<0?chatSys('Use /level normal, /level pro or /level max'):setLevel(i)}
+  chatSys('Unknown command. Try /help')}
+chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();cycleTo(e.shiftKey?-1:1)}else if(e.key==='Enter'){e.preventDefault();const v=chatIn.value;chatIn.value='';sendChat(v);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});
+chatIn.addEventListener('keyup',e=>e.stopPropagation());
+$('chatto').addEventListener('mousedown',e=>{e.preventDefault();cycleTo(1);chatIn.focus()});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){sendChat(QUICK[+b.dataset.q]);closeChat()}});
+function quickPad(hit,x){if(hit(14)||x<0)quickSel=(quickSel+7)%8;if(hit(15)||x>0)quickSel=(quickSel+1)%8;if(hit(12))quickSel=(quickSel+4)%8;if(hit(13))quickSel=(quickSel+4)%8;if(hit(14)||hit(15)||hit(12)||hit(13)||x){drawQuick();nav(1)}
+  if(hit(4)||hit(5)){cycleTo(hit(5)?1:-1);nav(1)}if(hit(0)){nav();sendChat(QUICK[quickSel]);closeChat()}else if(hit(1)||hit(9)){nav(1);closeChat()}}
+
+/* ---- voice, from Craftbuild: hold V or D-pad down. Sent as small 8 kHz pieces, so it works through the relays too ---- */
+const VOICE={ctx:null,mic:null,ul:[],talking:false,key:false,pad:false,at:0,sp:new Map(),asking:false,failed:'',on:true};
+const b64=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const unb64=t=>{const r=atob(t),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+function ulawEnc(x){let v=Math.max(-1,Math.min(1,x))*32635;const s=v<0?128:0;if(v<0)v=-v;v+=132;let e=7;for(let m=0x4000;(v&m)===0&&e>0;m>>=1)e--;return ~(s|e<<4|v>>e+3&15)&255}
+function ulawDec(u){u=~u&255;const e=u>>4&7,v=(((u&15)<<3)+132<<e)-132;return (u&128?-v:v)/32768}
+function voiceCtx(){if(!VOICE.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;VOICE.ctx=new A()}if(VOICE.ctx.state==='suspended')VOICE.ctx.resume().catch(()=>{});return VOICE.ctx}
+async function voiceMic(){if(VOICE.mic)return true;if(VOICE.asking)return false;if(!navigator.mediaDevices?.getUserMedia){VOICE.failed='This browser can’t use a microphone here.';return false}VOICE.asking=true;
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}),ctx=voiceCtx();if(!NET.on){s.getTracks().forEach(t=>t.stop());return false}
+    const src=ctx.createMediaStreamSource(s),pr=ctx.createScriptProcessor(2048,1,1),mute=ctx.createGain();mute.gain.value=0;src.connect(pr);pr.connect(mute);mute.connect(ctx.destination);VOICE.mic=s;VOICE.proc=pr;VOICE.src=src;
+    pr.onaudioprocess=e=>{if(!VOICE.talking)return;const d=e.inputBuffer.getChannelData(0),st=ctx.sampleRate/8000;for(let p=0;p<d.length;p+=st)VOICE.ul.push(ulawEnc(d[Math.floor(p)]))};return true}
+  catch(e){VOICE.failed=e?.name==='NotAllowedError'?'The microphone is blocked. Allow it in your browser to talk.':e?.name==='NotFoundError'?'No microphone was found.':'Couldn’t start the microphone.';return false}
+  finally{VOICE.asking=false}}
+async function voiceUpdate(){const want=()=>(VOICE.key||VOICE.pad)&&NET.on&&(!screen||screen==='lobby')&&!chatOpen;
+  if(want()&&!VOICE.talking){if(!VOICE.on)return chatSys('Voice chat is off. Turn it on in the pause menu.');if(!VOICE.mic){const ok=await voiceMic();if(!ok){if(VOICE.failed)chatSys(VOICE.failed);VOICE.failed='';return}if(!want())return}VOICE.talking=true;showTalk()}
+  else if(!want()&&VOICE.talking)voiceMute()}
+function voiceMute(){if(VOICE.talking){voiceFlush();VOICE.talking=false}showTalk()}
+function voiceFlush(){if(!VOICE.ul.length)return;const m={t:'vo',d:b64(Uint8Array.from(VOICE.ul.splice(0)))};NET.host?bcast({...m,from:mine()}):toHost(m)}
+function voiceStop(){voiceMute();VOICE.ul.length=0;VOICE.key=VOICE.pad=false;VOICE.sp.clear();if(VOICE.mic){VOICE.mic.getTracks().forEach(t=>t.stop());try{VOICE.proc.disconnect();VOICE.src.disconnect()}catch{}VOICE.mic=null}showTalk()}
+function voicePlay(m){if(!VOICE.on||typeof m.d!=='string'||m.d.length>12000)return;const ctx=voiceCtx();if(!ctx)return;let u;try{u=unb64(m.d)}catch{return}if(!u.length)return;const n=cleanName(m.from)||'Player';let s=VOICE.sp.get(n);if(!s)VOICE.sp.set(n,s={next:0,last:0});s.last=Date.now();s.got=(s.got||0)+u.length;
+  const b=ctx.createBuffer(1,u.length,8000),f=b.getChannelData(0);for(let i=0;i<u.length;i++)f[i]=ulawDec(u[i]);const now=ctx.currentTime;if(s.next<now+.04||s.next>now+1.5)s.next=now+.15;const q=ctx.createBufferSource();q.buffer=b;q.connect(ctx.destination);q.start(s.next);s.next+=b.duration;showTalk()}
+function showTalk(){const now=Date.now(),l=[...VOICE.sp].filter(([,s])=>now-s.last<700).map(([n])=>n);const t=[VOICE.talking&&'You’re talking',l.length&&l.join(' and ')+(l.length>1?' are talking':' is talking')].filter(Boolean).join('. ');$('talk').textContent=t;$('talk').hidden=!t}
+setInterval(()=>{if(VOICE.talking)voiceFlush();if(!$('talk').hidden)showTalk()},200);
+addEventListener('keyup',e=>{if(e.code==='KeyV'&&VOICE.key){VOICE.key=false;voiceUpdate()}});addEventListener('blur',()=>{if(VOICE.key){VOICE.key=false;voiceUpdate()}});
+
+/* ---- online screens ---- */
+function myName(){const v=cleanName($('nname').value)||'Player';try{localStorage.setItem('bowl-name',v)}catch{}return v}
+let slots=Array(6).fill('');
+const slotEls=()=>[...$('slots').children];
+function drawSlots(){slotEls().forEach((b,i)=>{b.textContent=slots[i]||'–';b.setAttribute('aria-label',`Letter ${i+1}: ${slots[i]||'empty'}`)});$('jgo').disabled=slots.some(c=>!c)||NET.busy}
+function spinSlot(i,d){const k=CODE_AZ.indexOf(slots[i]);slots[i]=CODE_AZ[k<0?d>0?0:31:(k+d+32)%32];nav(1);drawSlots()}
+function typeSlot(ch){const i=Math.max(0,slotEls().indexOf(document.activeElement));ch=ch.toUpperCase();if(!CODE_AZ.includes(ch))return;slots[i]=ch;drawSlots();(slotEls()[i+1]||$('jgo')).focus()}
+function renderNet(){const h=NET.host,live=online()&&!NET.G.over,keepKick=screen==='lobby'?document.activeElement?.dataset?.kick:null;chatEl.hidden=!NET.on||!!screen&&screen!=='lobby';$('lcode').textContent=NET.code;$('lhint').textContent=live?'Friends can join with this code and play in the next game.':!h&&NET.live?'A game is on right now. You’ll play in the next one.':h?'Friends choose Play online, then Join with a code, and enter this code.':'Waiting for the host to start the game.';
+  $('llist').replaceChildren(...[0,1,2,3].map(i=>{const p=NET.lobby[i],d=document.createElement('div');d.className=p?'':'empty';const dot=document.createElement('i');dot.style.background=p?ballOf(i):'transparent';const sp=document.createElement('span');sp.textContent=p?p.name+(p.id===0?' (host)':'')+(p.away?' (reconnecting)':''):'Open spot';d.append(dot,sp);if(h&&p&&p.id){const b=document.createElement('button');b.textContent='Kick';b.dataset.kick=p.id;b.setAttribute('aria-label','Kick '+p.name);b.onclick=()=>kick(p.name);d.append(b)}return d}));
+  if(keepKick!=null)(document.querySelector(`[data-kick="${keepKick}"]`)||$('lchat')).focus();
+  $('lgo').hidden=!h||live;$('lback').textContent=live?'Back to game':h?'Stop hosting':'Leave';$('lgo').disabled=NET.lobby.length<2;$('lgo').textContent=NET.lobby.length<2?'Waiting for friends…':NET.G?'Play again':'Start game';$('llevel').hidden=!h||live;$('ver').textContent='Version '+GAME_VER+'. Everyone needs the same version.';$('pinvite').textContent='Code: '+NET.code;$('llevel').textContent='Level: '+LEVELS[level];
+  $('lvia').textContent=h?(NET.peer?'Direct link ready. ':'')+(NET.relays.length?`Backup relays ready: ${NET.relays.length} of ${RELAYS.length}.`:NET.tried?'Backup relays can’t be reached right now.':'Connecting to backup relays…'):NET.via==='relay'?'Connected through a backup relay.':NET.via?'Connected directly.':'';
+  $('ohere').hidden=inClaude;$('oclaude').hidden=!inClaude;$('ohost').hidden=$('ojoin').hidden=inClaude;drawSlots()}
+$('mo').onclick=()=>{if(!$('nname').value){let n='';try{n=localStorage.getItem('bowl-name')||''}catch{}if(!n)try{const c=window.ArcadeProfiles?.current;n=(typeof c==='function'?window.ArcadeProfiles.current():c)?.name||''}catch{}$('nname').value=cleanName(n)||'Player'}netSay('');show('online')};
+$('ohost').onclick=()=>netHost();
+$('ojoin').onclick=()=>{netSay('');show('join');slotEls()[0].focus()};
+$('oback').onclick=()=>back();$('jback').onclick=()=>back();$('lback').onclick=()=>back();
+$('jgo').onclick=()=>{if(!NET.busy&&slots.every(c=>c)){drawSlots();netJoin(slots.join(''));drawSlots()}};
+slotEls().forEach((b,i)=>b.onclick=e=>{if(slots.every(c=>c))$('jgo').click()});
+$('lgo').onclick=netStart;
+$('llevel').onclick=()=>setLevel((level+1)%3);
+$('lchat').onclick=()=>openChat(!!pad);$('pinvite').onclick=()=>show('lobby');$('voice').onclick=()=>{VOICE.on=!VOICE.on;if(!VOICE.on)voiceStop();labels()};
+$('lcopy').onclick=()=>{navigator.clipboard?.writeText(NET.code).then(()=>netSay('Code copied'),()=>netSay('Couldn’t copy. The code is '+NET.code))};
+addEventListener('paste',e=>{if(screen!=='join')return;const t=(e.clipboardData?.getData('text')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(t.length===6&&[...t].every(c=>CODE_AZ.includes(c))){slots=[...t];drawSlots();$('jgo').focus()}});
+
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({len:HEAD,screen,from,playing,skill,np,level,gpro,gmax,sound,vib,mode,spin,cur,players,pins:state==='place'?pins:null}));
+hot?.snapshot?.(()=>NET.on?{}:({len:HEAD,screen,from,playing,skill,np,level,gpro,gmax,sound,vib,mode,spin,cur,players,pins:state==='place'?pins:null}));
 function boot(d){size();dress();start(d?.mode||'1');if(d?.players&&d.pins){players=d.players;cur=d.cur;pins=d.pins;for(const p of pins)p.y+=HEAD-(d.len||260);spin=d.spin||0;ready()}if(d?.players){skill=d.skill??1;np=d.np??4;sound=d.sound??true;vib=d.vib??true;level=d.level??level;gpro=d.gpro??false;gmax=d.gmax??false;playing=!!(d.playing&&d.pins);from=d.from||'cover'}buttons();show(d?.players&&(d.pins||d.screen)?d.screen??null:'cover');requestAnimationFrame(tick)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
