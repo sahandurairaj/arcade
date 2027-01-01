@@ -344,11 +344,29 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 .lvl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#d9d6f5}
 .xpbar{height:12px;border-radius:999px;background:#ffffff14;overflow:hidden}
 .xpbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4f8cff,#8b5cf6);transition:width .4s}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}
-.pbox{background:var(--card);border-radius:20px;padding:18px 20px;display:grid;gap:12px}
-.pbox h3{font-size:19px}
-.pbox .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ach{display:flex;gap:12px;align-items:center;opacity:.5}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.pcol{display:grid;gap:18px;align-content:start}
+@media(max-width:980px){.pgrid{grid-template-columns:1fr}}
+.pbox{background:var(--card);border-radius:20px;padding:18px 20px;display:grid;gap:14px;align-content:start}
+.pbox h3{font-size:19px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pbox h3 small{font:600 14px Rubik,sans-serif;color:var(--dim)}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pstats div{background:#ffffff0d;border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.pstats small{color:var(--dim);font-size:13px}.pstats b{font-size:22px}
+.phigh{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.phigh span{background:#ffffff12;border-radius:999px;padding:5px 12px;font-size:13px;color:#d9d6f5}
+.phigh b{color:#fff;font-weight:600}
+#prAch{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.prow2{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:0;width:100%;text-align:left;background:#ffffff0a;border-radius:14px;padding:8px;border:0;color:inherit;font:inherit;cursor:pointer}
+.prow2:hover,.prow2:focus-visible{background:#ffffff1c;outline:none;box-shadow:0 0 0 3px #fff}
+.prow2 img{width:64px;height:40px;object-fit:cover;border-radius:9px;flex:none;background:#ffffff14}
+.prow2 span{flex:1;min-width:0;display:grid}.prow2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow2 small{color:var(--dim);font-size:13px}
+.pglist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.psoon{font-size:13px;margin:0}
+.ach{display:flex;gap:12px;align-items:center;opacity:.6;background:#ffffff0a;border-radius:14px;padding:10px 12px}
+.ach>div{flex:1;min-width:0}
+.ach i{display:block;height:5px;border-radius:9px;background:#ffffff14;margin-top:6px;overflow:hidden}.ach i u{display:block;height:100%;background:#8b5cf6}
 .ach.ok{opacity:1}
 .ach span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ffffff14;font-weight:600;flex:none}
 .ach.ok span{background:#4f8cff;color:#05040c}
@@ -360,34 +378,34 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 <div id="prof" class="ov" role="dialog" aria-modal="true" aria-labelledby="prName">
  <div class="in">
   <div class="lhead" style="margin:0"><h2 style="font-size:clamp(28px,4.5vw,40px);flex:1">Profile</h2><button class="btn" id="prSwitch">Switch profile</button><button class="btn" id="profClose">Done</button></div>
-  <section class="phero"><span class="ava" id="prAva"></span><div class="grow"><h2 id="prName"></h2><div class="lvl"><span id="prLvl"></span><span id="prNext"></span></div><div class="xpbar"><i id="prBar"></i></div></div></section>
+  <section class="phero"><span class="ava" id="prAva"></span><div class="grow"><h2 id="prName"></h2><div class="lvl"><span id="prLvl"></span><span id="prNext"></span></div><div class="xpbar"><i id="prBar"></i></div><div class="phigh" id="prHigh"></div></div></section>
   <div class="pgrid">
-   <section class="pbox"><h3>Stats</h3><div class="facts" id="prStats"></div></section>
-   <section class="pbox"><h3>Achievements</h3><div id="prAch" style="display:grid;gap:10px"></div></section>
-   <section class="pbox"><h3>Recently played</h3><div class="plinks" id="prRecent"></div><h3>Favourites</h3><div class="plinks" id="prFav"></div></section>
-   <section class="pbox" id="cloudBox"><h3>Cloud saves</h3>
-    <p class="note" id="clText" style="margin:0"></p>
-    <div class="plinks"><button class="btn main" id="clLink">Link Google account</button><button class="btn" id="clSync" hidden>Sync now</button><button class="btn" id="clOut" hidden>Unlink</button></div>
-    <p class="note" style="margin:0;font-size:13px">Copies your Craftbuild worlds, Spacebot's saves, favourites, XP, achievements, Continue playing and controller settings for this profile, so they follow you to other devices. Games still save and play offline; syncing happens whenever there's internet.</p>
-   </section>
-   <section class="pbox"><h3>Coming with a server</h3>
-    <div class="soon"><span>Email sign-in and accounts</span><em>Needs server</em></div>
-    <div class="soon"><span>Verified XP and achievements</span><em>Needs server</em></div>
-    <div class="soon"><span>Leaderboards</span><em>Needs server</em></div>
-    <div class="soon"><span>Friends and challenges</span><em>Needs server</em></div>
-    <div class="soon"><span>Automatic UPI payments</span><em>Needs server</em></div></section>
+   <div class="pcol">
+    <section class="pbox"><h3>Stats</h3><div class="pstats" id="prStats"></div></section>
+    <section class="pbox"><h3>Achievements <small id="prAchN"></small></h3><div id="prAch"></div></section>
+   </div>
+   <div class="pcol">
+    <section class="pbox"><h3>Recently played</h3><div class="pglist" id="prRecent"></div></section>
+    <section class="pbox"><h3>Favourites</h3><div class="pglist" id="prFav"></div></section>
+    <section class="pbox" id="cloudBox"><h3>Cloud saves</h3>
+     <p class="note" id="clText" style="margin:0"></p>
+     <div class="plinks"><button class="btn main" id="clLink">Link Google account</button><button class="btn" id="clSync" hidden>Sync now</button><button class="btn" id="clOut" hidden>Unlink</button></div>
+     <p class="note" style="margin:0;font-size:13px">Copies your Craftbuild worlds, Spacebot's saves, favourites, XP, achievements, Continue playing and controller settings for this profile, so they follow you to other devices. Games still save and play offline; syncing happens whenever there's internet.</p>
+    </section>
+   </div>
   </div>
   <p class="note">XP, playtime and achievements come from your real play in this arcade, worked out on this device for this profile. Playtime counts while a game is open in the arcade and the app is on screen. Without a server they can't be checked, so they're just for fun for now.</p>
+  <p class="note psoon">Coming later, once the arcade has a server: email sign-in, leaderboards, friends and challenges, and automatic UPI payments.</p>
  </div>
 </div>
 
 <style>
 #pinpad{z-index:38;display:none;place-items:center;background:#05040cf5}
 #pinpad.on{display:grid}
-.pbox{display:grid;gap:18px;justify-items:center;text-align:center;padding:10px}
-.pbox h2{font-size:clamp(24px,4vw,34px)}
-.pbox p{margin:0;color:var(--dim);min-height:1.5em}
-.pbox p.err{color:#ffb3a3}
+#pinpad .pbox{display:grid;gap:18px;justify-items:center;text-align:center;padding:10px;background:none}
+#pinpad .pbox h2{font-size:clamp(24px,4vw,34px)}
+#pinpad .pbox p{margin:0;color:var(--dim);min-height:1.5em}
+#pinpad .pbox p.err{color:#ffb3a3}
 .pdots{display:flex;gap:16px}
 .pdots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:block}
 .pdots i.on{background:#fff}
@@ -499,6 +517,14 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
 #blBar{height:6px;background:#ffffff14;border-radius:9px;margin-top:12px;overflow:hidden}#blBar i{display:block;height:100%;width:0;background:#4f8cff;transition:width .2s}
 #blind.ok{border-color:#5fe08a}#blind.ok #blPrompt{color:#5fe08a}#blind.bad{border-color:#ff5a6a}#blind.bad #blPrompt{color:#ff5a6a}
 .padsvg.blindhide{visibility:hidden}
+#blRes:empty{display:none}#blRes{margin-top:16px;display:grid;gap:14px;text-align:left}
+.blsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.blsum div{background:#ffffff0d;border-radius:12px;padding:8px 12px;display:grid}.blsum small{color:var(--dim);font-size:12px}.blsum b{font-size:19px}
+.blgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.blgrid div{border-radius:10px;padding:6px 10px;background:#ffffff0a;border-left:4px solid #5fe08a;font-size:13px;display:grid}
+.blgrid div.mid{border-color:#ffc54d}.blgrid div.bad{border-color:#ff5a6a;background:#ff5a6a14}
+.blgrid small{color:var(--dim);font-size:12px}
+.blh{font-weight:600;font-size:14px}.blh span{color:var(--dim);font-weight:400}
 .rng small{font-weight:400;color:var(--dim);font-size:13px}
 @media(max-width:520px){.mr,.mhead{grid-template-columns:minmax(0,1fr) auto}.mr .src{grid-column:1;grid-row:2}.mr button{grid-row:1/3;grid-column:2}.mhead span:nth-child(2){display:none}}
 </style>
@@ -527,8 +553,8 @@ button,.btn{font:600 16px Rubik,sans-serif;border:0;border-radius:999px;min-heig
   </section>
   <section>
    <h3>Blind mode</h3>
-   <p class="note" style="margin:0 0 12px">Do your fingers know where the buttons are? A button's name appears and you press it without looking. 20 buttons, as fast as you can. The drawing above hides while you play. It doesn't use the PS button, touchpad, Options or Share.</p>
-   <div id="blind" aria-live="polite"><div id="blPrompt">Ready when you are</div><div id="blInfo"></div><div id="blBar"><i></i></div></div>
+   <p class="note" style="margin:0 0 12px">Do your fingers know where the buttons are? A button's name appears and you press it without looking. 20 buttons, as fast as you can. Each right press scores up to 100 points: the faster, the more points. The drawing above hides while you play. It doesn't use the PS button, touchpad, Options or Share.</p>
+   <div id="blind" aria-live="polite"><div id="blPrompt">Ready when you are</div><div id="blInfo"></div><div id="blBar"><i></i></div><div id="blRes"></div></div>
    <div class="pfoot"><button id="blStart" class="btn main">Start Blind mode</button></div>
   </section>
   <section>
@@ -967,7 +993,8 @@ function progress(){
   const wd=s.days.map(k=>new Date(k+'T12:00').getDay()),free=games.filter(g=>!g.paid).map(g=>g.id);
   const xp=(played.length?XP.firstGame:0)+played.length*XP.perGame+mins*XP.perMinute+s.days.length*XP.perDay;
   const lvl=Math.floor(xp/XP.levelEvery)+1;
-  const ach=[['First Steps','Play your first game',played.length>=1],['Arcade Explorer','Play 3 different games',played.length>=3],['Free Pass','Play every free game',free.every(id=>played.includes(id))],['Dedicated Gamer','Play for 1 hour in total',mins>=60],['Weekend Warrior','Play on a Saturday and a Sunday',wd.includes(6)&&wd.includes(0)],['Regular','Play on 7 different days',s.days.length>=7]];
+  const fp=free.filter(id=>played.includes(id)).length,we=(wd.includes(6)?1:0)+(wd.includes(0)?1:0);
+  const ach=[['First Steps','Play your first game',played.length>=1,played.length,1],['Arcade Explorer','Play 3 different games',played.length>=3,played.length,3],['Free Pass','Play every free game',fp>=free.length,fp,free.length],['Dedicated Gamer','Play for 1 hour in total',mins>=60,mins,60],['Weekend Warrior','Play on a Saturday and a Sunday',we>=2,we,2],['Regular','Play on 7 different days',s.days.length>=7,s.days.length,7]];   // [name, how, done, progress, goal]
   return {s,played,mins,xp,lvl,into:xp-(lvl-1)*XP.levelEvery,ach};
 }
 let achSeen=null;
@@ -982,11 +1009,15 @@ function openProf(){
   ava(me,$('prAva'));$('prName').textContent=me.name;
   $('prLvl').textContent='Level '+p.lvl+' · '+p.xp+' XP';$('prNext').textContent=(XP.levelEvery-p.into)+' XP to level '+(p.lvl+1);
   $('prBar').style.width=Math.round(p.into/XP.levelEvery*100)+'%';
+  const top=Object.keys(p.s.secs).filter(id=>games.some(g=>g.id===id)).sort((a,b)=>p.s.secs[b]-p.s.secs[a])[0],nAch=p.ach.filter(a=>a[2]).length;
+  $('prHigh').innerHTML=(top&&p.s.secs[top]>=60?`<span>Most played <b>${esc(games.find(g=>g.id===top).name)}</b></span>`:'')+`<span>Achievements <b>${nAch} of ${p.ach.length}</b></span><span>Games tried <b>${p.played.length} of ${games.length}</b></span>`;
+  $('prAchN').textContent=nAch+' of '+p.ach.length;
   $('prStats').innerHTML=[['Total playtime',fmtT(p.mins)],['Games played',p.played.length+' of '+games.length],['Days played',p.s.days.length],['Favourites',f.length]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
-  $('prAch').innerHTML=p.ach.map(([n,h,ok])=>`<div class="ach${ok?' ok':''}"><span>${ok?'✓':''}</span><div><b>${n}</b><small>${h}</small></div></div>`).join('');
-  $('prRecent').innerHTML=r.length?r.slice(0,5).map(x=>{const g=games.find(y=>y.id===x.id);return `<button class="btn" data-g="${g.id}">${esc(g.name)} · ${ago(x.t)}</button>`}).join(''):'<p class="note">Nothing played yet.</p>';
+  $('prAch').innerHTML=p.ach.map(([n,h,ok,c,g])=>`<div class="ach${ok?' ok':''}"><span>${ok?'✓':'🔒'}</span><div><b>${n}</b><small>${h}${ok?'':' · '+Math.min(c,g)+' of '+g}</small>${ok?'':`<i><u style="width:${Math.round(Math.min(c,g)/g*100)}%"></u></i>`}</div></div>`).join('');
+  const row=(g,sub)=>`<button class="prow2" data-g="${g.id}"><img src="${g.shot||''}" alt="" loading="lazy"><span><b>${esc(g.name)}</b><small>${sub}</small></span></button>`;
+  $('prRecent').innerHTML=r.length?r.slice(0,4).map(x=>{const g=games.find(y=>y.id===x.id),m=Math.floor((p.s.secs[g.id]||0)/60);return row(g,ago(x.t)+(m?' · '+fmtT(m)+' in total':''))}).join(''):'<p class="note" style="margin:0">Nothing played yet. Pick a game on the home screen!</p>';
   drawCloud();
-  $('prFav').innerHTML=f.length?f.map(id=>`<button class="btn" data-g="${id}">♥ ${esc(games.find(g=>g.id===id).name)}</button>`).join(''):'<p class="note">No favourites yet.</p>';
+  $('prFav').innerHTML=f.length?f.map(id=>{const g=games.find(x=>x.id===id);return row(g,'♥ '+(GENRE[id]||'Favourite'))}).join(''):'<p class="note" style="margin:0">No favourites yet. Choose ♡ Favourite on any game to add it here.</p>';
   lastFocus=document.activeElement;$('prof').classList.add('on');$('prof').scrollTop=0;$('profClose').focus();
 }
 function closeProf(){$('prof').classList.remove('on');select(sel,true)}
@@ -1302,13 +1333,15 @@ function tick(){
 /* Blind mode: name a button, time the press. Reads the real buttons (before any remapping), because it tests your fingers. */
 const BL_BTNS=[0,1,2,3,4,5,6,7,10,11,12,13,14,15], BL_N=20, BL_KEY='arcade-blind-best';   // no Share 8, Options 9, PS 16, touchpad 17
 let bl=null;
+const blPts=ms=>Math.round(50+50*Math.max(0,Math.min(1,(2000-ms)/1700)));   // right press: 100 points at 0.3 s or faster, down to 50 at 2 s
+const blSec=ms=>(ms/1000).toFixed(2)+' s';
 const blEl=$('blind'), blP=$('blPrompt'), blI=$('blInfo'), blBar=$('blBar').firstElementChild;
 function blBest(){try{return JSON.parse(localStorage.getItem(BL_KEY)||'null')}catch(e){return null}}
-function blShowBest(){const b=blBest();blI.textContent=b?`Your best: ${b.ok}/${BL_N} right, ${(b.avg/1000).toFixed(2)} s a button`:''}
+function blShowBest(){const b=blBest();blI.textContent=b?(b.pts!=null?`Your best: ${b.pts} points (${b.ok}/${BL_N} right)`:`Your best: ${b.ok}/${BL_N} right, ${(b.avg/1000).toFixed(2)} s a button`):''}
 function blBuzz(p,strong){try{p&&p.vibrationActuator&&p.vibrationActuator.playEffect('dual-rumble',{duration:strong?120:35,strongMagnitude:strong?.6:0,weakMagnitude:strong?.6:.4})}catch(e){}}
-function blStart(){
+function blStart(){$('blRes').innerHTML='';
   if(!pads().length){blP.textContent='Connect a controller first';blI.textContent='Then press Start Blind mode again.';return}
-  bl={n:0,ok:0,miss:0,times:[],cur:-1,last:-1,shown:0,state:'count',t0:performance.now(),flash:0,prev:null};
+  bl={n:0,ok:0,miss:0,times:[],log:[],pts:0,cur:-1,last:-1,shown:0,state:'count',t0:performance.now(),flash:0,prev:null};
   document.querySelector('.padsvg').classList.add('blindhide');$('blStart').textContent='Stop';blEl.className='';blBar.style.width='0';
 }
 function blStop(msg){bl=null;document.querySelector('.padsvg').classList.remove('blindhide');$('blStart').textContent='Start Blind mode';blEl.className='';if(msg!==undefined){blP.textContent=msg;blShowBest()}}
@@ -1318,18 +1351,34 @@ function blTick(p,t){
   if(bl.state==='count'){const left=3-Math.floor((t-bl.t0)/700);if(left>0){blP.textContent=left;blI.textContent='Hands on the controller, eyes on the screen';return}if(!any)blNext(t);return}
   if(bl.state==='wait'){if(!any&&t-bl.flash>260){bl.n++;blBar.style.width=(bl.n/BL_N*100)+'%';if(bl.n>=BL_N)blEnd();else blNext(t)}return}
   let hit=-1;for(const i of BL_BTNS)if(down[i]&&!prev[i]){hit=i;break}
-  if(hit<0&&t-bl.shown>3000){bl.miss++;blEl.className='bad';blP.textContent='Too slow!';blI.textContent='It was '+label(bl.cur);bl.state='wait';bl.flash=t;blBuzz(p,true);return}
+  if(hit<0&&t-bl.shown>3000){bl.miss++;bl.log.push({want:bl.cur,res:'slow',ms:3000});blEl.className='bad';blP.textContent='Too slow!';blI.textContent='It was '+label(bl.cur);bl.state='wait';bl.flash=t;blBuzz(p,true);return}
   if(hit<0)return;
-  if(hit===bl.cur){bl.ok++;bl.times.push(t-bl.shown);blEl.className='ok';blP.textContent=label(bl.cur)+' ✓';blBuzz(p,false)}
-  else{bl.miss++;blEl.className='bad';blP.textContent='That was '+label(hit);blI.textContent='You needed '+label(bl.cur);blBuzz(p,true)}
+  if(hit===bl.cur){const ms=t-bl.shown,pt=blPts(ms);bl.ok++;bl.pts+=pt;bl.times.push(ms);bl.log.push({want:bl.cur,res:'ok',ms,pt});blEl.className='ok';blP.textContent=label(bl.cur)+' ✓';blI.textContent=blSec(ms)+' · +'+pt;blBuzz(p,false)}
+  else{bl.miss++;bl.log.push({want:bl.cur,got:hit,res:'wrong',ms:t-bl.shown});blEl.className='bad';blP.textContent='That was '+label(hit);blI.textContent='You needed '+label(bl.cur);blBuzz(p,true)}
   bl.state='wait';bl.flash=t;
 }
 function blEnd(){
-  const ok=bl.ok, avg=bl.times.length?Math.round(bl.times.reduce((a,b)=>a+b,0)/bl.times.length):0, old=blBest();
-  const better=ok>0&&(!old||ok>old.ok||(ok===old.ok&&avg<old.avg));
-  if(better)try{localStorage.setItem(BL_KEY,JSON.stringify({ok,avg}))}catch(e){}
-  const rank=ok>=19&&avg&&avg<650?'Pro fingers!':ok>=17?'Great memory!':ok>=12?'Getting there':'Keep practising';
-  blStop();blP.textContent=`${rank} ${ok}/${BL_N}`;blI.textContent=(avg?`${(avg/1000).toFixed(2)} s a button`:'')+(better?' · New best!':old?` · Best: ${old.ok}/${BL_N}, ${(old.avg/1000).toFixed(2)} s`:'');
+  const L=bl.log,ok=bl.ok,pts=bl.pts,T=bl.times,avg=T.length?Math.round(T.reduce((a,b)=>a+b,0)/T.length):0,old=blBest();
+  const oldPts=old?(old.pts!=null?old.pts:old.ok*75):-1, better=ok>0&&pts>oldPts;
+  if(better)try{localStorage.setItem(BL_KEY,JSON.stringify({pts,ok,avg}))}catch(e){}
+  const rank=pts>=1800?'Pro fingers!':pts>=1500?'Great memory!':pts>=1100?'Getting there':'Keep practising';
+  blStop();blP.textContent=`${rank} ${pts} points`;
+  blI.textContent=`${ok}/${BL_N} right`+(better?' · New best!':old?` · Best: ${oldPts} points`:'');
+  // every button, in order
+  const cell=(x,i)=>{const n=label(x.want);
+    if(x.res==='ok')return `<div class="${x.ms>1000?'mid':''}"><b>${i+1}. ${n}</b><small>${blSec(x.ms)} · +${x.pt}</small></div>`;
+    if(x.res==='slow')return `<div class="bad"><b>${i+1}. ${n}</b><small>Too slow, 0 points</small></div>`;
+    return `<div class="bad"><b>${i+1}. ${n}</b><small>You pressed ${label(x.got)}</small></div>`};
+  // buttons to practise: mistakes first, then the slowest right ones
+  const by={};L.forEach(x=>{const k=x.want;(by[k]=by[k]||{bad:0,ms:[]});if(x.res==='ok')by[k].ms.push(x.ms);else by[k].bad++});
+  const mix={};L.filter(x=>x.res==='wrong').forEach(x=>{const k=label(x.want)+' → '+label(x.got);mix[k]=(mix[k]||0)+1});
+  const prac=Object.keys(by).map(k=>({k:+k,bad:by[k].bad,avg:by[k].ms.length?by[k].ms.reduce((a,b)=>a+b,0)/by[k].ms.length:0}))
+    .filter(x=>x.bad||x.avg>1000).sort((a,b)=>b.bad-a.bad||b.avg-a.avg).slice(0,4);
+  const fast=T.length?Math.min(...T):0,slow=T.length?Math.max(...T):0;
+  $('blRes').innerHTML=`<div class="blsum"><div><small>Score</small><b>${pts} / ${BL_N*100}</b></div><div><small>Right</small><b>${ok} / ${BL_N}</b></div><div><small>Average time</small><b>${avg?blSec(avg):'–'}</b></div><div><small>Fastest</small><b>${fast?blSec(fast):'–'}</b></div><div><small>Slowest</small><b>${slow?blSec(slow):'–'}</b></div></div>`
+   +(prac.length?`<div class="blh">Buttons to practise <span>· ${prac.map(x=>label(x.k)+(x.bad?` (${x.bad} missed)`:` (${blSec(x.avg)})`)).join(', ')}</span></div>`:`<div class="blh">No mistakes and no slow presses. Amazing!</div>`)
+   +(Object.keys(mix).length?`<div class="blh">Mix-ups <span>· ${Object.entries(mix).map(([k,v])=>k+(v>1?' ×'+v:'')).join(', ')}</span></div>`:'')
+   +`<div class="blh">Every button <span>· green is quick, yellow took over 1 second, red was a mistake</span></div><div class="blgrid">${L.map(cell).join('')}</div>`;
 }
 $('blStart').addEventListener('click',()=>{if(bl)blStop('Stopped');else blStart()});
 blShowBest();
